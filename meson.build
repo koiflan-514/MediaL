@@ -33,6 +33,7 @@ config_conf.set_quoted('LOCALEDIR', get_option('prefix') / get_option('localedir
 subdir('po')
 subdir('data')
 subdir('src')
+subdir('tests')
 
 gnome.post_install(
   glib_compile_schemas: true,
