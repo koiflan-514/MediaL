@@ -22,6 +22,8 @@ namespace MediaL {
         private Controls controls;
         private PlaylistPanel playlist_panel;
         private Gtk.Revealer playlist_revealer;
+        private Gtk.Revealer capability_revealer;
+        private Gtk.Label capability_label;
         private Gtk.Label title_label;
 
         public MainWindow (Gtk.Application app,
@@ -48,6 +50,8 @@ namespace MediaL {
             if (settings.window_maximized) {
                 maximize ();
             }
+
+            check_runtime_capabilities ();
         }
 
         private void build_ui () {
@@ -129,7 +133,25 @@ namespace MediaL {
             content.append (video_overlay);
             content.append (playlist_revealer);
 
+            capability_label = new Gtk.Label ("");
+            capability_label.set_wrap (true);
+            capability_label.set_xalign (0.0f);
+            capability_label.set_margin_top (6);
+            capability_label.set_margin_bottom (6);
+            capability_label.set_margin_start (12);
+            capability_label.set_margin_end (12);
+            capability_label.add_css_class ("caption");
+
+            var capability_box = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 6);
+            capability_box.add_css_class ("warning");
+            capability_box.append (capability_label);
+
+            capability_revealer = new Gtk.Revealer ();
+            capability_revealer.set_child (capability_box);
+            capability_revealer.set_reveal_child (false);
+
             var root = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
+            root.append (capability_revealer);
             root.append (content);
             set_child (root);
 
@@ -141,6 +163,17 @@ namespace MediaL {
                 save_window_state ();
                 return false;
             });
+        }
+
+        private void check_runtime_capabilities () {
+            var probe = player.probe_video_sink ();
+            if (!probe.video_output_available) {
+                var message = _("Video output is unavailable: %s");
+                capability_label.set_text (message.printf (probe.message));
+                capability_revealer.set_reveal_child (true);
+            } else {
+                capability_revealer.set_reveal_child (false);
+            }
         }
 
         private void connect_player () {

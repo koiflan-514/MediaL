@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: medial 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 19:20+0800\n"
+"POT-Creation-Date: 2026-12-06 19:28+0800\n"
 "PO-Revision-Date: 2026-12-06 00:00+0000\n"
 "Last-Translator: MediaL contributors\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -16,56 +16,61 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: src/ui/main-window.vala:57
+#: src/ui/main-window.vala:61
 msgid "Open File"
 msgstr "打开文件"
 
-#: src/ui/main-window.vala:67
+#: src/ui/main-window.vala:71
 msgid "Open…"
 msgstr "打开…"
 
-#: src/ui/main-window.vala:68
+#: src/ui/main-window.vala:72
 msgid "Toggle Playlist"
 msgstr "切换播放列表"
 
-#: src/ui/main-window.vala:69 src/ui/controls.vala:101
+#: src/ui/main-window.vala:73 src/ui/controls.vala:104
 msgid "Fullscreen"
 msgstr "全屏"
 
-#: src/ui/main-window.vala:70
+#: src/ui/main-window.vala:74
 msgid "Quit"
 msgstr "退出"
 
-#: src/ui/main-window.vala:74
+#: src/ui/main-window.vala:78
 msgid "Main Menu"
 msgstr "主菜单"
 
-#: src/ui/main-window.vala:79 src/ui/controls.vala:97
+#: src/ui/main-window.vala:83 src/ui/controls.vala:100
 #: src/ui/playlist-panel.vala:28
 msgid "Playlist"
 msgstr "播放列表"
 
-#: src/ui/main-window.vala:159
+#: src/ui/main-window.vala:171
+#, c-format
+msgid "Video output is unavailable: %s"
+msgstr "视频输出不可用：%s"
+
+#: src/ui/main-window.vala:192
 msgid "Placeholder playback: the GStreamer backend arrives in milestone M1."
 msgstr "占位播放：GStreamer 后端将在里程碑 M1 提供。"
 
-#: src/ui/main-window.vala:162
+#: src/ui/main-window.vala:195
 msgid "Ready. Press Play to exercise the placeholder state machine."
 msgstr "就绪。按“播放”演练占位状态机。"
 
-#: src/ui/main-window.vala:164
+#: src/ui/main-window.vala:197
 msgid "Playback failed."
 msgstr "播放失败。"
 
-#: src/ui/main-window.vala:212
+#: src/ui/main-window.vala:249
 msgid "Open Media"
 msgstr "打开媒体"
 
-#: src/ui/main-window.vala:213
+#: src/ui/main-window.vala:250
 msgid "Open"
 msgstr "打开"
 
-#: src/ui/main-window.vala:216
+#: src/ui/main-window.vala:253
 msgid "Media files"
 msgstr "媒体文件"
 
@@ -85,7 +90,7 @@ msgstr "此骨架尚未实现播放引擎"
 msgid "Previous"
 msgstr "上一个"
 
-#: src/ui/controls.vala:49 src/ui/controls.vala:140
+#: src/ui/controls.vala:49 src/ui/controls.vala:143
 msgid "Play"
 msgstr "播放"
 
@@ -97,7 +102,7 @@ msgstr "下一个"
 msgid "Mute"
 msgstr "静音"
 
-#: src/ui/controls.vala:137
+#: src/ui/controls.vala:140
 msgid "Pause"
 msgstr "暂停"
 
@@ -132,13 +137,17 @@ msgid ""
 "MediaL is a lightweight multimedia player built with GTK4 and Vala. It aims "
 "to provide smooth playback with hardware-accelerated decoding while staying "
 "native to the GNOME desktop."
-msgstr "MediaL 是一款使用 GTK4 与 Vala 构建的轻量多媒体播放器，目标是在保持 GNOME 桌面原生体验的同时，通过硬件加速解码提供流畅的播放体验。"
+msgstr ""
+"MediaL 是一款使用 GTK4 与 Vala 构建的轻量多媒体播放器，目标是在保持 GNOME 桌"
+"面原生体验的同时，通过硬件加速解码提供流畅的播放体验。"
 
 #: data/io.github.medial.MediaL.metainfo.xml:18
 msgid ""
 "MediaL 是一款使用 GTK4 与 Vala 构建的轻量多媒体播放器，目标是在保持 GNOME 桌"
 "面原生体验的同时，通过硬件加速解码提供流畅的播放体验。"
-msgstr "MediaL 是一款使用 GTK4 与 Vala 构建的轻量多媒体播放器，目标是在保持 GNOME 桌面原生体验的同时，通过硬件加速解码提供流畅的播放体验。"
+msgstr ""
+"MediaL 是一款使用 GTK4 与 Vala 构建的轻量多媒体播放器，目标是在保持 GNOME 桌"
+"面原生体验的同时，通过硬件加速解码提供流畅的播放体验。"
 
 #: data/io.github.medial.MediaL.metainfo.xml:23
 msgid "Hardware-accelerated decoding through GStreamer"
@@ -168,7 +177,9 @@ msgstr "使用硬件加速解码"
 msgid ""
 "Allow MediaL to use VA-API, NVDEC or other hardware decoders when available. "
 "Disabling this forces software decoding."
-msgstr "允许 MediaL 在可用时使用 VA-API、NVDEC 或其他硬件解码器。禁用后强制使用软件解码。"
+msgstr ""
+"允许 MediaL 在可用时使用 VA-API、NVDEC 或其他硬件解码器。禁用后强制使用软件解"
+"码。"
 
 #: data/io.github.medial.MediaL.gschema.xml:15
 msgid "Last opened folder"
@@ -204,7 +215,8 @@ msgstr "界面语言"
 msgid ""
 "Locale code used for the user interface, for example \"zh_CN\" or \"en\". "
 "The value \"system\" follows the desktop locale."
-msgstr "界面使用的 locale 代码，例如 “zh_CN” 或 “en”。“system” 表示跟随桌面 locale。"
+msgstr ""
+"界面使用的 locale 代码，例如 “zh_CN” 或 “en”。“system” 表示跟随桌面 locale。"
 
 #: data/io.github.medial.MediaL.gschema.xml:47
 msgid "Whether the main window is maximized"
@@ -246,7 +258,9 @@ msgstr "恢复播放位置"
 msgid ""
 "Remember the last playback position for each media item. Playback positions "
 "are stored outside GSettings in the user data directory."
-msgstr "记住每个媒体条目的最后播放位置。播放位置存储在用户数据目录中，而不是 GSettings。"
+msgstr ""
+"记住每个媒体条目的最后播放位置。播放位置存储在用户数据目录中，而不是 "
+"GSettings。"
 
 #: data/io.github.medial.MediaL.gschema.xml:81
 msgid "Recently opened files"
