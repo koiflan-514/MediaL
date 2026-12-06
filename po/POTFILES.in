@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 MediaL contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+src/main.vala
+data/io.github.medial.MediaL.desktop.in
+data/io.github.medial.MediaL.metainfo.xml
+data/io.github.medial.MediaL.gschema.xml

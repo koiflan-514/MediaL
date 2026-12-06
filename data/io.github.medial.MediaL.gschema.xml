@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist gettext-domain="medial">
+  <schema id="io.github.medial.MediaL" path="/io/github/medial/MediaL/">
+    <key name="hardware-decoding" type="b">
+      <default>true</default>
+      <summary>Use hardware-accelerated decoding</summary>
+      <description>
+        Allow MediaL to use VA-API, NVDEC or other hardware decoders when
+        available. Disabling this forces software decoding.
+      </description>
+    </key>
+
+    <key name="last-folder" type="s">
+      <default>''</default>
+      <summary>Last opened folder</summary>
+      <description>
+        Path of the folder most recently used in the file chooser. An empty
+        string means no folder has been remembered yet.
+      </description>
+    </key>
+
+    <key name="window-width" type="i">
+      <default>960</default>
+      <range min="320" max="7680"/>
+      <summary>Main window width</summary>
+      <description>Width of the main window in logical pixels.</description>
+    </key>
+
+    <key name="window-height" type="i">
+      <default>600</default>
+      <range min="240" max="4320"/>
+      <summary>Main window height</summary>
+      <description>Height of the main window in logical pixels.</description>
+    </key>
+
+    <key name="ui-language" type="s">
+      <default>'system'</default>
+      <summary>User interface language</summary>
+      <description>
+        Locale code used for the user interface, for example "zh_CN" or "en".
+        The value "system" follows the desktop locale.
+      </description>
+    </key>
+  </schema>
+</schemalist>

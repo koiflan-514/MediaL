@@ -1,0 +1,17 @@
+[Desktop Entry]
+Name=MediaL
+Name[zh_CN]=MediaL
+GenericName=Multimedia Player
+GenericName[zh_CN]=多媒体播放器
+Comment=Lightweight, efficient and smooth multimedia player
+Comment[zh_CN]=轻量、高效、流畅的多媒体播放器
+Exec=medial %U
+Icon=io.github.medial.MediaL
+Terminal=false
+Type=Application
+Categories=AudioVideo;Player;Video;Audio;
+Keywords=media;video;audio;player;movie;music;
+Keywords[zh_CN]=媒体;视频;音频;播放器;电影;音乐;
+StartupNotify=true
+StartupWMClass=@APP_ID@
+X-GNOME-UsesNotifications=true

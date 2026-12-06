@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.medial.MediaL</id>
+
+  <name>MediaL</name>
+  <summary>Lightweight, efficient and smooth multimedia player</summary>
+  <summary xml:lang="zh_CN">轻量、高效、流畅的多媒体播放器</summary>
+
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+
+  <description>
+    <p>
+      MediaL is a lightweight multimedia player built with GTK4 and Vala. It aims
+      to provide smooth playback with hardware-accelerated decoding while staying
+      native to the GNOME desktop.
+    </p>
+    <p xml:lang="zh_CN">
+      MediaL 是一款使用 GTK4 与 Vala 构建的轻量多媒体播放器，目标是在保持
+      GNOME 桌面原生体验的同时，通过硬件加速解码提供流畅的播放体验。
+    </p>
+    <ul>
+      <li>Hardware-accelerated decoding through GStreamer</li>
+      <li>Standard GTK4 styling and a clean, minimal interface</li>
+      <li>Simplified Chinese and English user interface</li>
+    </ul>
+  </description>
+
+  <launchable type="desktop-id">io.github.medial.MediaL.desktop</launchable>
+
+  <url type="homepage">https://github.com/medial/MediaL</url>
+
+  <developer id="io.github.medial">
+    <name>MediaL contributors</name>
+  </developer>
+
+  <content_rating type="oars-1.1" />
+
+  <releases>
+    <release version="@VERSION@" date="2026-12-06">
+      <description>
+        <p>Initial project skeleton.</p>
+      </description>
+    </release>
+  </releases>
+
+  <provides>
+    <binary>medial</binary>
+  </provides>
+
+  <categories>
+    <category>AudioVideo</category>
+    <category>Player</category>
+  </categories>
+</component>
