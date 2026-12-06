@@ -1,0 +1,5 @@
+case	seek_call_us_median	seek_call_us_p95	position_settle_ms_median	position_settle_ms_p95	first_frame_ms_median	first_frame_ms_p95	worst_max_ms
+gop10-hw	494	885	119	205	119	205	212
+gop10-sw	3188	4405	188	321	188	320	437
+gop2-hw	521	755	3	27	3	26	30
+gop2-sw	3176	4342	14	55	14	54	61

@@ -24,6 +24,7 @@
 | [TESTING.md](TESTING.md) | 单元、无头 fakesink、真实播放矩阵、安装门禁 | 测试、开发 |
 | [I18N.md](I18N.md) | gettext 流程、字符串规范、`zh_CN` 术语表、locale 测试 | 开发、翻译 |
 | [DECISIONS.md](DECISIONS.md) | 架构决策记录（ADR）及被否决方案 | 所有人 |
+| [LANGUAGE_EVALUATION.md](LANGUAGE_EVALUATION.md) | Vala/C23/Rust 评估、微基准、seek 下限、迁移成本与分阶段建议 | 负责人、开发、评审 |
 
 调研材料（只读参考，不是规范）：
 
@@ -32,6 +33,8 @@
 | [research/players.md](research/players.md) | Clapper、Showtime、Totem、Celluloid、Haruna、Amberol、Parole、mpv、VLC 的架构、硬解、UI、许可证对比 |
 | [research/gstreamer.md](research/gstreamer.md) | GstPlay、playbin3、gtk4paintablesink、VA-API、回退、性能实测与 Vala 集成 |
 | [research/ux-packaging.md](research/ux-packaging.md) | GTK4 交互、gettext、系统安装、测试策略与 MVP 边界 |
+
+语言评估的原始记录（只读证据，不进入构建）：[benchmarks/lang-eval-2026-12-07](benchmarks/lang-eval-2026-12-07/README.md)。
 
 > 调研文档记录的是 2026-12-06 的本机实测与上游资料。规范文档可以引用其结论，但不要把调研中的临时路径、临时包解压方式当成产品依赖。
 

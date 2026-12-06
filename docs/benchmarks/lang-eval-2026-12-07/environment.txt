@@ -1,0 +1,11 @@
+Date: 2026-12-07
+Base commit: 1643f7493435bf2e8424f53926727f4f57b47732 (main, MediaL 0.1.0)
+Distro: CachyOS Linux, kernel 7.3.7-2-cachyos
+CPU/GPU: 20 threads, Intel Raptor Lake-P UHD Graphics (VA-API)
+Session: Wayland + niri, eDP-1 1920x1200@60
+Vala: 0.56.19
+GCC: 16.2.1 20261122 (default __STDC_VERSION__ = 202311L)
+Rust: rustc 1.100.1 / cargo 1.100.1
+Meson: 1.12.1 / Ninja: 1.13.2
+GTK: 4.24.2
+GStreamer: 1.28.9 (vah264dec, gtk4paintablesink available)

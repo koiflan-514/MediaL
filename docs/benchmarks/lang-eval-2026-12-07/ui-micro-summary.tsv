@@ -1,0 +1,4 @@
+app	runs	startup_ms_median	startup_ms_min	startup_ms_max	idle_rss_kb_median	cpu_ms_over_8s_median
+c23	7	54	49	72	48096	10
+vala	7	60	49	71	48172	10
+rust	7	55	53	62	48184	10
