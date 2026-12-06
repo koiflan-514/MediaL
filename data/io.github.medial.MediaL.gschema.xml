@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SPDX-FileCopyrightText: 2026 MediaL contributors
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
 <schemalist gettext-domain="medial">
   <schema id="io.github.medial.MediaL" path="/io/github/medial/MediaL/">
     <key name="hardware-decoding" type="b">
