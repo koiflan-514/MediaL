@@ -277,8 +277,9 @@ if required > available_width and level != compact:
 
 - 未知时长显示 `--:--`；超过 1 小时用 `H:MM:SS`。
 - 合并时间 label 使用 `numeric`，`max-width-chars` 按内容设置，不要两个固定 `width_chars(7)` 把宽度锁死；200% 下总宽度会翻倍。
-- seek 交互在任何断点下语义一致：拖动只更新预览（滑块、当前位置、OSD），释放提交一次 seek；
-  键盘/滚轮 120 ms 去抖；按住期间位置回调不改写滑块；提交后短暂抑制远离目标的陈旧位置。
+- seek 交互在任何断点下语义一致：拖动只更新预览（滑块、当前位置、OSD），释放提交一次 seek
+  （释放路径无 250 ms 拖动中途去抖）；键盘/滚轮 120 ms 去抖；按住期间位置回调不改写滑块；
+  提交后短暂抑制远离目标的陈旧位置。
   验收阈值见 [UI_DESIGN.md](UI_DESIGN.md) §2.3 与 [TESTING.md](TESTING.md) §6.1。
 
 ### 4.5 触控/指针

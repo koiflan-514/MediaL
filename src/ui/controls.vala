@@ -1129,6 +1129,12 @@ namespace MediaL {
 
             set_position_text (target);
             update_compact_time (target, duration_us);
+            if (UiUtils.tracing ()) {
+                // One line per pointer-driven value change; the benchmark
+                // pairs this with the preceding motion event to report
+                // drag-to-preview latency.
+                UiUtils.trace ("seek_slide us=%s".printf (target.to_string ()));
+            }
 
             // The OSD is only useful once per displayed second; emitting it
             // for every pixel of a drag would relayout the label dozens of
