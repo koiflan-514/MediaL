@@ -13,15 +13,31 @@ namespace MediaL {
      * the keyboard-shortcuts window. Values are written through the Settings
      * wrapper so the build-tree binary keeps working without an installed
      * schema.
+     *
+     * Layout follows docs/UI_RESPONSIVE.md: the window opens at a usable
+     * height, scrolls vertically, and switches rows from side-by-side to
+     * stacked when the effective content width (pixels divided by the text
+     * scale) drops below 480 px. GTK's own decoration provides the only
+     * close button.
      */
     public class SettingsWindow : Gtk.Window {
         public signal void shortcuts_requested ();
+
+        private const int ROW_STACK_WIDTH = 480;
+        private const int DEFAULT_WIDTH = 540;
+        private const int DEFAULT_HEIGHT = 600;
+        private const int MIN_WIDTH = 360;
+        private const int MIN_HEIGHT = 420;
 
         private Settings settings;
         private PlayerController player;
         private Gtk.DropDown hardware_dropdown;
         private Gtk.Switch resume_switch;
         private Gtk.Label decoder_label;
+        private Gtk.ScrolledWindow scroll;
+        private Gtk.Box[] rows = {};
+        private bool rows_vertical = false;
+        private bool layout_initialised = false;
         private bool loading = true;
 
         public SettingsWindow (Gtk.Window parent,
@@ -30,7 +46,6 @@ namespace MediaL {
             Object (
                 title: _("Settings"),
                 transient_for: parent,
-                default_width: 540,
                 modal: false
             );
             set_destroy_with_parent (true);
@@ -38,24 +53,28 @@ namespace MediaL {
             this.settings = settings;
             this.player = player;
 
+            double scale = UiUtils.text_scale ();
+            int preferred_width = scale >= 1.75 ? 600 : DEFAULT_WIDTH;
+            double preferred_scale = scale < 1.5 ? scale : 1.5;
+            int preferred_height = scale >= 1.75
+                ? 1000
+                : (int) (DEFAULT_HEIGHT * preferred_scale + 0.5);
+            UiUtils.configure_dialog (this, parent,
+                                      preferred_width, preferred_height,
+                                      MIN_WIDTH, MIN_HEIGHT);
+
             var header = new Gtk.HeaderBar ();
             var title = new Gtk.Label (_("Settings"));
             title.add_css_class ("title-4");
             header.set_title_widget (title);
-
-            var close_button = new Gtk.Button.from_icon_name ("window-close-symbolic");
-            close_button.set_tooltip_text (_("Close"));
-            close_button.add_css_class ("flat");
-            close_button.update_property (Gtk.AccessibleProperty.LABEL, _("Close"), -1);
-            close_button.clicked.connect (() => close ());
-            header.pack_end (close_button);
             set_titlebar (header);
 
-            var content = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
+            var content = new ResponsiveBox (Gtk.Orientation.VERTICAL, 0);
             content.set_margin_top (12);
             content.set_margin_bottom (18);
             content.set_margin_start (18);
             content.set_margin_end (18);
+            content.set_vexpand (true);
 
             content.append (build_hardware_section ());
             content.append (new Gtk.Separator (Gtk.Orientation.HORIZONTAL));
@@ -65,11 +84,36 @@ namespace MediaL {
             content.append (new Gtk.Separator (Gtk.Orientation.HORIZONTAL));
             content.append (build_shortcuts_section ());
 
-            var scroll = new Gtk.ScrolledWindow ();
+            scroll = new Gtk.ScrolledWindow ();
             scroll.set_policy (Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC);
+            scroll.set_min_content_height (320);
             scroll.set_child (content);
             scroll.set_vexpand (true);
+            scroll.set_focusable (true);
+            scroll.update_property (
+                Gtk.AccessibleProperty.LABEL, _("Settings"), -1);
             set_child (scroll);
+
+            content.content_width_changed.connect ((width) => {
+                update_row_layout (width);
+            });
+
+            var escape = new Gtk.EventControllerKey ();
+            escape.key_pressed.connect ((keyval, keycode, state) => {
+                if (keyval == Gdk.Key.Escape) {
+                    close ();
+                    return true;
+                }
+                return false;
+            });
+            ((Gtk.Widget) this).add_controller (escape);
+
+            map.connect (() => {
+                GLib.Idle.add (() => {
+                    hardware_dropdown.grab_focus ();
+                    return false;
+                });
+            });
 
             loading = false;
             update_decoder_label ();
@@ -110,6 +154,7 @@ namespace MediaL {
             decoder_label = new Gtk.Label ("");
             decoder_label.set_xalign (0.0f);
             decoder_label.set_wrap (true);
+            decoder_label.set_wrap_mode (Pango.WrapMode.WORD_CHAR);
             decoder_label.add_css_class ("dim-label");
             decoder_label.add_css_class ("caption");
             section.append (decoder_label);
@@ -119,6 +164,7 @@ namespace MediaL {
                     _("No hardware decoder was detected. Software decoding will be used."));
                 note.set_xalign (0.0f);
                 note.set_wrap (true);
+                note.set_wrap_mode (Pango.WrapMode.WORD_CHAR);
                 note.add_css_class ("dim-label");
                 note.add_css_class ("caption");
                 section.append (note);
@@ -201,6 +247,7 @@ namespace MediaL {
             var subtitle_label = new Gtk.Label (subtitle);
             subtitle_label.set_xalign (0.0f);
             subtitle_label.set_wrap (true);
+            subtitle_label.set_wrap_mode (Pango.WrapMode.WORD_CHAR);
             subtitle_label.add_css_class ("dim-label");
             subtitle_label.add_css_class ("caption");
 
@@ -209,7 +256,40 @@ namespace MediaL {
 
             row.append (text);
             row.append (control);
+            rows += row;
             return row;
+        }
+
+        /**
+         * Stacks the text and its control when there is not enough effective
+         * width for two columns. Runs only when the bucket changes so a
+         * resize storm cannot flip the layout every frame.
+         */
+        private void update_row_layout (int width) {
+            if (width <= 0) {
+                return;
+            }
+            double scale = UiUtils.text_scale ();
+            bool vertical = width / scale < ROW_STACK_WIDTH;
+            if (layout_initialised && vertical == rows_vertical) {
+                return;
+            }
+            layout_initialised = true;
+            rows_vertical = vertical;
+
+            foreach (var row in rows) {
+                row.set_orientation (
+                    vertical ? Gtk.Orientation.VERTICAL : Gtk.Orientation.HORIZONTAL);
+                row.set_spacing (vertical ? 6 : 16);
+
+                var control = row.get_last_child ();
+                if (control != null) {
+                    control.set_halign (vertical
+                        ? Gtk.Align.START
+                        : Gtk.Align.CENTER);
+                    control.set_margin_top (vertical ? 4 : 0);
+                }
+            }
         }
 
         private void update_decoder_label () {
