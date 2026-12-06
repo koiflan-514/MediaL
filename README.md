@@ -4,7 +4,7 @@
 
 MediaL 是一个面向 Linux 桌面的开源多媒体播放器，使用 GTK4 与 Vala 编写，播放内核基于 GStreamer。项目目标是在保持界面简洁、与 GTK4 桌面风格一致的同时，提供低资源占用、默认硬件解码、自动回退和可诊断的播放体验。
 
-> 当前状态：**v0.1 MVP**。基于 GstPlay/playbin3 与 `gtk4paintablesink` 的本地音视频播放已接通，默认硬件解码并支持软件回退；播放列表、音轨/字幕、错误提示和媒体信息可用；英文与简体中文界面完整。构建与 DESTDIR 安装验证通过（未安装到本机系统）。
+> 当前状态：**v0.1 MVP**。基于 GstPlay/playbin3 与 `gtk4paintablesink` 的本地音视频播放已接通，默认硬件解码并支持软件回退；播放列表、音轨/字幕、错误提示和媒体信息可用；英文与简体中文界面完整。鼠标手势、无回跳的进度条与 flushing seek 已集成；干净构建、`meson test`（4 项，含解码矩阵与 UI 回归）、真机交互/seek 复测与 DESTDIR 安装检查通过，并已安装到 `/usr/local`（MediaL 0.1.0）。
 
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-blue.svg)](LICENSE)
 
@@ -15,6 +15,7 @@ MediaL 是一个面向 Linux 桌面的开源多媒体播放器，使用 GTK4 与
 - 通过 GStreamer 使用硬件加速解码（VA-API、NVDEC、V4L2），默认自动选择，失败自动回退
 - 使用 `gtk4paintablesink` 把视频嵌入 GTK4，Wayland 下优先 DMABuf 零拷贝
 - 遵循标准 GTK4 样式，界面简洁、原生；MVP 不引入 libadwaita
+- 完整鼠标操作：单击播放/暂停、双击全屏、右键上下文菜单、中键静音、滚轮 ±5 s、Shift ±1 s、Ctrl 音量，以及拖动预览/释放提交的进度条
 - 提供简体中文（`zh_CN`）与英文界面（英文源字符串，`zh_CN` 目录已完整翻译，0 未翻译 / 0 fuzzy）
 - 以 GPL-3.0-or-later 许可证开源，不复制上游播放器实现
 
@@ -87,7 +88,7 @@ GSETTINGS_SCHEMA_DIR="$PWD/build/data" ./build/src/medial
 
 视频播放还需要系统运行时插件 `gtk4paintablesink`（Arch/CachyOS 包名 `gst-plugin-gtk4`）；缺少时应用会提示安装，而不会另开窗口或静默退出。详见 [docs/BUILD.md](docs/BUILD.md)。
 
-本阶段**不安装到系统**。安装规则已就绪，并用 `DESTDIR=/tmp/opencode/medial-stage meson install -C build` 验证了完整文件树（二进制、desktop、metainfo、GSettings、图标与 en/zh_CN 翻译）。
+安装规则先用 `DESTDIR=/tmp/opencode/medial-stage meson install -C build` 验证完整文件树（二进制、desktop、metainfo、GSettings、图标与 en/zh_CN 翻译），门禁通过后已用 `sudo meson install -C build` 安装到 `/usr/local`；卸载使用 `sudo ninja -C build uninstall`。
 
 ## 当前状态
 
@@ -100,14 +101,18 @@ GSETTINGS_SCHEMA_DIR="$PWD/build/data" ./build/src/medial
 - [x] 响应式两行 Compact 控制栏、播放列表覆盖抽屉、设置/媒体信息/快捷键窗口适配；320/480/720/960 与 125%/200% 文本缩放实测
 - [x] gettext 初始化、英文源字符串、`POTFILES.in` 覆盖全部含 `_()` 的源文件
 - [x] 完整 `zh_CN` 翻译（0 未翻译 / 0 fuzzy），en 源字符串逐条校验
+- [x] 鼠标手势（单击/双击/右键菜单/中键/滚轮）与拖动预览、释放单次提交、无向后回跳的进度条
+- [x] flushing + accurate seek、交互 seek 合并与陈旧位置过滤；1080p/4K seek 与 12 次 seek 风暴基准
+- [x] 真机复测：播放/全屏/播放列表/字幕/音轨/EOS、320–1280 与 100/125/200% 响应式、安装后启动
 - [x] desktop/metainfo 构建时通过 `i18n.merge_file` 合并翻译；GSettings 使用 `gettext-domain`
-- [x] 干净构建、DESTDIR 安装、desktop/AppStream/schema 校验与中英文启动冒烟通过
+- [x] 干净构建、`meson test` 4/4（unit、settings、ui-widgets、decoder-matrix）、DESTDIR 与 `/usr/local` 安装校验、中英文启动冒烟通过
 - [ ] v0.2：更多格式/字幕样式/持久化轨道选择等后续增强
 
 ## 已知限制
 
 - v0.1 仅在 Intel UHD Graphics（VA-API）＋ Wayland（niri）上实测；NVIDIA NVDEC、AMD、V4L2/ARM 与 X11 路径未在本机验证，硬解是否生效取决于系统驱动与 GStreamer 插件。
-- 真实播放验证覆盖 1080p H.264 8-bit；ASS/PGS 特效字幕与 HDR 未专门验证，最终效果由系统 GStreamer 插件决定。
+- 真实播放覆盖 1080p H.264、1080p HEVC 10-bit 与 4K HEVC；VP9/AV1 由解码矩阵覆盖。ASS/PGS 特效字幕与 HDR 未专门验证，最终效果由系统 GStreamer 插件决定。
+- 切换内嵌字幕轨道后，当前已显示的字幕缓冲要到下一条字幕事件（或手动 seek）才刷新；轨道选择本身立即生效，这是既有 GStreamer/GstPlay 行为，尚未在 UI 层强制重绘。
 - 截图把当前视频帧保存为 PNG 到用户图片目录（Pictures）；纯音频媒体不提供截图。
 - 自动化测试位于 `tests/**`（纯逻辑单元测试、GTK 组件回归、无 schema 降级、无头解码矩阵），`meson test` 全部通过；显示不可用时 GTK 测试以 77 跳过。
 
@@ -123,7 +128,7 @@ MediaL 以 **GNU General Public License v3.0 or later**（GPL-3.0-or-later）发
 
 MediaL is an open-source multimedia player for the Linux desktop, written in GTK4 and Vala with a GStreamer playback core. It aims to stay simple and native to GTK4 desktops while offering low resource usage, automatic hardware decoding, graceful fallback and diagnosable failures.
 
-> Status: **v0.1 MVP**. Local audio/video playback through GstPlay/playbin3 and `gtk4paintablesink` is wired up, with hardware-accelerated decoding by default and software fallback. The playlist, audio/subtitle tracks, error reporting and media information are usable, and the English and Simplified Chinese interfaces are complete. Clean build and DESTDIR install validation pass (MediaL is not installed on this system).
+> Status: **v0.1 MVP**. Local audio/video playback through GstPlay/playbin3 and `gtk4paintablesink` is wired up, with hardware-accelerated decoding by default and software fallback. The playlist, audio/subtitle tracks, error reporting and media information are usable, and the English and Simplified Chinese interfaces are complete. Mouse gestures, snap-back-free seeking and flushing seeks are integrated; clean build, `meson test` (4 tests including the decoder matrix and UI regression), real-device interaction/seek retest and DESTDIR install checks pass, and MediaL 0.1.0 is installed in `/usr/local`.
 
 ## Goals
 
@@ -152,7 +157,7 @@ GSETTINGS_SCHEMA_DIR="$PWD/build/data" ./build/src/medial
 
 `gtk4paintablesink` is required at runtime for video output (Arch/CachyOS: `gst-plugin-gtk4`). The application reports a missing plugin instead of falling back to `autovideosink` or exiting silently. See [docs/BUILD.md](docs/BUILD.md).
 
-MediaL is not installed on this system yet. The install rules are in place and were verified with `DESTDIR=/tmp/opencode/medial-stage meson install -C build`, which stages the binary, desktop entry, AppStream metadata, GSettings schema, icon and the en/zh_CN catalogs.
+MediaL 0.1.0 is installed in `/usr/local` from the integrated `main`. The install rules were first verified with `DESTDIR=/tmp/opencode/medial-stage meson install -C build` (binary, desktop entry, AppStream metadata, GSettings schema, icon and en/zh_CN catalogs), then installed with `sudo meson install -C build`. Uninstall with `sudo ninja -C build uninstall`.
 
 ## Status
 

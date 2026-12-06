@@ -179,6 +179,22 @@ flushing seek 的 `gst_element_seek()` 立即返回，解码在流线程完成�
 
 首帧、RSS、掉帧没有回退；CPU 在基线/优化的重叠范围内（1080p 约 8.5%，4K 约 31% 是 VA 解码+缩放+合成总量）。`rendered=150` 对应 5 s × 30 fps，`dropped=0`。
 
+### 4.6 集成分支复测（`main` 合并 UI + 后端，同一台机器）
+
+在集成构建上重跑同一 `medial-bench-seek`、同一素材与目标（4 目标 × 2 轮）：
+
+| 素材 | 基线中位 | 集成后中位 | 集成后最差 | 关键帧目标最短 |
+| --- | ---: | ---: | ---: | ---: |
+| 1080p H.264 GOP 10 s | 842 ms | **1.61 ms** | 222.7 ms（45 s，GOP 中间） | 1.22 ms |
+| 1080p H.264 GOP 2 s | 842 ms | **1.34 ms** | 34.9 ms（45 s） | 1.08 ms |
+| 1080p HEVC GOP 10 s | 570 ms | **1.45 ms** | 119.2 ms（45 s） | 1.30 ms |
+| 4K HEVC GOP 5 s | 706 ms | **220.8 ms** | 315.8 ms（3 s） | 2.42 ms（15 s） |
+
+- 12 次 seek 风暴：`sent_sum=3121 µs`、单次最大 `928 µs`、`stale=0`，最终位置正常前进。
+- 稳态 5 s：H.264 1080p 首帧 81.3 ms、CPU 9.6%、RSS 173 MB、rendered 150 / dropped 0；4K HEVC 首帧 78.3 ms、CPU 31.6%、RSS 185 MB、rendered 150 / dropped 0；两者均为 `vah264dec`/`vah265dec`、`hw=1`、DMABuf NV12。
+- 4K 的 315.8 ms 是 accurate seek 从上一关键帧解码的真实成本，不是主线程阻塞；同一构建的关键帧目标仍为 2.4–5.7 ms。
+- 交互层复测（拖动中 seek、向后回跳、释放提交）见 [UI_INTERACTION.md](UI_INTERACTION.md) §4.6：向后回跳 35 → 0，释放→`seek()` 返回 8.6–22.0 → 1.25–1.80 ms。
+
 ---
 
 ## 5. 热路径分析
@@ -248,7 +264,7 @@ flushing seek 的 `gst_element_seek()` 立即返回，解码在流线程完成�
 
 ## 8. 剩余限制与后续
 
-- 4K 长 GOP 的 accurate seek 仍需 215–254 ms（从上一关键帧解码）。如果产品要求“拖动时立刻有画面”，可在 UI 的 `seek_previewed` 上增加 keyframe/flushing 预览 seek，松手后再 accurate 提交；这属于 UI 交互层改动，本次范围外。
+- 4K 长 GOP 的 accurate seek 仍需 217–316 ms（从上一关键帧解码；集成复测最差 315.8 ms）。如果产品要求“拖动时立刻有画面”，可在 UI 的 `seek_previewed` 上增加 keyframe/flushing 预览 seek，松手后再 accurate 提交；这属于 UI 交互层改动，本次范围外。
 - 倍速切换沿用原有 `apply_rate()` 的 flushing seek 路径；本次没有改变其语义，也没有把倍速纳入基准（基线本身在同一探针下位置增量也不稳定，属于既有问题）。
 - 基准依赖显示器、`gtk4paintablesink` 和本地素材，不能作为 CI gate；CI 仍以 `meson test` 的 unit/ui/decoder-matrix 为准。
 - CPU 数据受同机其他任务影响，表中给出的是 3 次运行范围；比较时看基线/优化是否重叠，而不是单次绝对值。

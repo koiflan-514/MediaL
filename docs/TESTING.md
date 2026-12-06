@@ -205,6 +205,23 @@ GST_DEBUG=gtk4*:5 ./build/src/medial 2>&1 | grep -i dmabuf
 3/14/119/188 ms，GOP2/GOP10 × 硬/软解）属于后端，不计入本表；旧 250 ms 拖动中途去抖已删除，
 键盘/滚轮保留 120 ms 去抖。
 
+### 6.2 集成复测记录（2026-12-07）
+
+环境：CachyOS / Wayland / niri 1920×1200@60、Intel VA-API、GTK 4.24.2、GStreamer 1.28.9、Vala 0.56.19。提交见仓库 `main`；原始日志在 `/tmp/opencode/medial-integrate-*`（不进入仓库）。
+
+| 门禁 | 命令/方法 | 结果 |
+| --- | --- | --- |
+| 干净构建 | `meson setup build --prefix=/usr/local && meson compile -C build` | 75/75 目标，无 error |
+| 单元/UI/解码 | `meson test -C build --print-errorlogs` | 4/4 OK；decoder-matrix 13/13（H.264/HEVC/VP9/AV1 × 默认/降权/伪造 VA 驱动），0 skip |
+| i18n | `msgfmt --check --check-format` + POT 对比 | zh_CN/en 各 276 条，0 未翻译、0 fuzzy；POT 与目录 msgid 完全一致 |
+| 后端 seek | `medial-bench-seek` 4 素材 × 2 轮 + `--burst` | 中位 1.3–1.6 ms（1080p）/ 220.8 ms（4K）；风暴 stale=0；详见 PERFORMANCE §4.6 |
+| 交互延迟 | `bench.py` + root uinput + `MEDIAL_TRACE_INPUT`，基线/集成各 3 轮 | 拖动中 seek 2.67→0、按住覆盖 8.33→0、向后回跳 35→0、释放提交 0.31–0.46→0.39–0.46 ms；详见 UI_INTERACTION §4.6 |
+| 响应式 | 320/480/720/960/1280 × 100/125/200% 文本缩放，`MEDIAL_DEBUG_LAYOUT` + grim | 全部无横向裁切；Compact seek ≥200 px、720 宽 ≥166 px；200% 下 960/1280 自动进入 Compact |
+| 功能矩阵 | 私有 DBus + uinput 键盘/指针 | 21/21：播放/暂停/继续、5 s seek、2×/1×、Shift+滚轮 1 s、Ctrl+滚轮音量、滚轮 5 s、播放列表增删/切换、音轨切到汉语 MP3、字幕切到汉语、EOS 重播、F11 全屏、英文/中文/C locale 启动 |
+| 安装 | DESTDIR 暂存 + `sudo meson install` | 7 个文件；binary/desktop/metainfo/schema/icon/en+zh_CN `.mo`；desktop-file-validate、appstreamcli --no-net、glib-compile-schemas --strict 通过；安装后启动正常 |
+
+说明：字幕轨道选择立即生效，但已显示的当前字幕缓冲要到下一条字幕事件或手动 seek 才刷新（既有 GstPlay 行为，已记录为限制）。
+
 ---
 
 ## 7. 国际化测试
@@ -306,11 +323,11 @@ Known limitations:
 
 ## 11. 当前状态
 
-- v0.1 MVP 主流程已实现（2026-12-06，本机验证）：干净构建、DESTDIR 暂存安装、desktop/AppStream/schema/图标/翻译校验通过。
-- zh_CN 与 en 界面经 AT-SPI 冒烟：播放/暂停、全屏、播放列表、媒体信息、错误页均可见；1080p H.264 实测硬解 `vah264dec`，强制降权后回退 `avdec_h264`。
-- `meson test` 当前未定义自动化用例（输出 “No tests defined”）；未把未运行的单元/无头测试写成通过。
-- 完整格式矩阵、性能门槛与 NVIDIA/AMD/V4L2 平台验证仍按本文件后续章节执行。
-- 下一里程碑（M1）开始前，应先把 TEST-* 单元/无头用例落地，避免播放实现后补测试。
+- v0.1 MVP 主流程已实现（2026-12-07，本机验证）：干净构建、`meson test` 4/4、真机交互/seek/功能/响应式复测、DESTDIR 与 `/usr/local` 安装校验通过。
+- 集成后的 `main` 已安装到 `/usr/local`（MediaL 0.1.0）；安装后二进制与构建产物哈希一致，desktop/AppStream/schema/图标/翻译均通过校验。
+- zh_CN 与 en 界面经启动冒烟：播放/暂停、全屏、播放列表、媒体信息、错误页均可见；1080p H.264 实测硬解 `vah264dec`，强制降权后回退 `avdec_h264`；1080p HEVC 与 4K HEVC 实测 `vah265dec`、DMABuf 零拷贝、5 s rendered=150/dropped=0。
+- 未把未运行的平台/格式写成通过；NVIDIA/AMD/V4L2、ASS/PGS、HDR 仍按本文件其余章节在对应硬件上复测。
+- 字幕轨道切换后当前字幕缓冲要到下一条字幕事件或手动 seek 才刷新（既有 GstPlay 行为）。
 
 ---
 

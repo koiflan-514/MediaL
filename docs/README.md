@@ -63,7 +63,7 @@
   - `src/settings/`：`Settings`（GSettings 封装，schema 缺失时安全降级）。
 - 构建依赖已声明 GTK4 ≥ 4.14、GStreamer ≥ 1.26、GStreamer Play ≥ 1.26。
 - `gtk4paintablesink` 是**运行时**依赖，不进入编译期链接；缺失时由探测结果和错误模型提示安装。
-- 2026-12-06 在本机（CachyOS/Wayland/Intel VA-API）通过干净构建、DESTDIR 暂存安装、zh_CN/en 启动与 1080p H.264 硬解实测；自动化 `meson test` 尚未定义用例，已知限制见根 README。
+- 2026-12-07 在集成分支（CachyOS/Wayland/Intel VA-API）通过干净构建、`meson test` 4/4（unit、settings schema fallback、ui-widgets、decoder-matrix 13/13）、真机鼠标/seek/播放列表/字幕/音轨/EOS、320–1280 与 100/125/200% 响应式、DESTDIR 与 `/usr/local` 安装验证；已知限制见根 README。
 
 ---
 

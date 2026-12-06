@@ -20,12 +20,13 @@
 | ADR-007 | 模块化骨架，core 不依赖 GTK | 已接受 |
 | ADR-008 | 播放列表使用 GListModel | 已接受 |
 | ADR-009 | gettext + 英文源串 + `zh_CN` | 已接受 |
-| ADR-010 | 开发前缀 `/usr/local`，本阶段不安装 | 已接受 |
+| ADR-010 | 开发前缀 `/usr/local`，本阶段不安装 | 已被 ADR-016 取代 |
 | ADR-011 | MVP 不做插件系统/媒体库/第二后端 | 已接受 |
 | ADR-012 | 最低 GTK 4.14、GStreamer 1.26 | 已接受 |
 | ADR-013 | 错误模型与诊断信息一等公民 | 已接受 |
 | ADR-014 | seek 使用 flushing + accurate，位置更新带过期过滤 | 已接受 |
 | ADR-015 | 保留 Vala，暂不迁移到 C23/Rust | 已接受 |
+| ADR-016 | 门禁通过后发布到 `/usr/local` | 已接受 |
 
 ---
 
@@ -185,7 +186,7 @@
 
 ---
 
-## ADR-010：开发前缀 `/usr/local`，本阶段不安装
+## ADR-010：开发前缀 `/usr/local`，本阶段不安装（被 ADR-016 取代）
 
 **背景**：当前任务只要求构建+骨架；安装到系统属于后续发布门禁，且不应污染包管理器。
 
@@ -306,6 +307,27 @@
 
 ---
 
+## ADR-016：门禁通过后发布到 `/usr/local`
+
+**状态**：已接受
+**日期**：2026-12-07
+**证据**：[../README.md](../README.md)、[TESTING.md](TESTING.md) §9、`DESTDIR` 暂存树与安装后启动记录。
+
+**背景**：ADR-010 规定骨架阶段不安装到系统。集成任务要求在全部门禁通过后更新本机 `/usr/local` 安装，并用安装后的二进制做启动验证；用户也明确要求体验可用的最新版本。
+
+**决定**：
+- 先完成干净构建、`meson test`（含解码矩阵与 UI 回归）、真机交互/seek 复测与响应式检查，任何一项失败都不推送、不安装。
+- 用本机 SSH 身份将 `main` 快进推送到 `git@github.com:koiflan-514/MediaL.git`，不使用 force；推送后比对本地与 `origin/main` 哈希。
+- 安装前先用 `DESTDIR=/tmp/opencode/medial-stage meson install -C build` 校验文件树、desktop/AppStream/schema 与翻译；再用 `sudo meson install -C build` 安装到 `/usr/local`。
+- 只写应用自身文件（二进制、desktop、metainfo、schema、图标、en/zh_CN 翻译），不改其他系统配置；卸载使用 `sudo ninja -C build uninstall`。
+
+**后果**：
+- 本机 `medial` 命令与桌面项来自最新 `main`；ADR-010 的“本阶段不安装”不再适用。
+- 安装不是发行版包：系统升级/包管理器不会跟踪，回滚需保留旧二进制或重新安装。
+- 用户配置与续播位置仍在 `~/.config` / `~/.local/share/medial`，卸载默认不删除。
+
+---
+
 ## 新增 ADR 模板
 
 ```markdown
@@ -327,4 +349,4 @@
 
 ## English summary
 
-The ADRs record the durable choices behind MediaL: GPL-3.0-or-later; GTK4 + Vala + Meson; GStreamer with GstPlay/playbin3 behind a backend-neutral `PlayerController`; mandatory `gtk4paintablesink` as a runtime plugin with no `autovideosink` fallback; automatic hardware decoding with profile/initialization fallback and one application-level software retry; pure GTK4 without libadwaita for MVP; a GTK-free core with settings/library/UI modules and a future `src/backend/gst`; a `GListModel` playlist; gettext with English source strings and `zh_CN`; development prefix `/usr/local` without installing during this phase; explicit MVP non-goals (plugins, media library, second backend, bundled codecs); minimum GTK 4.14/GStreamer 1.26; a first-class, diagnostic error model that never silently exits; and a decision to keep Vala with GTK4/GStreamer rather than rewrite to C23 or Rust without measured evidence (ADR-014（seek）与 ADR-015（语言）, with the full evaluation in `LANGUAGE_EVALUATION.md`).
+The ADRs record the durable choices behind MediaL: GPL-3.0-or-later; GTK4 + Vala + Meson; GStreamer with GstPlay/playbin3 behind a backend-neutral `PlayerController`; mandatory `gtk4paintablesink` as a runtime plugin with no `autovideosink` fallback; automatic hardware decoding with profile/initialization fallback and one application-level software retry; pure GTK4 without libadwaita for MVP; a GTK-free core with settings/library/UI modules and a future `src/backend/gst`; a `GListModel` playlist; gettext with English source strings and `zh_CN`; development prefix `/usr/local`; explicit MVP non-goals (plugins, media library, second backend, bundled codecs); minimum GTK 4.14/GStreamer 1.26; a first-class, diagnostic error model that never silently exits; and a decision to keep Vala with GTK4/GStreamer rather than rewrite to C23 or Rust without measured evidence (ADR-014 for seek, ADR-015 for language, with the full evaluation in `LANGUAGE_EVALUATION.md`), and installation to `/usr/local` after the gates (ADR-016).

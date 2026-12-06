@@ -5,6 +5,8 @@
 > 日期：2026-12-07
 > 关联：[ARCHITECTURE.md](ARCHITECTURE.md)、[DECISIONS.md](DECISIONS.md)、[TESTING.md](TESTING.md)、[research/gstreamer.md](research/gstreamer.md)
 > 结论：**当前不值得迁移**。保留 Vala + GTK4 + GStreamer；C23 不是迁移目标；Rust 只在出现可测量的瓶颈或维护阻塞时，按“先后端、后 UI”的分阶段方案评估。
+>
+> **集成后注记（2026-12-07，integrate/team-617c3c4275af）**：本报告的测量基线是 `main @ 1643f74`。该结论已被后续实现验证：UI 侧移除了 250 ms 拖动中途去抖（`gui/ui-interaction`），后端改用 flushing seek 并过滤陈旧位置（`perf/backend-seek`），鼠标手势也已补齐。集成后 seek 到目标帧的中位延迟为 1.1–2.6 ms（关键帧目标）/ 122–232 ms（GOP 中间目标），见 [PERFORMANCE.md](PERFORMANCE.md)；因此文中“当前等待 250 ms”均指**评估基线时**的行为，不是集成后的代码。
 
 ---
 
@@ -14,7 +16,7 @@
 | --- | --- | --- |
 | Vala 前端是否性能不足？ | **没有证据支持**。Vala 编译为原生 C，无 VM/GC；UI 热路径与 C/Rust 微基准在同一量级。 | 10 Hz 定时器 8 秒 CPU 中位数 10 ms（3 种语言相同）；100 ms 定时器抖动 C23/Vala/Rust 均为 median 100 ms、p95 101 ms；Vala 生成的 C 直接调用 `gst_element_seek()`。 |
 | 后端是否性能不足？ | **瓶颈不在语言，而在 GStreamer/解码/媒体本身**。 | `seek()` 调用本身 0.5–3.2 ms；seek 到新帧的 GStreamer 下限 3–188 ms（取决于 GOP 与硬/软解）。 |
-| 进度条延迟大的原因？ | 主要是 **250 ms UI 去抖（debounce）** + accurate seek/preroll + 100 ms 位置更新，不是 Vala 开销。 | `src/ui/controls.vala:971` 的 250 ms 定时器；`src/backend/gst/gst-player-controller.vala:646` 的 accurate seek；实测 seek 下限见 §3.4。 |
+| 进度条延迟大的原因？ | 评估基线时主要是 **250 ms UI 去抖（debounce）** + accurate seek/preroll + 100 ms 位置更新，不是 Vala 开销（该去抖已在集成分支移除）。 | `src/ui/controls.vala:971` 的 250 ms 定时器；`src/backend/gst/gst-player-controller.vala:646` 的 accurate seek；实测 seek 下限见 §3.4。 |
 | 鼠标功能偏少是否因为语言？ | **不是**。是交互实现缺口；右键菜单、双击全屏、移动唤出控制栏已有，单击播放/暂停、滚轮 seek/音量、中键等尚未接入。 | `src/ui/main-window.vala:714`（双击）、`:779`（右键）；未发现滚轮/中键/单击播放控制器。 |
 | 应该迁哪一层？ | **现在都不迁**。若未来必须迁移：优先后端（Rust），UI 最后；不建议 C23。 | 后端有 `PlayerController` 契约，可独立替换并 A/B；UI 迁移成本最高且无性能收益。 |
 | 迁移成本？ | 全量对齐约 **3–6 人月（估算）**，后端单独约 **3–6 周**；不含回归和发版风险。 | 代码量、33 项门禁矩阵与响应式/i18n 验收；见 §5。 |
@@ -148,7 +150,7 @@ ok = gst_element_seek (_tmp9_, self->priv->_rate, GST_FORMAT_TIME,
 - 应用侧 `seek()` 调用成本 **0.5–3.2 ms**；seek 到新画面下限 **3–188 ms（中位数）**，最差 437 ms。
 - 也就是说，即使把 Vala 调用开销优化到 0，用户仍会看到毫秒到数百毫秒的 GStreamer/媒体延迟；语言最多影响其中很小一段。
 - GOP 从 2 变到 10，硬件解码的稳定时间从 3 ms 升到 119 ms；软件解码从 14 ms 升到 188 ms。**这是媒体/GOP/解码器差异，不是语言差异**。
-- MediaL 的 UI 还在 seek 值变化后等待 **250 ms** 才提交（`src/ui/controls.vala:971`），所以“拖动进度条后很久才跳”在当前实现中有至少 250 ms 是 UI 去抖策略；对 GOP2 硬解，它比 GStreamer 下限还大。这个策略可以调整，而不需要换语言。
+- 评估基线时 MediaL 的 UI 还在 seek 值变化后等待 **250 ms** 才提交（`src/ui/controls.vala:971`），所以“拖动进度条后很久才跳”在当时的实现中有至少 250 ms 是 UI 去抖策略（集成后已改为释放即提交）；对 GOP2 硬解，它比 GStreamer 下限还大。这个策略可以调整，而不需要换语言。
 - GstPlay 默认位置更新间隔为 100 ms（调研记录：[research/gstreamer.md](research/gstreamer.md) 第 263 行）；UI 的进度条本身按 10 Hz 更新，不是逐帧重绘。
 
 原始数据：`/tmp/opencode/lang-eval/results/seek-paused-summary.tsv`；每个 case 的原始输出在 `/tmp/opencode/lang-eval/seek2/`。
@@ -398,7 +400,7 @@ cd /tmp/opencode/lang-eval/proto/rust-gst && cargo build --release
 ## 11. 结论
 
 1. **不迁移**。当前 MediaL 的性能/流畅度问题不是 Vala 运行时造成的；Vala 生成原生 C，UI 10 Hz 更新与 C/Rust 无差异，seek 的语言侧开销只有 0.5–3.2 ms。
-2. **进度条延迟**主要由 250 ms UI 去抖与 GStreamer accurate seek/preroll 组成（GOP2 硬解 3 ms，GOP10/软解 119–188 ms 中位数），应通过 seek 策略与交互优化解决。
+2. **进度条延迟**在评估基线上主要由 250 ms UI 去抖与 GStreamer accurate seek/preroll 组成（GOP2 硬解 3 ms，GOP10/软解 119–188 ms 中位数），应通过 seek 策略与交互优化解决；集成分支已按此执行。
 3. **鼠标功能少**是 UI 交互实现缺口，不是语言限制；补齐单击/滚轮/中键/点击跳转即可。
 4. **C23 不是迁移目标**；GCC 已默认 C23，Vala 生成的 C 也能用 `-std=c23` 构建。为了 C23 重写等于手工维护 6 万行 GObject 样板，风险高、收益为零。
 5. **Rust 仅在条件触发时考虑**；若未来必须迁移，先做 Rust 后端（`gstreamer-rs`/`gstreamer-play`）并通过 `PlayerController` A/B，UI 最后；保留回退与完整门禁。
@@ -409,6 +411,6 @@ cd /tmp/opencode/lang-eval/proto/rust-gst && cargo build --release
 
 This evaluation compares MediaL's current Vala + GTK4 + GStreamer stack with modern C23 and Rust (gtk-rs/gstreamer-rs). It is a docs-only report; all benchmarks and prototypes live under `/tmp` and do not enter the product build.
 
-Evidence: Vala compiles to native C (10,193 Vala lines → 61,303 generated C lines; 363 KB stripped binary; 3.3 s clean build); GCC 16 already defaults to C23 and the generated C also builds with `-std=c23`. Identical GTK micro-apps in C23, Vala and Rust show the same startup (49–72 ms), idle RSS (~48 MB), 10 Hz timer CPU (~10 ms per 8 s) and main-loop jitter (median 100 ms, p95 101 ms). A GstPlay/playbin3 + fakesink benchmark mirroring the backend's accurate seek path shows the seek call itself takes 0.5–3.2 ms, while seek-to-first-frame takes 3–188 ms (median) depending on GOP and hardware/software decoding. MediaL also waits 250 ms in its UI seek debounce, and GstPlay updates position at 100 ms intervals; these, not Vala, dominate perceived seek latency. The existing gate at the same commit reports 211 ms startup, 79.5 MB idle RSS, 208.4 MB playback RSS and 15.8% CPU for 1080p60.
+Evidence: Vala compiles to native C (10,193 Vala lines → 61,303 generated C lines; 363 KB stripped binary; 3.3 s clean build); GCC 16 already defaults to C23 and the generated C also builds with `-std=c23`. Identical GTK micro-apps in C23, Vala and Rust show the same startup (49–72 ms), idle RSS (~48 MB), 10 Hz timer CPU (~10 ms per 8 s) and main-loop jitter (median 100 ms, p95 101 ms). A GstPlay/playbin3 + fakesink benchmark mirroring the backend's accurate seek path shows the seek call itself takes 0.5–3.2 ms, while seek-to-first-frame takes 3–188 ms (median) depending on GOP and hardware/software decoding. At the evaluation baseline MediaL also waited 250 ms in its UI seek debounce (since removed), and GstPlay updates position at 100 ms intervals; these, not Vala, dominate perceived seek latency. The existing gate at the same commit reports 211 ms startup, 79.5 MB idle RSS, 208.4 MB playback RSS and 15.8% CPU for 1080p60.
 
 Recommendation: do not migrate. Keep Vala for UI and backend, keep the `PlayerController` contract, and spend the effort on seek strategy (keyframe preview/adaptive debounce, accurate commit), mouse interactions (single click, wheel, middle click, click-to-seek), and position-update/repaint budgets. C23 is not a migration target: it is a compiler dialect, not a safer application framework, and Vala already emits C23-compatible C. Rust is a conditional fallback only if a measured app-code hotspot or a concrete GstPlay/vapi blocker appears; if that happens, migrate the backend first behind `PlayerController`, keep the Vala UI, and only rewrite the UI after an A/B proves a maintainability or performance gain. A gstreamer-play 0.25 / gstreamer-rs prototype was built and successfully constructed a playbin3 pipeline, confirming feasibility but not justifying a rewrite.
