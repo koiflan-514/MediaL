@@ -1,0 +1,277 @@
+# MediaL 测试策略
+
+> 状态：基线（骨架阶段）
+> 日期：2026-12-06
+> 关联：[REQUIREMENTS.md](REQUIREMENTS.md)、[BUILD.md](BUILD.md)、[research/gstreamer.md](research/gstreamer.md)、[research/ux-packaging.md](research/ux-packaging.md)
+
+---
+
+## 1. 测试层次
+
+| 层次 | 内容 | 环境 | 门禁 |
+| --- | --- | --- | --- |
+| 构建 | 干净目录 setup + compile | 本机/CI | 无 error；产物存在 |
+| 单元 | 模型、时间格式化、URI/标题、设置默认值、错误映射 | 无显示 | `meson test` 全绿 |
+| 无头集成 | GstPlay/playbin3 + `fakesink`、解码选择/回退 | 无显示 | 断言解码器/退出码 |
+| 真实播放 | 样例矩阵、seek/轨道/字幕/倍速/全屏 | Wayland | 手工/半自动冒烟 |
+| UI | niri/Wayland、自动隐藏、快捷键、DnD、无障碍 | 本机 | 检查表全过 |
+| i18n | `zh_CN`/`en`、`msgfmt`、POT 覆盖 | 本机/CI | 无关键未翻译串 |
+| 性能/稳定性 | CPU/RSS/掉帧/泄漏/长播 | 真机 | 门槛内 |
+| 打包/安装 | DESTDIR、desktop/schema/图标/翻译、卸载 | 暂存/虚拟机 | 安装/卸载各一次 |
+
+> 测试不是“跑一次 gst-launch”。硬解/渲染依赖运行环境，必须记录环境与证据；不能把本机结果当成所有平台承诺。
+
+---
+
+## 2. 构建门禁
+
+```sh
+cd /home/kokoro/GTK/MediaL
+rm -rf build
+meson setup build --prefix=/usr/local
+meson compile -C build
+meson test -C build --print-errorlogs
+```
+
+通过标准：
+- `meson setup` 找到 `gio-2.0`、`gtk4`、`gstreamer-1.0`、`gstreamer-play-1.0`。
+- `meson compile` 生成 `build/src/medial`，无 error。
+- `meson test` 全绿（无测试时返回 0，但不得伪装有测试）。
+- 构建日志保存到测试报告；记录提交哈希。
+
+当前骨架的额外冒烟：
+
+```sh
+GSETTINGS_SCHEMA_DIR="$PWD/build/data" timeout 3 ./build/src/medial
+# 退出码 124（timeout）说明进程持续运行；日志应无 fatal/warning 刷屏
+```
+
+Wayland 会话中可确认窗口：
+
+```sh
+niri msg windows | grep -A4 'io.github.medial.MediaL'
+```
+
+---
+
+## 3. 单元测试（计划/骨架可扩展）
+
+使用 `GLib.Test`；测试进程设 `GSETTINGS_BACKEND=memory`，避免污染用户配置。纯函数/模型不依赖 GTK。
+
+| 测试 | 覆盖 | 断言 |
+| --- | --- | --- |
+| `test_media_info_format_duration` | 0、59 s、1 h、未知（负数） | `00:00`、`00:59`、`1:00:00`、`--:--` |
+| `test_media_info_title` | `file:///a/b.mp4`、URL、空 | 标题去路径；不崩溃 |
+| `test_playlist_append_remove` | 增删、当前索引 | 数量/当前项正确；`items_changed` 转发 |
+| `test_playlist_move` | 上移/下移、边界 | 顺序正确；当前项跟随 |
+| `test_playlist_clear` | 清空 | 数量 0、当前 -1 |
+| `test_recents_dedup` | 重复 URI、超过 10 条 | 去重、最新在前、截断 |
+| `test_recents_persist` | `GSETTINGS_BACKEND=memory` | 写入/读取一致 |
+| `test_settings_defaults` | schema 缺失/可用 | 返回默认值；写入 no-op 不崩溃 |
+| `test_error_mapping` | 各 `PlayerErrorCode` | 文案/可恢复标志正确 |
+| `test_placeholder_state` | open/play/pause/stop/seek | 状态迁移与信号顺序正确 |
+
+测试注入：
+- `PlaceholderPlayerController(NullSinkProbe())` 验证无 GStreamer 环境。
+- `Settings` 在 schema 缺失时降级；测试用内存后端。
+- UI 不直接单测；通过接口注入 fake player 做模型/信号测试。
+
+---
+
+## 4. 无头 GStreamer 测试（fakesink）
+
+前提：有测试素材。素材用脚本生成或外部存放，**不进仓库**。
+
+生成示例（参考 research/gstreamer.md 第 14 节）：
+
+```sh
+gst-launch-1.0 -q videotestsrc num-buffers=600 pattern=ball \
+  ! video/x-raw,format=NV12,width=1920,height=1080,framerate=30/1 \
+  ! vah264enc ! h264parse ! mp4mux ! filesink location=test1080p.mp4
+
+gst-launch-1.0 -q videotestsrc num-buffers=600 pattern=ball \
+  ! video/x-raw,format=P010_10LE,width=1920,height=1080,framerate=30/1 \
+  ! vah265enc ! h265parse ! mp4mux ! filesink location=test1080p10.mp4
+```
+
+用例与断言：
+
+| 用例 | 命令/条件 | 断言 |
+| --- | --- | --- |
+| 默认 H.264 1080p | `decodebin3 ! fakesink sync=false` | Intel/AMD 选 `vah264dec`；无硬解环境选 `avdec_h264`，退出码 0 |
+| 硬解降权 | `GST_PLUGIN_FEATURE_RANK=vah264dec:0` | 选 `avdec_h264` |
+| VA 初始化失败 | `LIBVA_DRIVER_NAME=bogus` | 自动回退软件，退出码 0 |
+| H.264 High 10 | 真实 High 10 素材 | 不尝试不支持的 VA profile，落到 `avdec_h264` |
+| HEVC 10-bit | 1080p/4K 素材 | 解码到 fakesink；记录实际元素 |
+| VP9/AV1 | WebM/MP4 | 解码完成；记录硬/软 |
+| 缺 `gtk4paintablesink` | fake probe/无插件环境 | 应用不崩溃、不另开窗口；提示安装 |
+| EOS | 播放到结尾 | 收到 EOS；列表推进正确 |
+| 退出 | 播放中 quit | 无残留进程/线程 |
+
+命令模板：
+
+```sh
+GST_DEBUG=decodebin3:5 gst-launch-1.0 -q filesrc location=sample.mp4 \
+  ! decodebin3 ! fakesink sync=false 2>&1 | grep 'created decoder'
+
+GST_PLUGIN_FEATURE_RANK=vah264dec:0 gst-launch-1.0 -q \
+  filesrc location=sample.mp4 ! decodebin3 ! fakesink sync=false
+
+LIBVA_DRIVER_NAME=bogus gst-launch-1.0 -q \
+  filesrc location=sample.mp4 ! decodebin3 ! fakesink sync=false
+```
+
+> 无头只验证解码/管线/回退，不验证画面。CI 不用 `autovideosink`，避免 XWayland 另开窗口。
+
+---
+
+## 5. 真实播放矩阵
+
+每个样例流程：打开 → 播放 10 s → seek 中间 → 暂停/继续 → 切字幕/音轨 → 倍速 → 全屏 → 退出。记录解码器、DMABuf、CPU/RSS。
+
+| 类别 | 样例 | 检查点 |
+| --- | --- | --- |
+| H.264 8-bit | MP4 1080p | 打开、播放、seek、暂停、全屏；默认硬解 |
+| H.264 High 10 | MP4 | 自动软件回退；信息页显示 `avdec_h264` |
+| HEVC 10-bit | MKV 1080p/4K | 硬解优先；4K 不严重掉帧；记录 DMABuf |
+| VP9/AV1 | WebM/MP4 1080p | 解码、seek、音画同步；记录硬/软 |
+| 音频 | MP3/AAC/FLAC/Opus | 纯音频窗口、标题、音量、下一项 |
+| 多音轨 | MKV 双音轨 | 切换后声音变化；菜单状态正确 |
+| 内嵌字幕 | MKV | 显示/关闭/切换；不遮挡控制栏 |
+| 外挂字幕 | SRT | 加载/关闭；编码（UTF-8）正确 |
+| 样式字幕 | ASS | 记录已知限制/渲染是否正常 |
+| 异常 | 损坏/空/无权限文件 | 错误页可操作，不崩溃 |
+| 缺 sink | 临时隐藏插件/注入 | 提示安装；音频可继续；不另开窗口 |
+| 强制软解 | 设置关闭硬解 | 不使用 VA/NVDEC/V4L2；不误报硬解 |
+
+### 5.1 硬件 vs 软件验证
+
+```sh
+# 管线中实际解码器（应用信息页或 GstPlay pipeline dump）
+# DMABuf 证据（Wayland）
+GST_DEBUG=gtk4*:5 ./build/src/medial 2>&1 | grep -i dmabuf
+```
+
+- 信息页遍历 `GstPlay` 管线中的 `GstVideoDecoder` 子类，显示实际元素与硬/软标记。
+- 硬解 CPU 应明显低于软解（参考实时约 40% 节省）；记录 `user+sys` 与时长。
+- 4K HEVC 10-bit 记录是否 DMABuf、丢帧、RSS。
+- 无 NVIDIA/AMD/V4L2 的机器不阻塞 MVP，但发布说明写明未验证平台。
+
+---
+
+## 6. UI 冒烟（Wayland / niri）
+
+| 检查项 | 通过标准 |
+| --- | --- |
+| 启动/空闲 | 3 s 内出窗口；无 warning 刷屏；空状态/打开/拖放提示可见 |
+| 播放/特殊状态 | 控件 2.5 s 自动隐藏且可唤回；暂停/缓冲/EOS/错误符合 UI_DESIGN 状态表 |
+| 全屏/键盘 | F11/双击进入、Esc 退出并恢复尺寸；快捷键表逐项验证 |
+| 拖放 | 单/多文件、文件夹、非媒体行为正确 |
+| 列表 | 添加、移除、上移/下移、双击播放、当前项高亮 |
+| 设置/持久化 | 硬解开关、续播、窗口尺寸/最大化/列表可见性/音量重启后恢复 |
+| 缩放/多屏 | 1.0/1.5/2.0 不破版；窗口不跑到屏外 |
+| 主题/无障碍 | 浅/深/高对比度可读；Orca 读出主要按钮与状态 |
+| 退出 | 关闭窗口后进程退出；无残留 |
+
+自动 UI 测试可在 `weston --backend=headless` 或嵌套合成器跑冒烟，但 DMABuf/全屏仍以 niri/Wayland 手工为准。每次 UI 改动至少跑“空闲→播放→暂停→全屏→退出”。
+
+---
+
+## 7. 国际化测试
+
+```sh
+msgfmt --check --check-format -o /dev/null po/zh_CN.po
+msgattrib --untranslated po/zh_CN.po
+msgattrib --only-fuzzy po/zh_CN.po
+LANG=zh_CN.UTF-8 LANGUAGE=zh_CN MEDIAL_LOCALEDIR="$PWD/build/po" \
+  GSETTINGS_SCHEMA_DIR="$PWD/build/data" ./build/src/medial
+LANG=en_US.UTF-8 LANGUAGE=en MEDIAL_LOCALEDIR="$PWD/build/po" \
+  GSETTINGS_SCHEMA_DIR="$PWD/build/data" ./build/src/medial
+LC_ALL=C MEDIAL_LOCALEDIR="$PWD/build/po" \
+  GSETTINGS_SCHEMA_DIR="$PWD/build/data" ./build/src/medial
+```
+
+检查：
+- HeaderBar、菜单、空状态、错误、设置、快捷键、About、文件过滤器、OSD。
+- 100/125/200% 缩放下中文截断/按钮挤压。
+- `POTFILES.in` 覆盖所有含 `_()` 的源文件；desktop/metainfo/schema 条目进入 POT。
+- `appstreamcli validate --no-net` 通过。
+
+验收：主流程无未翻译串；`msgfmt --check` 通过；两种 locale 无乱码/布局破裂。
+
+---
+
+## 8. 性能、内存与泄漏
+
+```sh
+/usr/bin/time -v ./build/src/medial
+ps -o pid,rss,%cpu,cmd -C medial
+GST_TRACERS=leaks ./build/src/medial
+```
+
+| 指标 | 门槛 |
+| --- | --- |
+| 空闲 60 s RSS | < 100 MB |
+| 1080p 播放 5 min RSS 增长 | < 20 MB |
+| 20 次打开/关闭 | 无崩溃、无残留进程、RSS 回落基线 20% 内 |
+| 20 次切文件 | 无 Gst 对象泄漏（debug 构建） |
+| 硬解 CPU | 低于同机软解的 50%（参考约 40% 节省） |
+| 4K HEVC | 可播；记录丢帧/CPU/是否 DMABuf |
+
+记录环境/分辨率/解码器；不把相对数据写成绝对承诺。
+
+---
+
+## 9. 安装门禁（v1.0）
+
+- [ ] 依赖表在目标发行版干净环境验证；`gst-inspect-1.0 gtk4paintablesink` 成功；`pkg-config` 版本满足。
+- [ ] `meson test` 全绿；无 blocker/critical 缺陷。
+- [ ] `DESTDIR` 暂存树文件列表正确；安装/卸载各跑一次。
+- [ ] desktop/metainfo/schema/图标/翻译被系统识别；`desktop-file-validate`、`appstreamcli validate`、`glib-compile-schemas --strict` 通过。
+- [ ] 至少一台 Intel VA-API + Wayland 真机通过播放/硬解/全屏/字幕冒烟。
+- [ ] README/BUILD 与依赖表同步；已知限制（NVIDIA/AMD/V4L2 未验证、ASS/PGS、HDR）写明。
+- [ ] 回滚方案：保留旧二进制或可重装包；卸载不自动删用户数据。
+- [ ] 许可证/依赖清单完整；无复制上游代码。
+
+```sh
+DESTDIR=/tmp/medial-stage meson install -C build
+find /tmp/medial-stage -type f | sort
+sudo ninja -C build uninstall
+```
+
+---
+
+## 10. 证据记录模板
+
+每个测试报告至少包含：
+
+```text
+Commit: <hash>
+Date:
+Distro/kernel:
+CPU/GPU/driver:
+Session: Wayland/X11 + compositor
+GTK/GStreamer/Vala/Meson:
+Build: <clean command + result>
+Test: <command/case + result>
+Decoder/sink: <vah264dec/DMABuf ...>
+CPU/RSS/frames:
+Known limitations:
+```
+
+**禁止**：把未跑的测试写成通过；把本机硬解结果写成“所有平台支持”；把缺 sink 的崩溃写成“已知问题”而不修。
+
+---
+
+## 11. 当前状态
+
+- 骨架构建通过（2026-12-06，本机验证）。
+- `GSETTINGS_SCHEMA_DIR=build/data timeout 3 ./build/src/medial` 持续运行，窗口 app ID `io.github.medial.MediaL` 可见。
+- 尚无用例/真实播放矩阵；`PlaceholderPlayerController` 仅状态机演练。
+- 下一里程碑（M1）开始前，应先把 TEST-* 单元/无头用例落地，避免播放实现后补测试。
+
+---
+
+## English summary
+
+Testing is layered: clean build, unit tests for models/formatting/settings/error mapping, headless GStreamer `fakesink` tests for decoder selection and fallback, a real-media playback matrix, Wayland UI smoke checks, i18n verification, performance/leak checks, and an installation gate. The headless matrix asserts VA-API selection, rank demotion, invalid-driver fallback, High 10 profile fallback, HEVC/VP9/AV1 decode, missing sink behavior and EOS. Real playback covers H.264/HEVC/VP9/AV1, audio, multiple audio tracks, embedded/external subtitles and corrupted files. The install gate requires a DESTDIR rehearsal, validated desktop/AppStream/schema/icon/translation files, one real VA-API/Wayland run, documented limitations and a rollback plan. Every report must record environment, commands, decoder/sink, CPU/RSS/frames and the commit hash; unverified claims are not allowed.

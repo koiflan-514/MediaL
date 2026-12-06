@@ -41,5 +41,48 @@
         The value "system" follows the desktop locale.
       </description>
     </key>
+
+    <key name="window-maximized" type="b">
+      <default>false</default>
+      <summary>Whether the main window is maximized</summary>
+      <description>Restore the main window maximized on the next launch.</description>
+    </key>
+
+    <key name="playlist-visible" type="b">
+      <default>false</default>
+      <summary>Whether the playlist panel is visible</summary>
+      <description>Remember the visibility of the playlist side panel.</description>
+    </key>
+
+    <key name="volume" type="d">
+      <default>0.8</default>
+      <range min="0.0" max="1.0"/>
+      <summary>Playback volume</summary>
+      <description>Linear playback volume from 0.0 (silent) to 1.0 (full).</description>
+    </key>
+
+    <key name="mute" type="b">
+      <default>false</default>
+      <summary>Mute playback</summary>
+      <description>Whether audio output is muted.</description>
+    </key>
+
+    <key name="resume-playback" type="b">
+      <default>true</default>
+      <summary>Resume playback position</summary>
+      <description>
+        Remember the last playback position for each media item. Playback
+        positions are stored outside GSettings in the user data directory.
+      </description>
+    </key>
+
+    <key name="recent-files" type="as">
+      <default>[]</default>
+      <summary>Recently opened files</summary>
+      <description>
+        Most recently opened media URIs, newest first. This is a convenience
+        list, not a media library index.
+      </description>
+    </key>
   </schema>
 </schemalist>

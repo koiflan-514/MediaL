@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: medial 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 00:00+0000\n"
+"POT-Creation-Date: 2026-12-06 19:20+0800\n"
 "PO-Revision-Date: 2026-12-06 00:00+0000\n"
 "Last-Translator: MediaL contributors\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -15,3 +15,245 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/ui/main-window.vala:57
+msgid "Open File"
+msgstr "打开文件"
+
+#: src/ui/main-window.vala:67
+msgid "Open…"
+msgstr "打开…"
+
+#: src/ui/main-window.vala:68
+msgid "Toggle Playlist"
+msgstr "切换播放列表"
+
+#: src/ui/main-window.vala:69 src/ui/controls.vala:101
+msgid "Fullscreen"
+msgstr "全屏"
+
+#: src/ui/main-window.vala:70
+msgid "Quit"
+msgstr "退出"
+
+#: src/ui/main-window.vala:74
+msgid "Main Menu"
+msgstr "主菜单"
+
+#: src/ui/main-window.vala:79 src/ui/controls.vala:97
+#: src/ui/playlist-panel.vala:28
+msgid "Playlist"
+msgstr "播放列表"
+
+#: src/ui/main-window.vala:159
+msgid "Placeholder playback: the GStreamer backend arrives in milestone M1."
+msgstr "占位播放：GStreamer 后端将在里程碑 M1 提供。"
+
+#: src/ui/main-window.vala:162
+msgid "Ready. Press Play to exercise the placeholder state machine."
+msgstr "就绪。按“播放”演练占位状态机。"
+
+#: src/ui/main-window.vala:164
+msgid "Playback failed."
+msgstr "播放失败。"
+
+#: src/ui/main-window.vala:212
+msgid "Open Media"
+msgstr "打开媒体"
+
+#: src/ui/main-window.vala:213
+msgid "Open"
+msgstr "打开"
+
+#: src/ui/main-window.vala:216
+msgid "Media files"
+msgstr "媒体文件"
+
+#: src/ui/player-view.vala:44
+msgid "Open a media file to start"
+msgstr "打开媒体文件开始播放"
+
+#: src/ui/player-view.vala:48
+msgid "Drag and drop files here, or press Ctrl+O to open them."
+msgstr "将文件拖放到此处，或按 Ctrl+O 打开。"
+
+#: src/ui/player-view.vala:72
+msgid "Playback engine not implemented in this skeleton"
+msgstr "此骨架尚未实现播放引擎"
+
+#: src/ui/controls.vala:45
+msgid "Previous"
+msgstr "上一个"
+
+#: src/ui/controls.vala:49 src/ui/controls.vala:140
+msgid "Play"
+msgstr "播放"
+
+#: src/ui/controls.vala:54
+msgid "Next"
+msgstr "下一个"
+
+#: src/ui/controls.vala:84
+msgid "Mute"
+msgstr "静音"
+
+#: src/ui/controls.vala:137
+msgid "Pause"
+msgstr "暂停"
+
+#: src/ui/playlist-panel.vala:99
+msgid "The playlist is empty."
+msgstr "播放列表为空。"
+
+#: data/io.github.medial.MediaL.desktop.in:2
+#: data/io.github.medial.MediaL.metainfo.xml:5
+msgid "MediaL"
+msgstr "MediaL"
+
+#: data/io.github.medial.MediaL.desktop.in:4
+msgid "Multimedia Player"
+msgstr "多媒体播放器"
+
+#: data/io.github.medial.MediaL.desktop.in:6
+#: data/io.github.medial.MediaL.metainfo.xml:6
+msgid "Lightweight, efficient and smooth multimedia player"
+msgstr "轻量、高效、流畅的多媒体播放器"
+
+#: data/io.github.medial.MediaL.desktop.in:13
+msgid "media;video;audio;player;movie;music;"
+msgstr "媒体;视频;音频;播放器;电影;音乐;"
+
+#: data/io.github.medial.MediaL.metainfo.xml:7
+msgid "轻量、高效、流畅的多媒体播放器"
+msgstr "轻量、高效、流畅的多媒体播放器"
+
+#: data/io.github.medial.MediaL.metainfo.xml:13
+msgid ""
+"MediaL is a lightweight multimedia player built with GTK4 and Vala. It aims "
+"to provide smooth playback with hardware-accelerated decoding while staying "
+"native to the GNOME desktop."
+msgstr "MediaL 是一款使用 GTK4 与 Vala 构建的轻量多媒体播放器，目标是在保持 GNOME 桌面原生体验的同时，通过硬件加速解码提供流畅的播放体验。"
+
+#: data/io.github.medial.MediaL.metainfo.xml:18
+msgid ""
+"MediaL 是一款使用 GTK4 与 Vala 构建的轻量多媒体播放器，目标是在保持 GNOME 桌"
+"面原生体验的同时，通过硬件加速解码提供流畅的播放体验。"
+msgstr "MediaL 是一款使用 GTK4 与 Vala 构建的轻量多媒体播放器，目标是在保持 GNOME 桌面原生体验的同时，通过硬件加速解码提供流畅的播放体验。"
+
+#: data/io.github.medial.MediaL.metainfo.xml:23
+msgid "Hardware-accelerated decoding through GStreamer"
+msgstr "通过 GStreamer 实现硬件加速解码"
+
+#: data/io.github.medial.MediaL.metainfo.xml:24
+msgid "Standard GTK4 styling and a clean, minimal interface"
+msgstr "标准 GTK4 样式与简洁界面"
+
+#: data/io.github.medial.MediaL.metainfo.xml:25
+msgid "Simplified Chinese and English user interface"
+msgstr "简体中文与英文界面"
+
+#: data/io.github.medial.MediaL.metainfo.xml:34
+msgid "MediaL contributors"
+msgstr "MediaL 贡献者"
+
+#: data/io.github.medial.MediaL.metainfo.xml:42
+msgid "Initial project skeleton."
+msgstr "初始项目骨架。"
+
+#: data/io.github.medial.MediaL.gschema.xml:6
+msgid "Use hardware-accelerated decoding"
+msgstr "使用硬件加速解码"
+
+#: data/io.github.medial.MediaL.gschema.xml:7
+msgid ""
+"Allow MediaL to use VA-API, NVDEC or other hardware decoders when available. "
+"Disabling this forces software decoding."
+msgstr "允许 MediaL 在可用时使用 VA-API、NVDEC 或其他硬件解码器。禁用后强制使用软件解码。"
+
+#: data/io.github.medial.MediaL.gschema.xml:15
+msgid "Last opened folder"
+msgstr "上次打开的文件夹"
+
+#: data/io.github.medial.MediaL.gschema.xml:16
+msgid ""
+"Path of the folder most recently used in the file chooser. An empty string "
+"means no folder has been remembered yet."
+msgstr "文件选择器中最近使用的文件夹路径。空字符串表示尚未记住文件夹。"
+
+#: data/io.github.medial.MediaL.gschema.xml:25
+msgid "Main window width"
+msgstr "主窗口宽度"
+
+#: data/io.github.medial.MediaL.gschema.xml:26
+msgid "Width of the main window in logical pixels."
+msgstr "主窗口宽度（逻辑像素）。"
+
+#: data/io.github.medial.MediaL.gschema.xml:32
+msgid "Main window height"
+msgstr "主窗口高度"
+
+#: data/io.github.medial.MediaL.gschema.xml:33
+msgid "Height of the main window in logical pixels."
+msgstr "主窗口高度（逻辑像素）。"
+
+#: data/io.github.medial.MediaL.gschema.xml:38
+msgid "User interface language"
+msgstr "界面语言"
+
+#: data/io.github.medial.MediaL.gschema.xml:39
+msgid ""
+"Locale code used for the user interface, for example \"zh_CN\" or \"en\". "
+"The value \"system\" follows the desktop locale."
+msgstr "界面使用的 locale 代码，例如 “zh_CN” 或 “en”。“system” 表示跟随桌面 locale。"
+
+#: data/io.github.medial.MediaL.gschema.xml:47
+msgid "Whether the main window is maximized"
+msgstr "主窗口是否最大化"
+
+#: data/io.github.medial.MediaL.gschema.xml:48
+msgid "Restore the main window maximized on the next launch."
+msgstr "下次启动时恢复主窗口最大化状态。"
+
+#: data/io.github.medial.MediaL.gschema.xml:53
+msgid "Whether the playlist panel is visible"
+msgstr "播放列表面板是否可见"
+
+#: data/io.github.medial.MediaL.gschema.xml:54
+msgid "Remember the visibility of the playlist side panel."
+msgstr "记住播放列表侧栏的可见性。"
+
+#: data/io.github.medial.MediaL.gschema.xml:60
+msgid "Playback volume"
+msgstr "播放音量"
+
+#: data/io.github.medial.MediaL.gschema.xml:61
+msgid "Linear playback volume from 0.0 (silent) to 1.0 (full)."
+msgstr "线性播放音量，0.0 为静音，1.0 为最大。"
+
+#: data/io.github.medial.MediaL.gschema.xml:66
+msgid "Mute playback"
+msgstr "静音播放"
+
+#: data/io.github.medial.MediaL.gschema.xml:67
+msgid "Whether audio output is muted."
+msgstr "音频输出是否静音。"
+
+#: data/io.github.medial.MediaL.gschema.xml:72
+msgid "Resume playback position"
+msgstr "恢复播放位置"
+
+#: data/io.github.medial.MediaL.gschema.xml:73
+msgid ""
+"Remember the last playback position for each media item. Playback positions "
+"are stored outside GSettings in the user data directory."
+msgstr "记住每个媒体条目的最后播放位置。播放位置存储在用户数据目录中，而不是 GSettings。"
+
+#: data/io.github.medial.MediaL.gschema.xml:81
+msgid "Recently opened files"
+msgstr "最近打开的文件"
+
+#: data/io.github.medial.MediaL.gschema.xml:82
+msgid ""
+"Most recently opened media URIs, newest first. This is a convenience list, "
+"not a media library index."
+msgstr "最近打开的媒体 URI，最新的在前。这是便捷列表，不是媒体库索引。"

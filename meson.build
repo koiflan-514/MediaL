@@ -21,9 +21,21 @@ conf.set('APP_ID', app_id)
 conf.set('VERSION', meson.project_version())
 conf.set('GETTEXT_PACKAGE', gettext_package)
 
+config_conf = configuration_data()
+config_conf.set_quoted('APP_ID', app_id)
+config_conf.set_quoted('VERSION', meson.project_version())
+config_conf.set_quoted('GETTEXT_PACKAGE', gettext_package)
+config_conf.set_quoted('LOCALEDIR', get_option('prefix') / get_option('localedir'))
+
 subdir('po')
 subdir('data')
 subdir('src')
+
+gnome.post_install(
+  glib_compile_schemas: true,
+  update_desktop_database: true,
+  gtk_update_icon_cache: true,
+)
 
 summary({
   'Prefix': get_option('prefix'),

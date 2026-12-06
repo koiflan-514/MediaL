@@ -2,6 +2,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 src/main.vala
+src/application.vala
+src/ui/main-window.vala
+src/ui/player-view.vala
+src/ui/controls.vala
+src/ui/playlist-panel.vala
 data/io.github.medial.MediaL.desktop.in
 data/io.github.medial.MediaL.metainfo.xml
 data/io.github.medial.MediaL.gschema.xml
