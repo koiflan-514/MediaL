@@ -4,6 +4,15 @@
  */
 
 int main (string[] args) {
+    // Documented post-install check: print the version and exit before
+    // GApplication, so it also works on a machine without a display.
+    foreach (var arg in args) {
+        if (arg == "--version") {
+            stdout.printf ("MediaL %s\n", Config.VERSION);
+            return 0;
+        }
+    }
+
     Intl.setlocale (LocaleCategory.ALL, "");
 
     // Allows running from the build tree (MEDIAL_LOCALEDIR=build/po) without

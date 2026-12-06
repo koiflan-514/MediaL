@@ -102,6 +102,13 @@ GSETTINGS_SCHEMA_DIR="$PWD/build/data" ./build/src/medial
 - [x] 干净构建、DESTDIR 安装、desktop/AppStream/schema 校验与中英文启动冒烟通过
 - [ ] v0.2：更多格式/字幕样式/持久化轨道选择等后续增强
 
+## 已知限制
+
+- v0.1 仅在 Intel UHD Graphics（VA-API）＋ Wayland（niri）上实测；NVIDIA NVDEC、AMD、V4L2/ARM 与 X11 路径未在本机验证，硬解是否生效取决于系统驱动与 GStreamer 插件。
+- 真实播放验证覆盖 1080p H.264 8-bit；ASS/PGS 特效字幕与 HDR 未专门验证，最终效果由系统 GStreamer 插件决定。
+- 截图动作尚未实现，会显示“当前后端不支持截图。”的提示。
+- 尚未建立自动化测试用例，`meson test` 当前为 “No tests defined”；v0.1 以干净构建、DESTDIR 暂存安装、真实播放与 AT-SPI 中英文冒烟作为验证证据。
+
 ## 许可证
 
 MediaL 以 **GNU General Public License v3.0 or later**（GPL-3.0-or-later）发布。完整许可证文本见 [LICENSE](LICENSE)。所有源文件使用 SPDX 头；不复制上游播放器实现代码。
@@ -148,6 +155,13 @@ MediaL is not installed on this system yet. The install rules are in place and w
 ## Status
 
 The repository contains the research and planning documents, a `core`/`ui`/`library`/`settings`/`backend` implementation, real local playback through GstPlay/playbin3 with `gtk4paintablesink`, hardware decoding with software fallback, playlist and track/subtitle controls, media information and diagnostics, a `GListModel` playlist, recents, a GSettings wrapper, complete gettext catalogs, and clean-build/DESTDIR/i18n validation.
+
+## Known limitations
+
+- v0.1 was verified only on Intel UHD Graphics (VA-API) with Wayland (niri); NVIDIA NVDEC, AMD, V4L2/ARM and X11 paths were not verified on this machine, and hardware decoding depends on the system drivers and GStreamer plugins.
+- Real playback verification covers 1080p 8-bit H.264. ASS/PGS styled subtitles and HDR were not specifically validated; the result depends on the system GStreamer plugins.
+- The screenshot action is not implemented and shows “Screenshots are not available with this backend.”
+- Automated test cases are not established yet: `meson test` currently reports “No tests defined”. v0.1 evidence is the clean build, DESTDIR staging, real playback and the zh_CN/en AT-SPI smoke checks.
 
 ## License
 

@@ -49,14 +49,15 @@
 
 ## 3. 当前仓库状态
 
-- Git `main` 上已有可构建、可启动的模块化骨架：
+- Git `main` 上是 v0.1 MVP，可构建、可真实播放本地音视频：
   - `src/core/`：`PlayerController` 接口、`PlayerState`、`MediaInfo`、`PlayerErrorInfo`、硬解偏好、sink 探测、占位控制器。
-  - `src/ui/`：`MainWindow`、`PlayerView`、`Controls`、`PlaylistPanel` 占位。
+  - `src/ui/`：`MainWindow`、`PlayerView`、`Controls`、`PlaylistPanel`、媒体信息/设置/快捷键窗口。
+  - `src/backend/gst/`：`GstPlayerController`（GstPlay/playbin3 + `gtk4paintablesink`）、硬解策略、媒体探测与软件回退。
   - `src/library/`：`PlaylistModel`（`GListModel`）、`Recents`。
   - `src/settings/`：`Settings`（GSettings 封装，schema 缺失时安全降级）。
 - 构建依赖已声明 GTK4 ≥ 4.14、GStreamer ≥ 1.26、GStreamer Play ≥ 1.26。
 - `gtk4paintablesink` 是**运行时**依赖，不进入编译期链接；缺失时由探测结果和错误模型提示安装。
-- 尚未实现真实解码、视频嵌入、字幕、音轨切换和播放列表持久化；`PlaceholderPlayerController` 只演练状态机。
+- 2026-12-06 在本机（CachyOS/Wayland/Intel VA-API）通过干净构建、DESTDIR 暂存安装、zh_CN/en 启动与 1080p H.264 硬解实测；自动化 `meson test` 尚未定义用例，已知限制见根 README。
 
 ---
 

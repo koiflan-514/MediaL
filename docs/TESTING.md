@@ -265,9 +265,10 @@ Known limitations:
 
 ## 11. 当前状态
 
-- 骨架构建通过（2026-12-06，本机验证）。
-- `GSETTINGS_SCHEMA_DIR=build/data timeout 3 ./build/src/medial` 持续运行，窗口 app ID `io.github.medial.MediaL` 可见。
-- 尚无用例/真实播放矩阵；`PlaceholderPlayerController` 仅状态机演练。
+- v0.1 MVP 主流程已实现（2026-12-06，本机验证）：干净构建、DESTDIR 暂存安装、desktop/AppStream/schema/图标/翻译校验通过。
+- zh_CN 与 en 界面经 AT-SPI 冒烟：播放/暂停、全屏、播放列表、媒体信息、错误页均可见；1080p H.264 实测硬解 `vah264dec`，强制降权后回退 `avdec_h264`。
+- `meson test` 当前未定义自动化用例（输出 “No tests defined”）；未把未运行的单元/无头测试写成通过。
+- 完整格式矩阵、性能门槛与 NVIDIA/AMD/V4L2 平台验证仍按本文件后续章节执行。
 - 下一里程碑（M1）开始前，应先把 TEST-* 单元/无头用例落地，避免播放实现后补测试。
 
 ---

@@ -73,18 +73,18 @@ meson compile -C build
 构建产物：
 
 ```text
-build-i18n/src/medial
-build-i18n/data/gschemas.compiled
-build-i18n/data/io.github.medial.MediaL.desktop    # 已合并 zh_CN 翻译
-build-i18n/data/io.github.medial.MediaL.metainfo.xml # 已合并 zh_CN 翻译
-build-i18n/po/*/LC_MESSAGES/medial.mo
+build/src/medial
+build/data/gschemas.compiled
+build/data/io.github.medial.MediaL.desktop    # 已合并 zh_CN 翻译
+build/data/io.github.medial.MediaL.metainfo.xml # 已合并 zh_CN 翻译
+build/po/*/LC_MESSAGES/medial.mo
 ```
 
 i18n 更新与检查：
 
 ```sh
-meson compile -C build-i18n medial-pot
-meson compile -C build-i18n medial-update-po
+meson compile -C build medial-pot
+meson compile -C build medial-update-po
 msgfmt --check --check-format -o /dev/null po/en.po
 msgfmt --check --check-format -o /dev/null po/zh_CN.po
 ```
@@ -157,7 +157,7 @@ sudo meson install -C build
 
 ```sh
 rm -rf /tmp/opencode/medial-stage
-DESTDIR=/tmp/opencode/medial-stage meson install -C build-i18n
+DESTDIR=/tmp/opencode/medial-stage meson install -C build
 find /tmp/opencode/medial-stage -type f | sort
 ```
 
