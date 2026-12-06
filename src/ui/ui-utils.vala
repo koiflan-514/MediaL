@@ -371,28 +371,6 @@ namespace MediaL {
         }
 
         /**
-         * Current text scaling factor from the desktop interface schema.
-         * Falls back to 1.0 when the schema or the key is unavailable, so the
-         * application also works in minimal test sessions.
-         */
-        public static double text_scale () {
-            var source = GLib.SettingsSchemaSource.get_default ();
-            if (source == null) {
-                return 1.0;
-            }
-            var schema = source.lookup ("org.gnome.desktop.interface", true);
-            if (schema == null) {
-                return 1.0;
-            }
-            var settings = new GLib.Settings.full (schema, null, null);
-            double scale = settings.get_double ("text-scaling-factor");
-            if (scale < 0.5 || scale > 4.0) {
-                return 1.0;
-            }
-            return scale;
-        }
-
-        /**
          * Device pixels divided by the text scale. GTK has no CSS media
          * queries, so the responsive containers use this value instead of the
          * raw allocation width.

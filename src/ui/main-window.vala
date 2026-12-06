@@ -2111,7 +2111,7 @@ namespace MediaL {
         }
 
         private void open_media_info () {
-            var window = new MediaInfoWindow (this, player.media_info);
+            var window = new MediaInfoWindow (this, player.media_info, player);
             window.present ();
         }
 
