@@ -25,6 +25,7 @@
 | ADR-012 | 最低 GTK 4.14、GStreamer 1.26 | 已接受 |
 | ADR-013 | 错误模型与诊断信息一等公民 | 已接受 |
 | ADR-014 | seek 使用 flushing + accurate，位置更新带过期过滤 | 已接受 |
+| ADR-015 | 保留 Vala，暂不迁移到 C23/Rust | 已接受 |
 
 ---
 
@@ -274,6 +275,34 @@
 - 保持非 flushing seek：延迟由队列深度决定，与目标无关，无法满足进度条交互。
 - 只改用 keyframe seek：快但位置不准确，字幕/关键帧依赖会错位。
 - 把 seek 放到独立线程：`gst_element_seek()` 的同步部分只有毫秒级，真正的耗时为流线程解码；额外线程会增加管线生命周期与线程安全复杂度。
+---
+
+## ADR-015：保留 Vala，暂不迁移到 C23/Rust
+
+**状态**：已接受
+**日期**：2026-12-07
+**证据**：[LANGUAGE_EVALUATION.md](LANGUAGE_EVALUATION.md)、`benchmarks/lang-eval-2026-12-07/`
+
+**背景**：用户反馈交互不够流畅、鼠标操作偏少、进度条改动延迟明显，并提出在 Vala 前端/后端性能不足时考虑现代 C23 或 Rust。需要判断是否应重写，而不是凭语言偏好做决定。
+
+**决定**：
+
+- 保留 Vala + GTK4 + GStreamer 的 UI 与后端，不重写。
+- C23 不作为迁移目标：GCC 已默认 C23，Vala 生成的 C 也可用 `-std=c23` 构建；为 C23 手写 GObject 样板没有性能或安全收益。
+- Rust 仅作为**条件性备选**：只有当应用自有代码出现可测量热点（例如 1080p 播放中 >10% CPU 且 profiler 指向 Vala 生成代码）、UI 卡顿 >50 ms 归因于 Vala、或出现无法绕过的 GstPlay/vapi 阻塞时，才按“先后端、后 UI”的分阶段方案评估。
+- 当前投入转向可测量的交互/播放打磨：seek 策略（拖动预览/自适应去抖/释放时 accurate）、鼠标操作补齐、位置更新与重绘预算；保留 `PlayerController` 契约作为未来迁移的隔离层。
+
+**后果**：
+
+- 避免 3–6 人月（估算）的全量重写及对应回归风险；发行版打包保持 `valac` + 系统 GTK/GStreamer。
+- 仍需承担 Vala vapi 滞后、GstPlay unstable 的维护风险；已由 `PlayerController` 隔离和 ADR-003 的 playbin3 演进路径缓解。
+- 如果未来触发迁移，必须先有 A/B 数据与回退开关；不得为了换语言而重写。
+
+**否决**：
+
+- 立即全量 Rust 重写：无性能证据，成本与回归风险高；gtk-rs/gstreamer-rs 与 GstPlay 绑定可用但不自动带来收益。
+- 迁到 C23：需手写约 6 万行等价的 GObject C 样板，失去 Vala 的样板生成与部分编译期检查，且不解决延迟问题。
+- 只迁 UI 或只迁后端但不做 A/B：无法证明收益，且混合语言增加构建/调试/打包复杂度。
 
 ---
 
@@ -298,4 +327,4 @@
 
 ## English summary
 
-The ADRs record the durable choices behind MediaL: GPL-3.0-or-later; GTK4 + Vala + Meson; GStreamer with GstPlay/playbin3 behind a backend-neutral `PlayerController`; mandatory `gtk4paintablesink` as a runtime plugin with no `autovideosink` fallback; automatic hardware decoding with profile/initialization fallback and one application-level software retry; pure GTK4 without libadwaita for MVP; a GTK-free core with settings/library/UI modules and a future `src/backend/gst`; a `GListModel` playlist; gettext with English source strings and `zh_CN`; development prefix `/usr/local` without installing during this phase; explicit MVP non-goals (plugins, media library, second backend, bundled codecs); minimum GTK 4.14/GStreamer 1.26; and a first-class, diagnostic error model that never silently exits.
+The ADRs record the durable choices behind MediaL: GPL-3.0-or-later; GTK4 + Vala + Meson; GStreamer with GstPlay/playbin3 behind a backend-neutral `PlayerController`; mandatory `gtk4paintablesink` as a runtime plugin with no `autovideosink` fallback; automatic hardware decoding with profile/initialization fallback and one application-level software retry; pure GTK4 without libadwaita for MVP; a GTK-free core with settings/library/UI modules and a future `src/backend/gst`; a `GListModel` playlist; gettext with English source strings and `zh_CN`; development prefix `/usr/local` without installing during this phase; explicit MVP non-goals (plugins, media library, second backend, bundled codecs); minimum GTK 4.14/GStreamer 1.26; a first-class, diagnostic error model that never silently exits; and a decision to keep Vala with GTK4/GStreamer rather than rewrite to C23 or Rust without measured evidence (ADR-014（seek）与 ADR-015（语言）, with the full evaluation in `LANGUAGE_EVALUATION.md`).

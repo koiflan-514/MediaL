@@ -1,0 +1,24 @@
+MediaL Vala build (worktree clean build, /tmp/opencode/lang-eval/build-vala):
+  meson setup: 0.74 s elapsed (0.49 user / 0.16 sys)
+  meson compile: 3.28 s elapsed (23.31 user / 3.53 sys), 60/60 targets
+  binary unstripped: 2,149,048 bytes
+  binary stripped:     362,896 bytes
+  dynamically linked libraries (ldd): 113
+  Vala source: 10,193 lines (src/**.vala)
+  generated C (app only): 61,303 lines / 28 files
+  Vala-generated C also builds with -std=c23 (separate build-c23, rc=0)
+  GCC default dialect: __STDC_VERSION__ = 202311L (C23)
+
+Micro UI apps (same widget tree: headerbar, 12 buttons, scale, label, 10 Hz timer):
+  C23  gcc -std=c23 -O2:        0.211 s build, 17,424 bytes
+  Vala valac -O2:               0.433 s build, 21,744 bytes
+  Rust gtk4 0.10.3 release:    42.05 s cold build (deps), 0.52 s incremental,
+                               524,360 bytes
+  startup/idle RSS/CPU: see ui-micro-summary.tsv (all ~50-70 ms, ~48 MB, 0-20 ms/8 s)
+  main-loop 100 ms timer jitter (120 ticks): C23/Vala/Rust median 100 ms, p95 101 ms, max 101 ms
+
+Rust GstPlay prototype (/tmp/opencode/lang-eval/proto/rust-gst):
+  gstreamer 0.25.4 + gstreamer-play 0.25.0 + gstreamer-video 0.25.4 (features v1_28)
+  cargo check: dependency compile + type check passed (after fixing API)
+  release binary: 519,800 bytes; constructs playbin3 with GStreamer 1.28.9
+  gstreamer-play 0.25.0 declares rust-version 1.92; installed rustc is 1.100.1
