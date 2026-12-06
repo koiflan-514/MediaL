@@ -29,6 +29,7 @@ src/
 ├── core/
 │   ├── player-state.vala             # PlayerState + 辅助函数
 │   ├── media-info.vala               # MediaInfo + 时间格式化
+│   ├── track-info.vala               # TrackInfo（音轨/字幕轨道值对象）
 │   ├── player-error.vala             # PlayerErrorCode + PlayerErrorInfo
 │   ├── hardware-decoding.vala        # HardwareDecodingMode + SinkProbeResult + SinkProbe/NullSinkProbe
 │   ├── player-controller.vala        # PlayerController 接口与信号契约
@@ -287,15 +288,24 @@ GstSinkProbe.probe()
 | `volume/mute/rate` | 0–1 / bool / 0.25–4.0 |
 | `hardware_decoding : HardwareDecodingMode` | 自动/关闭/覆盖 |
 | `error : PlayerErrorInfo?` | 最近错误 |
+| `audio_tracks / subtitle_tracks : GLib.ListModel` | `TrackInfo` 列表；实现持有并保持对象稳定，媒体变化时整体替换；无媒体时为空列表 |
+| `current_audio_track_id : string?` | 当前音轨 id；null = 后端自动选择 |
+| `current_subtitle_track_id : string?` | 当前字幕轨 id；null = 未选中/无字幕；隐藏状态仍保留 id |
+| `subtitles_visible : bool` | 字幕渲染开关；关闭不丢失已选轨道，可恢复 |
+| `set_audio_track(string? id)` | 按 `TrackInfo.id` 切换音轨；null 恢复自动；未知 id 忽略且不改状态 |
+| `set_subtitle_track(string? id)` | 按 id 切换字幕并显示；null 仅隐藏（等价 `subtitles_visible = false`） |
+| `load_subtitle(string uri)` | 加载并选中外挂字幕（SRT）；失败经 `error_occurred` 上报，不中断播放 |
+| `clear_subtitle()` | 移除外挂字幕、关闭渲染并清空当前字幕 id；内嵌轨保留在列表中 |
 | `open/play/pause/stop/seek` | 命令，非阻塞 |
 | `probe_video_sink()` | 缓存的能力探测 |
-| 信号 | `state_changed`、`position_changed`、`duration_changed`、`media_info_changed`、`buffering`、`volume_changed`、`rate_changed`、`hardware_decoding_changed`、`end_of_stream`、`error_occurred` |
+| 信号 | `state_changed`、`position_changed`、`duration_changed`、`media_info_changed`、`buffering`、`volume_changed`、`rate_changed`、`hardware_decoding_changed`、`tracks_changed`、`subtitle_changed`、`end_of_stream`、`error_occurred` |
 
 ### 8.2 模型与设置
 
 | 类型 | 契约 |
 | --- | --- |
-| `MediaInfo` | URI、标题、时长、容器、视频/音频编码、分辨率、帧率、解码器、硬解标记；`format_duration()` 可单测 |
+| `MediaInfo` | URI、标题、时长、容器、视频/音频编码、分辨率、帧率、声道数、采样率、比特率、解码器、硬解标记；`format_duration()` 可单测 |
+| `TrackInfo` | `id`（后端不透明标识，非空、非本地化）、`title`、`language`（ISO 639 码）、`codec`、`is_default`；空字符串表示未知；同一类型用于音轨与字幕轨，由所属列表区分 |
 | `PlaylistModel` | `GListModel`；append/insert/remove/move/clear；当前索引；`current_changed` |
 | `Recents` | 最多 10 条；GSettings `recent-files`；去重、最新在前；`changed` |
 | `Settings` | 类型化 GSettings；schema 缺失时返回默认值/写入 no-op；`sync()` |

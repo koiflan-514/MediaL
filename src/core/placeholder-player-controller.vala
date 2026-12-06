@@ -24,6 +24,14 @@ namespace MediaL {
         private PlayerErrorInfo? _error = null;
         private SinkProbe sink_probe;
 
+        // The contract requires stable, always-present models even when there
+        // is no media; the placeholder simply keeps them empty.
+        private GLib.ListStore _audio_tracks = new GLib.ListStore (typeof (TrackInfo));
+        private GLib.ListStore _subtitle_tracks = new GLib.ListStore (typeof (TrackInfo));
+        private string? _current_audio_track_id = null;
+        private string? _current_subtitle_track_id = null;
+        private bool _subtitles_visible = true;
+
         public PlaceholderPlayerController (SinkProbe? probe = null) {
             this.sink_probe = probe ?? new NullSinkProbe ();
         }
@@ -82,14 +90,56 @@ namespace MediaL {
             get { return _error; }
         }
 
+        public GLib.ListModel audio_tracks {
+            get { return _audio_tracks; }
+        }
+
+        public GLib.ListModel subtitle_tracks {
+            get { return _subtitle_tracks; }
+        }
+
+        public string? current_audio_track_id {
+            get { return _current_audio_track_id; }
+        }
+
+        public string? current_subtitle_track_id {
+            get { return _current_subtitle_track_id; }
+        }
+
+        public bool subtitles_visible {
+            get { return _subtitles_visible; }
+            set {
+                if (_subtitles_visible == value) {
+                    return;
+                }
+                _subtitles_visible = value;
+                subtitle_changed ();
+            }
+        }
+
         public void open (string uri) {
             _error = null;
             _media_info = new MediaInfo (uri);
             _position_us = 0;
             _duration_us = _media_info.duration_us;
+            // Opening new media invalidates the previous track state.
+            bool tracks_had_items =
+                _audio_tracks.get_n_items () > 0 || _subtitle_tracks.get_n_items () > 0;
+            _audio_tracks.remove_all ();
+            _subtitle_tracks.remove_all ();
+            bool subtitle_state_changed = _current_subtitle_track_id != null || !_subtitles_visible;
+            _current_audio_track_id = null;
+            _current_subtitle_track_id = null;
+            _subtitles_visible = true;
             set_state (PlayerState.OPENING);
             media_info_changed ();
             duration_changed (_duration_us);
+            if (tracks_had_items) {
+                tracks_changed ();
+            }
+            if (subtitle_state_changed) {
+                subtitle_changed ();
+            }
 
             // The real backend will move from OPENING to PAUSED when preroll
             // completes. The placeholder does the same on the next main-loop
@@ -142,6 +192,52 @@ namespace MediaL {
 
         public SinkProbeResult probe_video_sink () {
             return sink_probe.probe ();
+        }
+
+        public void set_audio_track (string? id) {
+            // No real tracks exist in the placeholder; only the automatic
+            // (null) selection is meaningful, and it is already the state.
+            if (id != null) {
+                return;
+            }
+            if (_current_audio_track_id != null) {
+                _current_audio_track_id = null;
+                tracks_changed ();
+            }
+        }
+
+        public void set_subtitle_track (string? id) {
+            // Unknown ids are ignored by contract; the placeholder has no
+            // tracks at all, so null simply disables rendering.
+            if (id != null) {
+                return;
+            }
+            bool changed = false;
+            if (_current_subtitle_track_id != null) {
+                _current_subtitle_track_id = null;
+                changed = true;
+            }
+            if (_subtitles_visible) {
+                _subtitles_visible = false;
+                changed = true;
+            }
+            if (changed) {
+                subtitle_changed ();
+            }
+        }
+
+        public void load_subtitle (string uri) {
+            // External subtitles require a real pipeline; the placeholder
+            // accepts the command and leaves the empty models untouched.
+        }
+
+        public void clear_subtitle () {
+            bool changed = _current_subtitle_track_id != null || _subtitles_visible;
+            _current_subtitle_track_id = null;
+            _subtitles_visible = false;
+            if (changed) {
+                subtitle_changed ();
+            }
         }
 
         private void set_state (PlayerState state) {

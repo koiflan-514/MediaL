@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: medial 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 00:00+0000\n"
+"POT-Creation-Date: 2026-12-06 21:23+0800\n"
 "PO-Revision-Date: 2026-12-06 00:00+0000\n"
 "Last-Translator: MediaL contributors\n"
 "Language-Team: English\n"
@@ -15,3 +15,1043 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/ui/main-window.vala:149 src/ui/main-window.vala:150
+#: src/ui/shortcuts-window.vala:101 src/ui/shortcuts-window.vala:102
+msgid "Open File"
+msgstr "Open File"
+
+#: src/ui/main-window.vala:160 src/ui/main-window.vala:162
+msgid "Main Menu"
+msgstr "Main Menu"
+
+#: src/ui/main-window.vala:168 src/ui/main-window.vala:170
+#: src/ui/controls.vala:202 src/ui/playlist-panel.vala:49
+#: src/ui/shortcuts-window.vala:93 src/ui/shortcuts-window.vala:94
+msgid "Playlist"
+msgstr "Playlist"
+
+#: src/ui/main-window.vala:275 src/ui/main-window.vala:715
+msgid "Open…"
+msgstr "Open…"
+
+#: src/ui/main-window.vala:276 src/ui/controls.vala:451
+msgid "Stop"
+msgstr "Stop"
+
+#: src/ui/main-window.vala:280 src/ui/main-window.vala:682
+msgid "Play/Pause"
+msgstr "Play/Pause"
+
+#: src/ui/main-window.vala:281 src/ui/main-window.vala:683
+#: src/ui/controls.vala:88
+msgid "Previous"
+msgstr "Previous"
+
+#: src/ui/main-window.vala:282 src/ui/main-window.vala:684
+#: src/ui/player-view.vala:226 src/ui/controls.vala:97
+msgid "Next"
+msgstr "Next"
+
+#: src/ui/main-window.vala:283 src/ui/main-window.vala:698
+#: src/ui/shortcuts-window.vala:77
+msgid "Toggle Subtitles"
+msgstr "Toggle Subtitles"
+
+#: src/ui/main-window.vala:287 src/ui/main-window.vala:735
+#: src/ui/shortcuts-window.vala:88
+msgid "Toggle Playlist"
+msgstr "Toggle Playlist"
+
+#: src/ui/main-window.vala:288 src/ui/main-window.vala:705
+#: src/ui/main-window.vala:1131 src/ui/controls.vala:206
+#: src/ui/controls.vala:454 src/ui/controls.vala:649
+#: src/ui/shortcuts-window.vala:85 src/ui/shortcuts-window.vala:86
+msgid "Fullscreen"
+msgstr "Fullscreen"
+
+#: src/ui/main-window.vala:289 src/ui/main-window.vala:704
+#: src/ui/controls.vala:452 src/ui/media-info-window.vala:18
+#: src/ui/media-info-window.vala:27 src/ui/shortcuts-window.vala:79
+msgid "Media Information"
+msgstr "Media Information"
+
+#: src/ui/main-window.vala:293 src/ui/controls.vala:461
+#: src/ui/settings-window.vala:31 src/ui/settings-window.vala:42
+#: src/ui/shortcuts-window.vala:103
+msgid "Settings"
+msgstr "Settings"
+
+#: src/ui/main-window.vala:294 src/ui/main-window.vala:736
+#: src/ui/player-view.vala:96 src/ui/controls.vala:462
+#: src/ui/shortcuts-window.vala:35 src/ui/shortcuts-window.vala:104
+msgid "Keyboard Shortcuts"
+msgstr "Keyboard Shortcuts"
+
+#: src/ui/main-window.vala:295 src/ui/main-window.vala:737
+#: src/ui/controls.vala:463
+msgid "About MediaL"
+msgstr "About MediaL"
+
+#: src/ui/main-window.vala:296 src/ui/shortcuts-window.vala:105
+msgid "Quit"
+msgstr "Quit"
+
+#: src/ui/main-window.vala:341 src/ui/main-window.vala:1357
+#: src/ui/main-window.vala:1385
+msgid "Subtitles off"
+msgstr "Subtitles off"
+
+#: src/ui/main-window.vala:382 src/ui/main-window.vala:1158
+#: src/ui/main-window.vala:1163 src/ui/main-window.vala:1176
+msgid "Playing"
+msgstr "Playing"
+
+#: src/ui/main-window.vala:428
+msgid "Using software decoding"
+msgstr "Using software decoding"
+
+#: src/ui/main-window.vala:526
+msgid "Screenshots are not available with this backend."
+msgstr "Screenshots are not available with this backend."
+
+#: src/ui/main-window.vala:697
+msgid "Audio Track…"
+msgstr "Audio Track…"
+
+#: src/ui/main-window.vala:699
+msgid "Subtitle Menu…"
+msgstr "Subtitle Menu…"
+
+#: src/ui/main-window.vala:700 src/ui/controls.vala:161
+msgid "Playback Speed"
+msgstr "Playback Speed"
+
+#: src/ui/main-window.vala:718
+msgid "No recent files"
+msgstr "No recent files"
+
+#: src/ui/main-window.vala:731
+msgid "Recent Files"
+msgstr "Recent Files"
+
+#: src/ui/main-window.vala:748
+msgid "Drop to play"
+msgstr "Drop to play"
+
+#: src/ui/main-window.vala:786
+msgid "Only media files can be played."
+msgstr "Only media files can be played."
+
+#: src/ui/main-window.vala:815
+#, c-format
+msgid "%d file added to the playlist."
+msgid_plural "%d files added to the playlist."
+msgstr[0] "%d file added to the playlist."
+msgstr[1] "%d files added to the playlist."
+
+#: src/ui/main-window.vala:820
+msgid "Some files were ignored."
+msgstr "Some files were ignored."
+
+#: src/ui/main-window.vala:860 src/backend/gst/gst-player-controller.vala:1615
+msgid "Playback failed."
+msgstr "Playback failed."
+
+#: src/ui/main-window.vala:879 src/ui/main-window.vala:930
+#: src/ui/player-view.vala:216
+msgid "Playback finished"
+msgstr "Playback finished"
+
+#: src/ui/main-window.vala:900
+#, c-format
+msgid "Resumed at %s"
+msgstr "Resumed at %s"
+
+#: src/ui/main-window.vala:1131 src/ui/controls.vala:649
+#: src/ui/shortcuts-window.vala:87
+msgid "Exit Fullscreen"
+msgstr "Exit Fullscreen"
+
+#: src/ui/main-window.vala:1153
+msgid "Paused"
+msgstr "Paused"
+
+#: src/ui/main-window.vala:1274
+msgid "Retrying with software decoding"
+msgstr "Retrying with software decoding"
+
+#: src/ui/main-window.vala:1311
+#, c-format
+msgid "Seek to %s"
+msgstr "Seek to %s"
+
+#: src/ui/main-window.vala:1320 src/ui/main-window.vala:1332
+#, c-format
+msgid "Volume %d%%"
+msgstr "Volume %d%%"
+
+#: src/ui/main-window.vala:1330
+msgid "Muted"
+msgstr "Muted"
+
+#: src/ui/main-window.vala:1345
+#, c-format
+msgid "Playback speed %s"
+msgstr "Playback speed %s"
+
+#: src/ui/main-window.vala:1356
+msgid "Subtitles on"
+msgstr "Subtitles on"
+
+#: src/ui/main-window.vala:1368 src/ui/controls.vala:346
+#: src/ui/settings-window.vala:84
+msgid "Automatic"
+msgstr "Automatic"
+
+#: src/ui/main-window.vala:1371
+#, c-format
+msgid "Audio track: %s"
+msgstr "Audio track: %s"
+
+#: src/ui/main-window.vala:1388
+#, c-format
+msgid "Subtitles: %s"
+msgstr "Subtitles: %s"
+
+#: src/ui/main-window.vala:1440
+msgid "Playlist is empty"
+msgstr "Playlist is empty"
+
+#: src/ui/main-window.vala:1482 src/ui/main-window.vala:1488
+msgid "Could not open the containing folder."
+msgstr "Could not open the containing folder."
+
+#: src/ui/main-window.vala:1498
+msgid "Path copied."
+msgstr "Path copied."
+
+#: src/ui/main-window.vala:1558
+msgid "Open Media"
+msgstr "Open Media"
+
+#: src/ui/main-window.vala:1559 src/ui/main-window.vala:1593
+msgid "Open"
+msgstr "Open"
+
+#: src/ui/main-window.vala:1562
+msgid "Media files"
+msgstr "Media files"
+
+#: src/ui/main-window.vala:1587
+msgid "Open a media file before loading subtitles."
+msgstr "Open a media file before loading subtitles."
+
+#: src/ui/main-window.vala:1592
+msgid "Load Subtitle"
+msgstr "Load Subtitle"
+
+#: src/ui/main-window.vala:1596
+msgid "Subtitle files"
+msgstr "Subtitle files"
+
+#: src/ui/main-window.vala:1612
+msgid "Subtitle loaded"
+msgstr "Subtitle loaded"
+
+#: src/ui/main-window.vala:1642
+msgid "A lightweight, efficient multimedia player for GTK4."
+msgstr "A lightweight, efficient multimedia player for GTK4."
+
+#: src/ui/main-window.vala:1645
+msgid "Project Website"
+msgstr "Project Website"
+
+#: src/ui/main-window.vala:1704
+msgid "Diagnostics copied."
+msgstr "Diagnostics copied."
+
+#: src/ui/main-window.vala:1723
+#, c-format
+msgid "Video output is unavailable: %s"
+msgstr "Video output is unavailable: %s"
+
+#: src/ui/player-view.vala:78
+msgid "Open a media file to start"
+msgstr "Open a media file to start"
+
+#: src/ui/player-view.vala:84
+msgid "Drag and drop files here, or press Ctrl+O to open them."
+msgstr "Drag and drop files here, or press Ctrl+O to open them."
+
+#: src/ui/player-view.vala:90 src/ui/playlist-panel.vala:256
+msgid "Open Media…"
+msgstr "Open Media…"
+
+#: src/ui/player-view.vala:116
+msgid "Video output"
+msgstr "Video output"
+
+#: src/ui/player-view.vala:177
+msgid "Opening…"
+msgstr "Opening…"
+
+#: src/ui/player-view.vala:194 src/ui/player-view.vala:398
+msgid "Buffering…"
+msgstr "Buffering…"
+
+#: src/ui/player-view.vala:222 src/ui/controls.vala:491
+msgid "Replay"
+msgstr "Replay"
+
+#: src/ui/player-view.vala:261 src/ui/ui-utils.vala:238
+msgid "Playback failed"
+msgstr "Playback failed"
+
+#: src/ui/player-view.vala:278
+msgid "Technical details"
+msgstr "Technical details"
+
+#: src/ui/player-view.vala:282
+msgid "Retry"
+msgstr "Retry"
+
+#: src/ui/player-view.vala:287
+msgid "Use Software Decoding"
+msgstr "Use Software Decoding"
+
+#: src/ui/player-view.vala:292
+msgid "Open Another File…"
+msgstr "Open Another File…"
+
+#: src/ui/player-view.vala:296
+msgid "Copy Diagnostics"
+msgstr "Copy Diagnostics"
+
+#: src/ui/player-view.vala:401
+#, c-format
+msgid "Buffering… %d%%"
+msgstr "Buffering… %d%%"
+
+#: src/ui/controls.vala:92 src/ui/controls.vala:493
+#: src/ui/playlist-panel.vala:353
+msgid "Play"
+msgstr "Play"
+
+#: src/ui/controls.vala:104
+msgid "Position"
+msgstr "Position"
+
+#: src/ui/controls.vala:111 src/ui/controls.vala:112
+msgid "Seek"
+msgstr "Seek"
+
+#: src/ui/controls.vala:141 src/ui/media-info-window.vala:82
+msgid "Duration"
+msgstr "Duration"
+
+#: src/ui/controls.vala:144 src/ui/controls.vala:612 src/ui/controls.vala:615
+#: src/ui/controls.vala:618 src/ui/shortcuts-window.vala:71
+msgid "Mute"
+msgstr "Mute"
+
+#: src/ui/controls.vala:152 src/ui/controls.vala:153
+msgid "Volume"
+msgstr "Volume"
+
+#: src/ui/controls.vala:175
+msgid "Audio Track"
+msgstr "Audio Track"
+
+#: src/ui/controls.vala:188
+msgid "Subtitles"
+msgstr "Subtitles"
+
+#: src/ui/controls.vala:209
+msgid "More"
+msgstr "More"
+
+#: src/ui/controls.vala:370
+msgid "No audio tracks were found."
+msgstr "No audio tracks were found."
+
+#: src/ui/controls.vala:388
+msgid "Off"
+msgstr "Off"
+
+#: src/ui/controls.vala:416
+msgid "No subtitle tracks were found."
+msgstr "No subtitle tracks were found."
+
+#: src/ui/controls.vala:429
+msgid "Load Subtitle…"
+msgstr "Load Subtitle…"
+
+#: src/ui/controls.vala:436
+msgid "Clear Subtitle"
+msgstr "Clear Subtitle"
+
+#: src/ui/controls.vala:456 src/ui/shortcuts-window.vala:89
+msgid "Take Screenshot"
+msgstr "Take Screenshot"
+
+#: src/ui/controls.vala:489
+msgid "Pause"
+msgstr "Pause"
+
+#: src/ui/controls.vala:609
+msgid "Unmute"
+msgstr "Unmute"
+
+#: src/ui/playlist-panel.vala:56 src/ui/playlist-panel.vala:58
+msgid "Add Media…"
+msgstr "Add Media…"
+
+#: src/ui/playlist-panel.vala:61 src/ui/playlist-panel.vala:64
+#: src/ui/shortcuts-window.vala:95
+msgid "Remove Selected Item"
+msgstr "Remove Selected Item"
+
+#: src/ui/playlist-panel.vala:73 src/ui/playlist-panel.vala:75
+#: src/ui/playlist-panel.vala:359
+msgid "Move Up"
+msgstr "Move Up"
+
+#: src/ui/playlist-panel.vala:84 src/ui/playlist-panel.vala:86
+#: src/ui/playlist-panel.vala:362
+msgid "Move Down"
+msgstr "Move Down"
+
+#: src/ui/playlist-panel.vala:118
+msgid "Now Playing"
+msgstr "Now Playing"
+
+#: src/ui/playlist-panel.vala:251
+msgid "The playlist is empty."
+msgstr "The playlist is empty."
+
+#: src/ui/playlist-panel.vala:356
+msgid "Remove"
+msgstr "Remove"
+
+#: src/ui/playlist-panel.vala:366
+msgid "Show in Files"
+msgstr "Show in Files"
+
+#: src/ui/playlist-panel.vala:369
+msgid "Copy Path"
+msgstr "Copy Path"
+
+#: src/ui/ui-utils.vala:127
+#, c-format
+msgid "%s (%s)"
+msgstr "%s (%s)"
+
+#: src/ui/ui-utils.vala:134
+#, c-format
+msgid "Track %s"
+msgstr "Track %s"
+
+#: src/ui/ui-utils.vala:142
+#, c-format
+msgid "%s (default)"
+msgstr "%s (default)"
+
+#: src/ui/ui-utils.vala:160
+msgid "English"
+msgstr "English"
+
+#: src/ui/ui-utils.vala:164
+msgid "Chinese"
+msgstr "Chinese"
+
+#: src/ui/ui-utils.vala:167
+msgid "Japanese"
+msgstr "Japanese"
+
+#: src/ui/ui-utils.vala:170
+msgid "Korean"
+msgstr "Korean"
+
+#: src/ui/ui-utils.vala:174
+msgid "French"
+msgstr "French"
+
+#: src/ui/ui-utils.vala:178
+msgid "German"
+msgstr "German"
+
+#: src/ui/ui-utils.vala:181
+msgid "Spanish"
+msgstr "Spanish"
+
+#: src/ui/ui-utils.vala:184
+msgid "Russian"
+msgstr "Russian"
+
+#: src/ui/ui-utils.vala:187
+msgid "Italian"
+msgstr "Italian"
+
+#: src/ui/ui-utils.vala:190
+msgid "Portuguese"
+msgstr "Portuguese"
+
+#: src/ui/ui-utils.vala:193
+msgid "Arabic"
+msgstr "Arabic"
+
+#: src/ui/ui-utils.vala:196
+msgid "Hindi"
+msgstr "Hindi"
+
+#: src/ui/ui-utils.vala:200
+msgid "Dutch"
+msgstr "Dutch"
+
+#: src/ui/ui-utils.vala:203
+msgid "Polish"
+msgstr "Polish"
+
+#: src/ui/ui-utils.vala:206
+msgid "Turkish"
+msgstr "Turkish"
+
+#: src/ui/ui-utils.vala:209
+msgid "Ukrainian"
+msgstr "Ukrainian"
+
+#: src/ui/ui-utils.vala:212
+msgid "Swedish"
+msgstr "Swedish"
+
+#: src/ui/ui-utils.vala:221
+msgid "File not found"
+msgstr "File not found"
+
+#: src/ui/ui-utils.vala:223
+msgid "Permission denied"
+msgstr "Permission denied"
+
+#: src/ui/ui-utils.vala:225
+msgid "Unsupported format"
+msgstr "Unsupported format"
+
+#: src/ui/ui-utils.vala:227
+msgid "Missing plugin"
+msgstr "Missing plugin"
+
+#: src/ui/ui-utils.vala:229
+msgid "Video output unavailable"
+msgstr "Video output unavailable"
+
+#: src/ui/ui-utils.vala:231
+msgid "Could not decode this media"
+msgstr "Could not decode this media"
+
+#: src/ui/ui-utils.vala:233
+msgid "Video output failed"
+msgstr "Video output failed"
+
+#: src/ui/ui-utils.vala:235
+msgid "Network error"
+msgstr "Network error"
+
+#: src/ui/media-info-window.vala:30 src/ui/media-info-window.vala:32
+#: src/ui/settings-window.vala:47 src/ui/settings-window.vala:49
+msgid "Close"
+msgstr "Close"
+
+#: src/ui/media-info-window.vala:48 src/ui/settings-window.vala:222
+msgid "No media is currently open."
+msgstr "No media is currently open."
+
+#: src/ui/media-info-window.vala:75
+msgid "Title"
+msgstr "Title"
+
+#: src/ui/media-info-window.vala:76
+msgid "Location"
+msgstr "Location"
+
+#: src/ui/media-info-window.vala:79
+msgid "Container"
+msgstr "Container"
+
+#: src/ui/media-info-window.vala:88
+msgid "Resolution"
+msgstr "Resolution"
+
+#: src/ui/media-info-window.vala:91
+msgid "Frame rate"
+msgstr "Frame rate"
+
+#: src/ui/media-info-window.vala:92
+#, c-format
+msgid "%.2f fps"
+msgstr "%.2f fps"
+
+#: src/ui/media-info-window.vala:96
+msgid "Video codec"
+msgstr "Video codec"
+
+#: src/ui/media-info-window.vala:99
+msgid "Audio codec"
+msgstr "Audio codec"
+
+#: src/ui/media-info-window.vala:103
+msgid "Audio channels"
+msgstr "Audio channels"
+
+#: src/ui/media-info-window.vala:104
+#, c-format
+msgid "%d channels"
+msgstr "%d channels"
+
+#: src/ui/media-info-window.vala:107
+msgid "Sample rate"
+msgstr "Sample rate"
+
+#: src/ui/media-info-window.vala:108
+#, c-format
+msgid "%d Hz"
+msgstr "%d Hz"
+
+#: src/ui/media-info-window.vala:111
+msgid "Bit rate"
+msgstr "Bit rate"
+
+#: src/ui/media-info-window.vala:112
+#, c-format
+msgid "%.0f kbps"
+msgstr "%.0f kbps"
+
+#: src/ui/media-info-window.vala:116
+msgid "Decoder"
+msgstr "Decoder"
+
+#: src/ui/media-info-window.vala:119
+msgid "Decoding mode"
+msgstr "Decoding mode"
+
+#: src/ui/media-info-window.vala:121 src/ui/settings-window.vala:90
+#: src/ui/settings-window.vala:105
+msgid "Hardware decoding"
+msgstr "Hardware decoding"
+
+#: src/ui/media-info-window.vala:122
+msgid "Software decoding"
+msgstr "Software decoding"
+
+#: src/ui/media-info-window.vala:133
+msgid "Unknown"
+msgstr "Unknown"
+
+#: src/ui/settings-window.vala:84
+msgid "Disabled"
+msgstr "Disabled"
+
+#: src/ui/settings-window.vala:106
+msgid ""
+"Use VA-API, NVDEC or V4L2 when available. Changes apply to the next opened "
+"media."
+msgstr "Use VA-API, NVDEC or V4L2 when available. Changes apply to the next opened media."
+
+#: src/ui/settings-window.vala:119
+msgid "No hardware decoder was detected. Software decoding will be used."
+msgstr "No hardware decoder was detected. Software decoding will be used."
+
+#: src/ui/settings-window.vala:139 src/ui/settings-window.vala:149
+msgid "Resume playback"
+msgstr "Resume playback"
+
+#: src/ui/settings-window.vala:150
+msgid "Remember the last position of each media item and continue from there."
+msgstr "Remember the last position of each media item and continue from there."
+
+#: src/ui/settings-window.vala:161
+msgid "System language"
+msgstr "System language"
+
+#: src/ui/settings-window.vala:166
+msgid "Language"
+msgstr "Language"
+
+#: src/ui/settings-window.vala:167
+msgid ""
+"MediaL follows the system locale (English or Simplified Chinese). Restart "
+"the application after changing the system language."
+msgstr "MediaL follows the system locale (English or Simplified Chinese). Restart the application after changing the system language."
+
+#: src/ui/settings-window.vala:176
+msgid "Show Shortcuts"
+msgstr "Show Shortcuts"
+
+#: src/ui/settings-window.vala:181
+msgid "Keyboard shortcuts"
+msgstr "Keyboard shortcuts"
+
+#: src/ui/settings-window.vala:182
+msgid "Browse every playback, navigation and window shortcut."
+msgstr "Browse every playback, navigation and window shortcut."
+
+#: src/ui/settings-window.vala:226
+msgid "Current decoder: unknown"
+msgstr "Current decoder: unknown"
+
+#: src/ui/settings-window.vala:232
+#, c-format
+msgid "Current decoder: %s (%s)"
+msgstr "Current decoder: %s (%s)"
+
+#: src/ui/settings-window.vala:235
+msgid "hardware decoding"
+msgstr "hardware decoding"
+
+#: src/ui/settings-window.vala:236
+msgid "software decoding"
+msgstr "software decoding"
+
+#: src/ui/shortcuts-window.vala:52 src/ui/shortcuts-window.vala:53
+msgid "Playback"
+msgstr "Playback"
+
+#: src/ui/shortcuts-window.vala:54 src/ui/shortcuts-window.vala:55
+msgid "Play / Pause"
+msgstr "Play / Pause"
+
+#: src/ui/shortcuts-window.vala:56
+msgid "Previous Item"
+msgstr "Previous Item"
+
+#: src/ui/shortcuts-window.vala:57
+msgid "Next Item"
+msgstr "Next Item"
+
+#: src/ui/shortcuts-window.vala:58
+msgid "Seek Backward 5 Seconds"
+msgstr "Seek Backward 5 Seconds"
+
+#: src/ui/shortcuts-window.vala:59
+msgid "Seek Forward 5 Seconds"
+msgstr "Seek Forward 5 Seconds"
+
+#: src/ui/shortcuts-window.vala:60
+msgid "Seek Backward 1 Second"
+msgstr "Seek Backward 1 Second"
+
+#: src/ui/shortcuts-window.vala:61
+msgid "Seek Forward 1 Second"
+msgstr "Seek Forward 1 Second"
+
+#: src/ui/shortcuts-window.vala:62
+msgid "Go to Start"
+msgstr "Go to Start"
+
+#: src/ui/shortcuts-window.vala:63
+msgid "Go to End"
+msgstr "Go to End"
+
+#: src/ui/shortcuts-window.vala:67 src/ui/shortcuts-window.vala:68
+msgid "Volume and Speed"
+msgstr "Volume and Speed"
+
+#: src/ui/shortcuts-window.vala:69
+msgid "Volume Up"
+msgstr "Volume Up"
+
+#: src/ui/shortcuts-window.vala:70
+msgid "Volume Down"
+msgstr "Volume Down"
+
+#: src/ui/shortcuts-window.vala:75 src/ui/shortcuts-window.vala:76
+msgid "Tracks and Subtitles"
+msgstr "Tracks and Subtitles"
+
+#: src/ui/shortcuts-window.vala:78
+msgid "Audio Track Menu"
+msgstr "Audio Track Menu"
+
+#: src/ui/shortcuts-window.vala:83 src/ui/shortcuts-window.vala:84
+msgid "View"
+msgstr "View"
+
+#: src/ui/shortcuts-window.vala:99 src/ui/shortcuts-window.vala:100
+msgid "Application"
+msgstr "Application"
+
+#: src/backend/gst/gst-player-controller.vala:297
+msgid "GStreamer has not been initialized."
+msgstr "GStreamer has not been initialized."
+
+#: src/backend/gst/gst-player-controller.vala:307
+#: src/backend/gst/gst-player-controller.vala:757
+#: src/backend/gst/gst-player-controller.vala:1607
+msgid "Video output is unavailable. Install the gst-plugin-gtk4 package."
+msgstr "Video output is unavailable. Install the gst-plugin-gtk4 package."
+
+#: src/backend/gst/gst-player-controller.vala:317
+msgid "The playbin3 playback plugin is missing."
+msgstr "The playbin3 playback plugin is missing."
+
+#: src/backend/gst/gst-player-controller.vala:327
+msgid "The media file does not exist."
+msgstr "The media file does not exist."
+
+#: src/backend/gst/gst-player-controller.vala:560
+msgid "Open a media file before loading a subtitle."
+msgstr "Open a media file before loading a subtitle."
+
+#: src/backend/gst/gst-player-controller.vala:571
+msgid "The subtitle file does not exist."
+msgstr "The subtitle file does not exist."
+
+#: src/backend/gst/gst-player-controller.vala:771
+msgid "Could not create the playback pipeline."
+msgstr "Could not create the playback pipeline."
+
+#: src/backend/gst/gst-player-controller.vala:1599
+msgid "The media file does not exist or was removed."
+msgstr "The media file does not exist or was removed."
+
+#: src/backend/gst/gst-player-controller.vala:1601
+msgid "MediaL does not have permission to read this file."
+msgstr "MediaL does not have permission to read this file."
+
+#: src/backend/gst/gst-player-controller.vala:1603
+msgid "The media format is not supported by the installed GStreamer plugins."
+msgstr "The media format is not supported by the installed GStreamer plugins."
+
+#: src/backend/gst/gst-player-controller.vala:1605
+msgid "A required GStreamer plugin is missing."
+msgstr "A required GStreamer plugin is missing."
+
+#: src/backend/gst/gst-player-controller.vala:1609
+msgid "Decoding failed. MediaL will try software decoding."
+msgstr "Decoding failed. MediaL will try software decoding."
+
+#: src/backend/gst/gst-player-controller.vala:1611
+msgid "Video output failed. The GPU or DMABuf path may be unavailable."
+msgstr "Video output failed. The GPU or DMABuf path may be unavailable."
+
+#: src/backend/gst/gst-player-controller.vala:1613
+msgid "A network error interrupted playback."
+msgstr "A network error interrupted playback."
+
+#: data/io.github.medial.MediaL.desktop.in:5
+#: data/io.github.medial.MediaL.metainfo.xml:9
+msgid "MediaL"
+msgstr "MediaL"
+
+#: data/io.github.medial.MediaL.desktop.in:7
+msgid "Multimedia Player"
+msgstr "Multimedia Player"
+
+#: data/io.github.medial.MediaL.desktop.in:9
+#: data/io.github.medial.MediaL.metainfo.xml:10
+msgid "Lightweight, efficient and smooth multimedia player"
+msgstr "Lightweight, efficient and smooth multimedia player"
+
+#: data/io.github.medial.MediaL.desktop.in:16
+msgid "media;video;audio;player;movie;music;"
+msgstr "media;video;audio;player;movie;music;"
+
+#: data/io.github.medial.MediaL.metainfo.xml:11
+msgid "轻量、高效、流畅的多媒体播放器"
+msgstr "轻量、高效、流畅的多媒体播放器"
+
+#: data/io.github.medial.MediaL.metainfo.xml:17
+msgid ""
+"MediaL is a lightweight multimedia player built with GTK4 and Vala. It aims "
+"to provide smooth playback with hardware-accelerated decoding while staying "
+"native to the GNOME desktop."
+msgstr "MediaL is a lightweight multimedia player built with GTK4 and Vala. It aims to provide smooth playback with hardware-accelerated decoding while staying native to the GNOME desktop."
+
+#: data/io.github.medial.MediaL.metainfo.xml:22
+msgid ""
+"MediaL 是一款使用 GTK4 与 Vala 构建的轻量多媒体播放器，目标是在保持 GNOME 桌"
+"面原生体验的同时，通过硬件加速解码提供流畅的播放体验。"
+msgstr "MediaL 是一款使用 GTK4 与 Vala 构建的轻量多媒体播放器，目标是在保持 GNOME 桌面原生体验的同时，通过硬件加速解码提供流畅的播放体验。"
+
+#: data/io.github.medial.MediaL.metainfo.xml:27
+msgid "Hardware-accelerated decoding through GStreamer"
+msgstr "Hardware-accelerated decoding through GStreamer"
+
+#: data/io.github.medial.MediaL.metainfo.xml:28
+msgid "Standard GTK4 styling and a clean, minimal interface"
+msgstr "Standard GTK4 styling and a clean, minimal interface"
+
+#: data/io.github.medial.MediaL.metainfo.xml:29
+msgid "Simplified Chinese and English user interface"
+msgstr "Simplified Chinese and English user interface"
+
+#: data/io.github.medial.MediaL.metainfo.xml:38
+msgid "MediaL contributors"
+msgstr "MediaL contributors"
+
+#: data/io.github.medial.MediaL.metainfo.xml:46
+msgid "Initial project skeleton."
+msgstr "Initial project skeleton."
+
+#: data/io.github.medial.MediaL.gschema.xml:10
+msgid "Use hardware-accelerated decoding"
+msgstr "Use hardware-accelerated decoding"
+
+#: data/io.github.medial.MediaL.gschema.xml:11
+msgid ""
+"Allow MediaL to use VA-API, NVDEC or other hardware decoders when available. "
+"Disabling this forces software decoding."
+msgstr "Allow MediaL to use VA-API, NVDEC or other hardware decoders when available. Disabling this forces software decoding."
+
+#: data/io.github.medial.MediaL.gschema.xml:19
+msgid "Last opened folder"
+msgstr "Last opened folder"
+
+#: data/io.github.medial.MediaL.gschema.xml:20
+msgid ""
+"Path of the folder most recently used in the file chooser. An empty string "
+"means no folder has been remembered yet."
+msgstr "Path of the folder most recently used in the file chooser. An empty string means no folder has been remembered yet."
+
+#: data/io.github.medial.MediaL.gschema.xml:29
+msgid "Main window width"
+msgstr "Main window width"
+
+#: data/io.github.medial.MediaL.gschema.xml:30
+msgid "Width of the main window in logical pixels."
+msgstr "Width of the main window in logical pixels."
+
+#: data/io.github.medial.MediaL.gschema.xml:36
+msgid "Main window height"
+msgstr "Main window height"
+
+#: data/io.github.medial.MediaL.gschema.xml:37
+msgid "Height of the main window in logical pixels."
+msgstr "Height of the main window in logical pixels."
+
+#: data/io.github.medial.MediaL.gschema.xml:42
+msgid "User interface language"
+msgstr "User interface language"
+
+#: data/io.github.medial.MediaL.gschema.xml:43
+msgid ""
+"Locale code used for the user interface, for example \"zh_CN\" or \"en\". "
+"The value \"system\" follows the desktop locale."
+msgstr "Locale code used for the user interface, for example \"zh_CN\" or \"en\". The value \"system\" follows the desktop locale."
+
+#: data/io.github.medial.MediaL.gschema.xml:51
+msgid "Whether the main window is maximized"
+msgstr "Whether the main window is maximized"
+
+#: data/io.github.medial.MediaL.gschema.xml:52
+msgid "Restore the main window maximized on the next launch."
+msgstr "Restore the main window maximized on the next launch."
+
+#: data/io.github.medial.MediaL.gschema.xml:57
+msgid "Whether the playlist panel is visible"
+msgstr "Whether the playlist panel is visible"
+
+#: data/io.github.medial.MediaL.gschema.xml:58
+msgid "Remember the visibility of the playlist side panel."
+msgstr "Remember the visibility of the playlist side panel."
+
+#: data/io.github.medial.MediaL.gschema.xml:64
+msgid "Playback volume"
+msgstr "Playback volume"
+
+#: data/io.github.medial.MediaL.gschema.xml:65
+msgid ""
+"Linear playback volume from 0.0 (silent) to 1.0 (full). The mute state is "
+"stored separately so unmuting can restore this value."
+msgstr "Linear playback volume from 0.0 (silent) to 1.0 (full). The mute state is stored separately so unmuting can restore this value."
+
+#: data/io.github.medial.MediaL.gschema.xml:73
+msgid "Mute playback"
+msgstr "Mute playback"
+
+#: data/io.github.medial.MediaL.gschema.xml:74
+msgid "Whether audio output is muted."
+msgstr "Whether audio output is muted."
+
+#: data/io.github.medial.MediaL.gschema.xml:80
+msgid "Playback rate"
+msgstr "Playback rate"
+
+#: data/io.github.medial.MediaL.gschema.xml:81
+msgid ""
+"Playback speed multiplier. 1.0 is normal speed, values below 1.0 slow "
+"playback down and values above 1.0 speed it up."
+msgstr "Playback speed multiplier. 1.0 is normal speed, values below 1.0 slow playback down and values above 1.0 speed it up."
+
+#: data/io.github.medial.MediaL.gschema.xml:89
+msgid "Show subtitles"
+msgstr "Show subtitles"
+
+#: data/io.github.medial.MediaL.gschema.xml:90
+msgid ""
+"Whether subtitle rendering is enabled for newly opened media. The selected "
+"subtitle track is remembered separately, so turning subtitles off and on "
+"again does not lose the track choice."
+msgstr "Whether subtitle rendering is enabled for newly opened media. The selected subtitle track is remembered separately, so turning subtitles off and on again does not lose the track choice."
+
+#: data/io.github.medial.MediaL.gschema.xml:99
+msgid "Selected audio track"
+msgstr "Selected audio track"
+
+#: data/io.github.medial.MediaL.gschema.xml:100
+msgid ""
+"Index of the preferred audio track, or -1 to let the backend choose "
+"automatically. The index follows the stream order reported by GStreamer for "
+"the current media."
+msgstr "Index of the preferred audio track, or -1 to let the backend choose automatically. The index follows the stream order reported by GStreamer for the current media."
+
+#: data/io.github.medial.MediaL.gschema.xml:109
+msgid "Selected subtitle track"
+msgstr "Selected subtitle track"
+
+#: data/io.github.medial.MediaL.gschema.xml:110
+msgid ""
+"Index of the preferred subtitle track, or -1 to let the backend choose "
+"automatically. The visible state of subtitles is stored in the separate "
+"\"subtitles-visible\" key."
+msgstr "Index of the preferred subtitle track, or -1 to let the backend choose automatically. The visible state of subtitles is stored in the separate \"subtitles-visible\" key."
+
+#: data/io.github.medial.MediaL.gschema.xml:119
+msgid "Subtitle font"
+msgstr "Subtitle font"
+
+#: data/io.github.medial.MediaL.gschema.xml:120
+msgid ""
+"Pango font description used for text subtitles, for example \"Sans 16\". An "
+"empty string uses the system default."
+msgstr "Pango font description used for text subtitles, for example \"Sans 16\". An empty string uses the system default."
+
+#: data/io.github.medial.MediaL.gschema.xml:129
+msgid "Subtitle font size"
+msgstr "Subtitle font size"
+
+#: data/io.github.medial.MediaL.gschema.xml:130
+msgid ""
+"Subtitle font size in points, or 0 to use the system default. This is an "
+"override applied on top of the subtitle font description."
+msgstr "Subtitle font size in points, or 0 to use the system default. This is an override applied on top of the subtitle font description."
+
+#: data/io.github.medial.MediaL.gschema.xml:138
+msgid "Resume playback position"
+msgstr "Resume playback position"
+
+#: data/io.github.medial.MediaL.gschema.xml:139
+msgid ""
+"Remember the last playback position for each media item. Playback positions "
+"are stored outside GSettings in the user data directory."
+msgstr "Remember the last playback position for each media item. Playback positions are stored outside GSettings in the user data directory."
+
+#: data/io.github.medial.MediaL.gschema.xml:147
+msgid "Recently opened files"
+msgstr "Recently opened files"
+
+#: data/io.github.medial.MediaL.gschema.xml:148
+msgid ""
+"Most recently opened media URIs, newest first. This is a convenience list, "
+"not a media library index."
+msgstr "Most recently opened media URIs, newest first. This is a convenience list, not a media library index."

@@ -14,6 +14,7 @@ gst_play_dep = dependency('gstreamer-play-1.0', version: '>= 1.26')
 subdir('core')
 subdir('settings')
 subdir('library')
+subdir('backend')
 subdir('ui')
 
 medial_sources = files (
@@ -24,6 +25,7 @@ medial_sources += [config_file]
 medial_sources += core_sources
 medial_sources += settings_sources
 medial_sources += library_sources
+medial_sources += backend_sources
 medial_sources += ui_sources
 
 medial_deps = [

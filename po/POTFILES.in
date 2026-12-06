@@ -7,6 +7,11 @@ src/ui/main-window.vala
 src/ui/player-view.vala
 src/ui/controls.vala
 src/ui/playlist-panel.vala
+src/ui/ui-utils.vala
+src/ui/media-info-window.vala
+src/ui/settings-window.vala
+src/ui/shortcuts-window.vala
+src/backend/gst/gst-player-controller.vala
 data/io.github.medial.MediaL.desktop.in
 data/io.github.medial.MediaL.metainfo.xml
 data/io.github.medial.MediaL.gschema.xml

@@ -16,7 +16,7 @@ int main (string[] args) {
     Intl.textdomain (Config.GETTEXT_PACKAGE);
 
     // Always initialize GStreamer before GTK and before creating any sink.
-    Gst.init (ref args);
+    MediaL.Backend.GstInitializer.initialize (ref args);
 
     var app = new MediaL.Application ();
     return app.run (args);

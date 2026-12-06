@@ -21,6 +21,12 @@ namespace MediaL {
         public int video_width { get; set; default = 0; }
         public int video_height { get; set; default = 0; }
         public double frame_rate { get; set; default = 0.0; }
+        /** Audio channel count (1 = mono, 2 = stereo, ...); 0 means unknown. */
+        public int audio_channels { get; set; default = 0; }
+        /** Audio sample rate in Hz; 0 means unknown. */
+        public int audio_sample_rate { get; set; default = 0; }
+        /** Overall container bit rate in bits per second; 0 means unknown. */
+        public int64 bit_rate { get; set; default = 0; }
         public string decoder_name { get; set; default = ""; }
         public bool hardware_decoded { get; set; default = false; }
 
