@@ -14,6 +14,97 @@ namespace MediaL {
      * controls and the playlist.
      */
     public class UiUtils : GLib.Object {
+        private static GLib.Settings? interface_settings = null;
+        private static bool interface_settings_checked = false;
+
+        /**
+         * Current desktop text-scaling factor (``org.gnome.desktop.interface``).
+         *
+         * Dialog layout uses the *effective* width, i.e. the pixel width
+         * divided by this factor, because text and labels grow with the
+         * factor while icon buttons do not. Falls back to 1.0 when the
+         * schema or key is unavailable (non-GNOME sessions, test sandboxes).
+         */
+        public static double text_scale () {
+            if (!interface_settings_checked) {
+                interface_settings_checked = true;
+                var source = GLib.SettingsSchemaSource.get_default ();
+                if (source != null) {
+                    var schema = source.lookup ("org.gnome.desktop.interface", true);
+                    if (schema != null && schema.has_key ("text-scaling-factor")) {
+                        interface_settings = new GLib.Settings.full (schema, null, null);
+                    }
+                }
+            }
+            if (interface_settings == null) {
+                return 1.0;
+            }
+            double scale = interface_settings.get_double ("text-scaling-factor");
+            if (scale < 0.5 || scale > 4.0) {
+                return 1.0;
+            }
+            return scale;
+        }
+
+        /**
+         * Monitor geometry for the monitor that currently shows ``parent``
+         * (or the first monitor when the window is not realised yet).
+         *
+         * The Vala GTK4 bindings do not expose Gdk.Monitor.get_workarea(), so
+         * this returns the full geometry; configure_dialog() subtracts
+         * generous margins for panels and window decorations.
+         */
+        public static Gdk.Rectangle dialog_workarea (Gtk.Window? parent) {
+            Gdk.Rectangle fallback = { 0, 0, 1280, 800 };
+            var display = Gdk.Display.get_default ();
+            if (display == null) {
+                return fallback;
+            }
+
+            Gdk.Monitor? monitor = null;
+            if (parent != null && parent.get_native () != null) {
+                monitor = display.get_monitor_at_surface (
+                    parent.get_native ().get_surface ());
+            }
+            if (monitor == null) {
+                var monitors = display.get_monitors ();
+                if (monitors.get_n_items () > 0) {
+                    monitor = monitors.get_item (0) as Gdk.Monitor;
+                }
+            }
+            if (monitor == null) {
+                return fallback;
+            }
+            return monitor.get_geometry ();
+        }
+
+        /**
+         * Sets a sensible default and minimum size for a dialog, clamped to
+         * the work area (48 px horizontally, 96 px vertically). The minimum
+         * never exceeds the default, so a small screen cannot force a window
+         * that is larger than the space it was given.
+         */
+        public static void configure_dialog (Gtk.Window window,
+                                             Gtk.Window? parent,
+                                             int preferred_width,
+                                             int preferred_height,
+                                             int min_width,
+                                             int min_height) {
+            var area = dialog_workarea (parent);
+            int available_width = area.width - 48 > 240 ? area.width - 48 : 240;
+            int available_height = area.height - 96 > 240 ? area.height - 96 : 240;
+            int width = preferred_width < available_width
+                ? preferred_width : available_width;
+            int height = preferred_height < available_height
+                ? preferred_height : available_height;
+            width = width > 240 ? width : 240;
+            height = height > 240 ? height : 240;
+
+            window.set_default_size (width, height);
+            window.set_size_request (min_width < width ? min_width : width,
+                                     min_height < height ? min_height : height);
+        }
+
         /**
          * Media extensions accepted by the file chooser and drag-and-drop.
          * Extensions are lowercase and do not include the leading dot.
@@ -265,6 +356,62 @@ namespace MediaL {
             var file = GLib.File.new_for_uri (uri);
             var path = file.get_path ();
             return path != null ? path : uri;
+        }
+    }
+
+    /**
+     * A Gtk.Box that reports its allocated content width.
+     *
+     * GTK4 has no CSS media queries and Gtk.Widget does not expose a
+     * ``notify::width`` signal. Gtk.Box keeps its children in a layout
+     * manager, so overriding ``size_allocate`` is not reliable for
+     * subclasses either. A small timeout polls the allocation while the
+     * dialog is mapped; it is stopped again on unmap, and only emits when
+     * the width actually changed.
+     */
+    public class ResponsiveBox : Gtk.Box {
+        public signal void content_width_changed (int width);
+
+        private const uint POLL_INTERVAL_MS = 120;
+
+        private int last_width = -1;
+        private uint poll_id = 0;
+
+        public ResponsiveBox (Gtk.Orientation orientation, int spacing) {
+            Object (orientation: orientation, spacing: spacing);
+
+            map.connect (start_polling);
+            unmap.connect (stop_polling);
+        }
+
+        private void start_polling () {
+            if (poll_id != 0) {
+                return;
+            }
+            poll_id = GLib.Timeout.add (POLL_INTERVAL_MS, () => {
+                poll_width ();
+                return true;
+            });
+            GLib.Idle.add (() => {
+                poll_width ();
+                return false;
+            });
+        }
+
+        private void stop_polling () {
+            if (poll_id != 0) {
+                GLib.Source.remove (poll_id);
+                poll_id = 0;
+            }
+        }
+
+        private void poll_width () {
+            int width = get_width ();
+            if (width <= 0 || width == last_width) {
+                return;
+            }
+            last_width = width;
+            content_width_changed (width);
         }
     }
 }

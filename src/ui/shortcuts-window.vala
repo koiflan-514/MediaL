@@ -6,36 +6,105 @@
 namespace MediaL {
 
     /**
-     * Keyboard shortcut browser built on Gtk.ShortcutsWindow.
+     * Keyboard shortcut browser.
      *
-     * Gtk.ShortcutsWindow is documented to be constructed through GtkBuilder:
-     * creating it with g_object_new leaves its internal stack uninitialized.
-     * The UI definition is generated at runtime so every visible string still
-     * goes through gettext, while the result remains a real Gtk.ShortcutsWindow
-     * (no libadwaita dependency).
+     * The stock Gtk.ShortcutsWindow cannot shrink below its fixed 700x760
+     * minimum, which makes it unusable on small screens and at 200% text
+     * scale. This window keeps the same sections and translated strings but
+     * uses a Gtk.Stack of scrollable pages, so it can be resized down to
+     * 360x320. A section dropdown selects the page on every width; unlike
+     * Gtk.StackSwitcher it has a small minimum width, so it can never stop
+     * the window from shrinking.
      */
     public class ShortcutsWindow : GLib.Object {
-        public Gtk.ShortcutsWindow? window { get; private set; }
+        public Gtk.Window? window { get; private set; }
+
+        private const int DEFAULT_WIDTH = 680;
+        private const int DEFAULT_HEIGHT = 720;
+        private const int MIN_WIDTH = 360;
+        private const int MIN_HEIGHT = 320;
+
+        private Gtk.Stack stack;
+        private Gtk.DropDown dropdown;
+        private string[] section_names = {};
+        private bool syncing_selection = false;
 
         public ShortcutsWindow (Gtk.Window? parent) {
-            var builder = new Gtk.Builder ();
-            try {
-                builder.add_from_string (build_ui_definition (), -1);
-            } catch (GLib.Error e) {
-                GLib.warning ("Could not build the shortcuts window: %s", e.message);
-            }
+            var win = new Gtk.Window ();
+            window = win;
+            win.set_title (_("Keyboard Shortcuts"));
+            win.set_transient_for (parent);
+            win.set_modal (false);
+            win.set_destroy_with_parent (true);
 
-            window = builder.get_object ("shortcuts_window")
-                as Gtk.ShortcutsWindow;
-            if (window == null) {
-                GLib.warning ("GtkShortcutsWindow is unavailable in this GTK build.");
-                return;
-            }
+            double scale = UiUtils.text_scale ();
+            int preferred_width = scale >= 1.75 ? 760 : DEFAULT_WIDTH;
+            int preferred_height = scale >= 1.75 ? 840 : DEFAULT_HEIGHT;
+            UiUtils.configure_dialog (win, parent,
+                                      preferred_width, preferred_height,
+                                      MIN_WIDTH, MIN_HEIGHT);
 
-            window.set_title (_("Keyboard Shortcuts"));
-            window.set_transient_for (parent);
-            window.set_default_size (700, 760);
-            window.set_destroy_with_parent (true);
+            stack = new Gtk.Stack ();
+            stack.set_hhomogeneous (false);
+            stack.set_vhomogeneous (false);
+            stack.set_transition_type (Gtk.StackTransitionType.NONE);
+            stack.set_vexpand (true);
+
+            build_sections ();
+
+            dropdown = new Gtk.DropDown.from_strings ({
+                _("Playback"),
+                _("Volume and Speed"),
+                _("Tracks and Subtitles"),
+                _("View"),
+                _("Playlist"),
+                _("Application")
+            });
+            dropdown.set_valign (Gtk.Align.CENTER);
+            dropdown.set_halign (Gtk.Align.CENTER);
+            dropdown.update_property (
+                Gtk.AccessibleProperty.LABEL, _("Keyboard Shortcuts"), -1);
+            dropdown.notify["selected"].connect (() => {
+                if (syncing_selection) {
+                    return;
+                }
+                uint index = dropdown.get_selected ();
+                if (index < section_names.length) {
+                    stack.set_visible_child_name (section_names[index]);
+                }
+            });
+            stack.notify["visible-child-name"].connect (() => {
+                sync_dropdown ();
+            });
+
+            var header = new Gtk.HeaderBar ();
+            header.set_title_widget (dropdown);
+            win.set_titlebar (header);
+
+            var content = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
+            content.set_vexpand (true);
+            content.append (stack);
+            win.set_child (content);
+
+            stack.set_visible_child_name ("playback");
+            dropdown.set_selected (0);
+
+            var escape = new Gtk.EventControllerKey ();
+            escape.key_pressed.connect ((keyval, keycode, state) => {
+                if (keyval == Gdk.Key.Escape) {
+                    win.close ();
+                    return true;
+                }
+                return false;
+            });
+            ((Gtk.Widget) win).add_controller (escape);
+
+            win.map.connect (() => {
+                GLib.Idle.add (() => {
+                    dropdown.grab_focus ();
+                    return false;
+                });
+            });
         }
 
         public void present () {
@@ -44,112 +113,141 @@ namespace MediaL {
             }
         }
 
-        private string build_ui_definition () {
-            var ui = new GLib.StringBuilder ();
-            ui.append ("<interface><object class=\"GtkShortcutsWindow\" id=\"shortcuts_window\">");
-            ui.append ("<property name=\"modal\">0</property>");
-
-            append_section_begin (ui, "playback", _("Playback"));
-            append_group_begin (ui, _("Playback"));
-            append_shortcut (ui, _("Play / Pause"), "space");
-            append_shortcut (ui, _("Play / Pause"), "k");
-            append_shortcut (ui, _("Previous Item"), "Page_Up");
-            append_shortcut (ui, _("Next Item"), "Page_Down");
-            append_shortcut (ui, _("Seek Backward 5 Seconds"), "Left");
-            append_shortcut (ui, _("Seek Forward 5 Seconds"), "Right");
-            append_shortcut (ui, _("Seek Backward 1 Second"), "<Shift>Left");
-            append_shortcut (ui, _("Seek Forward 1 Second"), "<Shift>Right");
-            append_shortcut (ui, _("Go to Start"), "Home");
-            append_shortcut (ui, _("Go to End"), "End");
-            append_group_end (ui);
-            append_section_end (ui);
-
-            append_section_begin (ui, "volume", _("Volume and Speed"));
-            append_group_begin (ui, _("Volume and Speed"));
-            append_shortcut (ui, _("Volume Up"), "Up");
-            append_shortcut (ui, _("Volume Down"), "Down");
-            append_shortcut (ui, _("Mute"), "m");
-            append_group_end (ui);
-            append_section_end (ui);
-
-            append_section_begin (ui, "tracks", _("Tracks and Subtitles"));
-            append_group_begin (ui, _("Tracks and Subtitles"));
-            append_shortcut (ui, _("Toggle Subtitles"), "v");
-            append_shortcut (ui, _("Audio Track Menu"), "a");
-            append_shortcut (ui, _("Media Information"), "<Primary>i");
-            append_group_end (ui);
-            append_section_end (ui);
-
-            append_section_begin (ui, "view", _("View"));
-            append_group_begin (ui, _("View"));
-            append_shortcut (ui, _("Fullscreen"), "f");
-            append_shortcut (ui, _("Fullscreen"), "F11");
-            append_shortcut (ui, _("Exit Fullscreen"), "Escape");
-            append_shortcut (ui, _("Toggle Playlist"), "l");
-            append_shortcut (ui, _("Take Screenshot"), "s");
-            append_group_end (ui);
-            append_section_end (ui);
-
-            append_section_begin (ui, "playlist", _("Playlist"));
-            append_group_begin (ui, _("Playlist"));
-            append_shortcut (ui, _("Remove Selected Item"), "Delete");
-            append_group_end (ui);
-            append_section_end (ui);
-
-            append_section_begin (ui, "application", _("Application"));
-            append_group_begin (ui, _("Application"));
-            append_shortcut (ui, _("Open File"), "o");
-            append_shortcut (ui, _("Open File"), "<Primary>o");
-            append_shortcut (ui, _("Settings"), "<Primary>comma");
-            append_shortcut (ui, _("Keyboard Shortcuts"), "F1");
-            append_shortcut (ui, _("Quit"), "<Primary>q");
-            append_group_end (ui);
-            append_section_end (ui);
-
-            ui.append ("</object></interface>");
-            return ui.str;
+        private void sync_dropdown () {
+            if (syncing_selection) {
+                return;
+            }
+            string? name = stack.get_visible_child_name ();
+            if (name == null) {
+                return;
+            }
+            syncing_selection = true;
+            for (uint i = 0; i < section_names.length; i++) {
+                if (section_names[i] == name) {
+                    dropdown.set_selected (i);
+                    break;
+                }
+            }
+            syncing_selection = false;
         }
 
-        private static void append_section_begin (GLib.StringBuilder ui,
-                                                  string name,
-                                                  string title) {
-            ui.append ("<child><object class=\"GtkShortcutsSection\">");
-            ui.append ("<property name=\"section-name\">");
-            ui.append (xml_escape (name));
-            ui.append ("</property><property name=\"title\">");
-            ui.append (xml_escape (title));
-            ui.append ("</property>");
+        private void build_sections () {
+            var playback = make_page ();
+            var grid = append_group (playback, _("Playback"));
+            int row = 0;
+            add_shortcut (grid, row++, _("Play / Pause"), "space");
+            add_shortcut (grid, row++, _("Play / Pause"), "k");
+            add_shortcut (grid, row++, _("Previous Item"), "Page_Up");
+            add_shortcut (grid, row++, _("Next Item"), "Page_Down");
+            add_shortcut (grid, row++, _("Seek Backward 5 Seconds"), "Left");
+            add_shortcut (grid, row++, _("Seek Forward 5 Seconds"), "Right");
+            add_shortcut (grid, row++, _("Seek Backward 1 Second"), "<Shift>Left");
+            add_shortcut (grid, row++, _("Seek Forward 1 Second"), "<Shift>Right");
+            add_shortcut (grid, row++, _("Go to Start"), "Home");
+            add_shortcut (grid, row++, _("Go to End"), "End");
+            add_page (playback, "playback", _("Playback"));
+
+            var volume = make_page ();
+            grid = append_group (volume, _("Volume and Speed"));
+            row = 0;
+            add_shortcut (grid, row++, _("Volume Up"), "Up");
+            add_shortcut (grid, row++, _("Volume Down"), "Down");
+            add_shortcut (grid, row++, _("Mute"), "m");
+            add_page (volume, "volume", _("Volume and Speed"));
+
+            var tracks = make_page ();
+            grid = append_group (tracks, _("Tracks and Subtitles"));
+            row = 0;
+            add_shortcut (grid, row++, _("Toggle Subtitles"), "v");
+            add_shortcut (grid, row++, _("Audio Track Menu"), "a");
+            add_shortcut (grid, row++, _("Media Information"), "<Primary>i");
+            add_page (tracks, "tracks", _("Tracks and Subtitles"));
+
+            var view = make_page ();
+            grid = append_group (view, _("View"));
+            row = 0;
+            add_shortcut (grid, row++, _("Fullscreen"), "f");
+            add_shortcut (grid, row++, _("Fullscreen"), "F11");
+            add_shortcut (grid, row++, _("Exit Fullscreen"), "Escape");
+            add_shortcut (grid, row++, _("Toggle Playlist"), "l");
+            add_shortcut (grid, row++, _("Take Screenshot"), "s");
+            add_page (view, "view", _("View"));
+
+            var playlist = make_page ();
+            grid = append_group (playlist, _("Playlist"));
+            row = 0;
+            add_shortcut (grid, row++, _("Remove Selected Item"), "Delete");
+            add_page (playlist, "playlist", _("Playlist"));
+
+            var application = make_page ();
+            grid = append_group (application, _("Application"));
+            row = 0;
+            add_shortcut (grid, row++, _("Open File"), "o");
+            add_shortcut (grid, row++, _("Open File"), "<Primary>o");
+            add_shortcut (grid, row++, _("Settings"), "<Primary>comma");
+            add_shortcut (grid, row++, _("Keyboard Shortcuts"), "F1");
+            add_shortcut (grid, row++, _("Quit"), "<Primary>q");
+            add_page (application, "application", _("Application"));
         }
 
-        private static void append_section_end (GLib.StringBuilder ui) {
-            ui.append ("</object></child>");
+        private Gtk.Box make_page () {
+            var page = new Gtk.Box (Gtk.Orientation.VERTICAL, 18);
+            page.set_margin_top (18);
+            page.set_margin_bottom (18);
+            page.set_margin_start (18);
+            page.set_margin_end (18);
+            page.set_vexpand (true);
+            return page;
         }
 
-        private static void append_group_begin (GLib.StringBuilder ui,
-                                                string title) {
-            ui.append ("<child><object class=\"GtkShortcutsGroup\">");
-            ui.append ("<property name=\"title\">");
-            ui.append (xml_escape (title));
-            ui.append ("</property>");
+        private void add_page (Gtk.Box page, string name, string title) {
+            var scroll = new Gtk.ScrolledWindow ();
+            scroll.set_policy (Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC);
+            scroll.set_min_content_height (200);
+            scroll.set_vexpand (true);
+            scroll.set_child (page);
+            scroll.update_property (Gtk.AccessibleProperty.LABEL, title, -1);
+
+            stack.add_titled (scroll, name, title);
+            section_names += name;
         }
 
-        private static void append_group_end (GLib.StringBuilder ui) {
-            ui.append ("</object></child>");
+        private Gtk.Grid append_group (Gtk.Box page, string title) {
+            var heading = new Gtk.Label (title);
+            heading.set_xalign (0.0f);
+            heading.set_wrap (true);
+            heading.add_css_class ("title-4");
+            page.append (heading);
+
+            var grid = new Gtk.Grid ();
+            grid.set_row_spacing (8);
+            grid.set_column_spacing (24);
+            grid.set_hexpand (true);
+            grid.set_valign (Gtk.Align.START);
+            page.append (grid);
+
+            page.append (new Gtk.Separator (Gtk.Orientation.HORIZONTAL));
+            return grid;
         }
 
-        private static void append_shortcut (GLib.StringBuilder ui,
-                                             string title,
-                                             string accelerator) {
-            ui.append ("<child><object class=\"GtkShortcutsShortcut\">");
-            ui.append ("<property name=\"title\">");
-            ui.append (xml_escape (title));
-            ui.append ("</property><property name=\"accelerator\">");
-            ui.append (xml_escape (accelerator));
-            ui.append ("</property></object></child>");
-        }
+        private void add_shortcut (Gtk.Grid grid,
+                                   int row,
+                                   string title,
+                                   string accelerator) {
+            var label = new Gtk.Label (title);
+            label.set_xalign (0.0f);
+            label.set_wrap (true);
+            label.set_wrap_mode (Pango.WrapMode.WORD_CHAR);
+            label.set_hexpand (true);
+            label.set_valign (Gtk.Align.CENTER);
 
-        private static string xml_escape (string text) {
-            return GLib.Markup.escape_text (text);
+            var keys = new Gtk.ShortcutLabel (accelerator);
+            keys.set_valign (Gtk.Align.CENTER);
+            keys.set_halign (Gtk.Align.END);
+            keys.update_property (Gtk.AccessibleProperty.LABEL, title, -1);
+
+            grid.attach (label, 0, row, 1, 1);
+            grid.attach (keys, 1, row, 1, 1);
         }
     }
 }
