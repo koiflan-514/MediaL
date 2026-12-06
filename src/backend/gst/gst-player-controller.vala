@@ -82,6 +82,20 @@ namespace MediaL.Backend {
         // a pipeline that is still doing an ASYNC state change can stall
         // playbin3. -1 means no pending seek.
         private int64 _pending_seek_us = -1;
+
+        // Interactive seek coalescing. A flushing seek returns immediately,
+        // but each one makes the decoder restart. When several requests land
+        // inside one refresh window keep only the latest absolute target.
+        private const int64 SEEK_COALESCE_WINDOW_US = 30000;
+        // After a seek, ignore position updates that still describe the old
+        // playback position. Without this the progress bar jumps back before
+        // the pipeline reaches the requested timestamp.
+        private const int64 SEEK_POSITION_GUARD_US = 2000000;
+        private int64 _last_seek_sent_us = 0;
+        private int64 _last_seek_target_us = -1;
+        private int64 _seek_guard_until_us = 0;
+        private int64 _coalesced_seek_us = -1;
+        private uint _coalesce_timeout_id = 0;
         // Seeking a pipeline that has never reached PLAYING can block while
         // it is still prerolling, even if it already reports PAUSED.
         private bool _has_played = false;
@@ -269,6 +283,10 @@ namespace MediaL.Backend {
             _pause_requested = false;
             _pending_rate_apply = false;
             _pending_seek_us = -1;
+            cancel_coalesced_seek ();
+            _last_seek_target_us = -1;
+            _seek_guard_until_us = 0;
+            _last_seek_sent_us = 0;
             _has_played = false;
             _restore_pause_pending = false;
             _external_subtitle_uri = null;
@@ -343,7 +361,7 @@ namespace MediaL.Backend {
             _pause_requested = false;
             _restore_pause_pending = false;
             if (_state == PlayerState.ENDED) {
-                seek_pipeline (0);
+                send_seek_now (0);
                 _position_us = 0;
                 position_changed (0);
             }
@@ -398,6 +416,10 @@ namespace MediaL.Backend {
             _pause_requested = false;
             _pause_flush_needed = false;
             _pending_seek_us = -1;
+            cancel_coalesced_seek ();
+            _last_seek_target_us = -1;
+            _seek_guard_until_us = 0;
+            _last_seek_sent_us = 0;
             _has_played = false;
             _restore_pause_pending = false;
             _restore_pending = false;
@@ -416,6 +438,19 @@ namespace MediaL.Backend {
                 target = _duration_us;
             }
 
+            int64 now = GLib.get_monotonic_time ();
+            // Repeated requests for the same absolute target (typical for
+            // key-repeat) must not restart the decoder again. Do not dedupe
+            // while a different target is still coalesced, otherwise the
+            // timer would later send the superseded target.
+            if (target == _last_seek_target_us &&
+                _coalesced_seek_us < 0 &&
+                now - _last_seek_sent_us < 250000) {
+                _position_us = target;
+                position_changed (target);
+                return;
+            }
+
             if (!can_seek_now ()) {
                 _pending_seek_us = target;
                 _position_us = target;
@@ -424,9 +459,54 @@ namespace MediaL.Backend {
             }
 
             _pending_seek_us = -1;
-            seek_pipeline (target);
+            dispatch_seek (target);
             _position_us = target;
             position_changed (target);
+        }
+
+        /**
+         * Sends a seek now, or keeps only the latest target when another seek
+         * was sent less than SEEK_COALESCE_WINDOW_US ago.
+         */
+        private void dispatch_seek (int64 target) {
+            int64 now = GLib.get_monotonic_time ();
+            if (now - _last_seek_sent_us < SEEK_COALESCE_WINDOW_US) {
+                _coalesced_seek_us = target;
+                if (_coalesce_timeout_id == 0) {
+                    uint delay = (uint) ((SEEK_COALESCE_WINDOW_US -
+                                          (now - _last_seek_sent_us)) / 1000) + 1;
+                    _coalesce_timeout_id = GLib.Timeout.add (delay, () => {
+                        _coalesce_timeout_id = 0;
+                        if (_disposed || _play == null) {
+                            _coalesced_seek_us = -1;
+                            return false;
+                        }
+                        int64 pending = _coalesced_seek_us;
+                        _coalesced_seek_us = -1;
+                        if (pending >= 0) {
+                            send_seek_now (pending);
+                        }
+                        return false;
+                    });
+                }
+                return;
+            }
+            send_seek_now (target);
+        }
+
+        private void send_seek_now (int64 target) {
+            _last_seek_sent_us = GLib.get_monotonic_time ();
+            _last_seek_target_us = target;
+            _seek_guard_until_us = _last_seek_sent_us + SEEK_POSITION_GUARD_US;
+            seek_pipeline (target);
+        }
+
+        private void cancel_coalesced_seek () {
+            if (_coalesce_timeout_id != 0) {
+                GLib.Source.remove (_coalesce_timeout_id);
+                _coalesce_timeout_id = 0;
+            }
+            _coalesced_seek_us = -1;
         }
 
         /**
@@ -465,7 +545,7 @@ namespace MediaL.Backend {
             }
             int64 target = _pending_seek_us;
             _pending_seek_us = -1;
-            seek_pipeline (target);
+            send_seek_now (target);
             _position_us = target;
             position_changed (target);
 
@@ -478,6 +558,29 @@ namespace MediaL.Backend {
                     return false;
                 });
             }
+        }
+
+        /**
+         * Direct pipeline position query, in microseconds.
+         *
+         * Diagnostic/benchmark helper: GstPlay publishes position updates on a
+         * timer, so the last emitted value can lag behind the pipeline.
+         * Returns -1 when no pipeline or position is available.
+         */
+        public int64 pipeline_position_us () {
+            if (_play == null) {
+                return -1;
+            }
+            var pipeline = _play.get_pipeline ();
+            if (pipeline == null) {
+                return -1;
+            }
+            int64 position_ns = 0;
+            if (!pipeline.query_position (Gst.Format.TIME, out position_ns) ||
+                position_ns < 0) {
+                return -1;
+            }
+            return position_ns / 1000;
         }
 
         public SinkProbeResult probe_video_sink () {
@@ -626,6 +729,7 @@ namespace MediaL.Backend {
             _disposed = true;
             _restore_pending = false;
             _restore_scheduled = false;
+            cancel_coalesced_seek ();
 
             teardown_play ();
             _video_surface.release (false);
@@ -633,15 +737,18 @@ namespace MediaL.Backend {
         }
 
         /**
-         * Seeks the pipeline, using a flushing seek only when it is paused.
+         * Seeks the pipeline with a flushing accurate seek.
          *
-         * GStreamer 1.28's playbin3 can get stuck when a flushing seek is
-         * immediately followed by pause()/play(): the pipeline returns to
-         * PLAYING but the position/clock never advances. A non-flushing
-         * accurate seek resumes reliably and lands on the requested
-         * timestamp. While the pipeline is PAUSED, however, a non-flushing
-         * seek blocks; there a flushing seek is used and PAUSED is
-         * re-asserted right away.
+         * Flushing discards queued buffers immediately instead of draining
+         * them first: on a long-GOP 1080p sample a non-flushing accurate seek
+         * needed ~0.75-0.85 s to reach the target frame, while a flushing
+         * seek lands in ~0.2 s worst case and ~1-2 ms when the target is a
+         * keyframe. Flushing also returns without blocking the GTK main loop
+         * for the whole decode, unlike the old non-flushing path.
+         *
+         * The seek itself is accurate for a committed position. Interactive
+         * scrubbing can use faster keyframe seeks later without changing this
+         * contract.
          */
         private bool seek_pipeline (int64 position_us) {
             if (_play == null) {
@@ -663,7 +770,7 @@ namespace MediaL.Backend {
             bool ok = pipeline.seek (
                 _rate,
                 Gst.Format.TIME,
-                (paused ? Gst.SeekFlags.FLUSH : 0) | Gst.SeekFlags.ACCURATE,
+                Gst.SeekFlags.FLUSH | Gst.SeekFlags.ACCURATE,
                 Gst.SeekType.SET, target * 1000,
                 Gst.SeekType.NONE, 0);
             if (ok) {
@@ -673,7 +780,7 @@ namespace MediaL.Backend {
                         _play.pause ();
                     }
                 } else {
-                    _pause_flush_needed = true;
+                    _pause_flush_needed = false;
                 }
             }
             return ok;
@@ -865,6 +972,26 @@ namespace MediaL.Backend {
             if (_state == PlayerState.IDLE || _state == PlayerState.ERROR) {
                 return;
             }
+
+            int64 now = GLib.get_monotonic_time ();
+            if (_last_seek_target_us >= 0) {
+                if (now > _seek_guard_until_us) {
+                    _last_seek_target_us = -1;
+                } else {
+                    // Ignore updates that still describe the old position on
+                    // either side of the requested target.
+                    int64 low = _last_seek_target_us - 400000;
+                    int64 high = _last_seek_target_us + 1500000;
+                    if (value < low || value > high) {
+                        return;
+                    }
+                    _last_seek_target_us = -1;
+                }
+            }
+
+            if (value == _position_us) {
+                return;
+            }
             _position_us = value;
             position_changed (value);
         }
@@ -877,12 +1004,15 @@ namespace MediaL.Backend {
             if (value <= 0) {
                 return;
             }
+            bool changed = value != _duration_us;
             _duration_us = value;
             if (_media_info != null) {
                 _media_info.duration_us = value;
             }
-            duration_changed (value);
-            media_info_changed ();
+            if (changed) {
+                duration_changed (value);
+                media_info_changed ();
+            }
         }
 
         private void on_buffering (int percent) {
@@ -948,7 +1078,6 @@ namespace MediaL.Backend {
                         set_state (PlayerState.PAUSED);
                     }
                     maybe_restore_after_retry ();
-                    schedule_decoder_refresh ();
                     maybe_apply_pending_seek ();
                     break;
 
@@ -956,7 +1085,6 @@ namespace MediaL.Backend {
                     _buffering_active = false;
                     _has_played = true;
                     set_state (PlayerState.PLAYING);
-                    schedule_decoder_refresh ();
                     maybe_apply_pending_seek ();
                     break;
             }
@@ -985,7 +1113,9 @@ namespace MediaL.Backend {
             if (_disposed || _tearing_down || _media_info == null) {
                 return;
             }
-            if (width > 0 && height > 0) {
+            if (width > 0 && height > 0 &&
+                (_media_info.video_width != (int) width ||
+                 _media_info.video_height != (int) height)) {
                 _media_info.video_width = (int) width;
                 _media_info.video_height = (int) height;
                 media_info_changed ();
@@ -996,6 +1126,7 @@ namespace MediaL.Backend {
             if (_disposed || _tearing_down) {
                 return;
             }
+            _last_seek_target_us = -1;
             if (_duration_us > 0) {
                 _position_us = _duration_us;
                 position_changed (_position_us);

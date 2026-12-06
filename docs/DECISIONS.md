@@ -24,6 +24,7 @@
 | ADR-011 | MVP 不做插件系统/媒体库/第二后端 | 已接受 |
 | ADR-012 | 最低 GTK 4.14、GStreamer 1.26 | 已接受 |
 | ADR-013 | 错误模型与诊断信息一等公民 | 已接受 |
+| ADR-014 | seek 使用 flushing + accurate，位置更新带过期过滤 | 已接受 |
 
 ---
 
@@ -247,6 +248,32 @@
 - 日志/隐私需谨慎（路径脱敏）。
 
 **否决**：直接 `sys.exit(1)`；只显示 GStreamer 原始错误；把诊断藏在 `GST_DEBUG`。
+
+---
+
+## ADR-014：seek 使用 flushing + accurate，位置更新带过期过滤
+
+**状态**：已接受
+**日期**：2026-12-07
+
+**背景**：进度条 seek 的用户感知延迟达 0.57–0.92 s，且松手后进度条会被旧位置回拉。基准（[PERFORMANCE.md](PERFORMANCE.md)）表明：playbin3 的非 flushing seek 会先排空已排队 buffer，再让目标位置生效；`GstPlay` 的 100 ms 位置更新在 seek 后仍可能描述旧位置；后端还在每次 `PAUSED/PLAYING` 状态变化时遍历 playbin3 子树刷新解码器。
+
+**决定**：
+- `seek_pipeline()` 统一使用 `Gst.SeekFlags.FLUSH | Gst.SeekFlags.ACCURATE`；解码在流线程完成，`gst_element_seek()` 立即返回。
+- 交互式 seek 以 30 ms 窗口合并，只保留最后一个绝对目标；250 ms 内重复相同目标不再重发。
+- seek 后 2 s 内丢弃明显偏离目标的旧 `position_updated`，到达目标即解除；相同位置值去重。
+- 解码器信息只在 `media_info_updated` 时刷新，不再随状态变化遍历管线树。
+- `duration_changed`、视频尺寸变化只在值实际改变时发出。
+
+**后果**：
+- 1080p 长 GOP 的 seek 到目标帧中位延迟从 ~842 ms 降到 ~1.6 ms（关键帧目标），GOP 中间目标为 122–131 ms；4K 长 GOP 为 219–254 ms。
+- 主线程单次 `seek()` 阻塞 ≤2.1 ms；无过期位置上报；启动、RSS、掉帧无回退。
+- accurate seek 仍要解码到目标；若产品需要“拖动中即时预览”，应在 UI 层加 keyframe 预览 seek，松手后再 accurate 提交。
+
+**否决方案**：
+- 保持非 flushing seek：延迟由队列深度决定，与目标无关，无法满足进度条交互。
+- 只改用 keyframe seek：快但位置不准确，字幕/关键帧依赖会错位。
+- 把 seek 放到独立线程：`gst_element_seek()` 的同步部分只有毫秒级，真正的耗时为流线程解码；额外线程会增加管线生命周期与线程安全复杂度。
 
 ---
 

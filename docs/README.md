@@ -22,7 +22,8 @@
 | [ROADMAP.md](ROADMAP.md) | 里程碑、并行工作流、退出标准、风险门禁 | 负责人、所有人 |
 | [CODING_STYLE.md](CODING_STYLE.md) | Vala/GTK/GStreamer/Meson 风格、提交规范、评审清单 | 开发 |
 | [BUILD.md](BUILD.md) | 构建/运行依赖、干净构建、插件检测、安装与打包 | 开发、打包、测试 |
-| [TESTING.md](TESTING.md) | 单元、无头 fakesink、真实播放矩阵、安装门禁 | 测试、开发 |
+| [TESTING.md](TESTING.md) | 单元、无头 fakesink、真实播放矩阵、安装门禁、性能基准 | 测试、开发 |
+| [PERFORMANCE.md](PERFORMANCE.md) | seek/播放性能基准方法、修改前后数据、热路径与语言评估 | 开发、评审、测试 |
 | [I18N.md](I18N.md) | gettext 流程、字符串规范、`zh_CN` 术语表、locale 测试 | 开发、翻译 |
 | [DECISIONS.md](DECISIONS.md) | 架构决策记录（ADR）及被否决方案 | 所有人 |
 
