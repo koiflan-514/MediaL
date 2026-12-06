@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: medial 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 21:23+0800\n"
+"POT-Creation-Date: 2026-12-06 21:58+0800\n"
 "PO-Revision-Date: 2026-12-06 00:00+0000\n"
 "Last-Translator: MediaL contributors\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -133,7 +133,7 @@ msgstr "没有最近文件"
 
 #: src/ui/main-window.vala:731
 msgid "Recent Files"
-msgstr "最近打开的文件"
+msgstr "最近文件"
 
 #: src/ui/main-window.vala:748
 msgid "Drop to play"
@@ -160,7 +160,7 @@ msgstr "播放失败。"
 #: src/ui/main-window.vala:879 src/ui/main-window.vala:930
 #: src/ui/player-view.vala:216
 msgid "Playback finished"
-msgstr "播放结束"
+msgstr "播放完毕"
 
 #: src/ui/main-window.vala:900
 #, c-format
@@ -266,11 +266,90 @@ msgstr "一款轻量、高效的 GTK4 多媒体播放器。"
 msgid "Project Website"
 msgstr "项目网站"
 
-#: src/ui/main-window.vala:1704
+#: src/ui/main-window.vala:1661
+#, c-format
+msgid "Session: %s\n"
+msgstr "会话：%s\n"
+
+#: src/ui/main-window.vala:1661 src/ui/media-info-window.vala:133
+msgid "Unknown"
+msgstr "未知"
+
+#: src/ui/main-window.vala:1662
+#, c-format
+msgid "Application state: %s\n"
+msgstr "应用状态：%s\n"
+
+#: src/ui/main-window.vala:1664
+#, c-format
+msgid "Hardware preference: %s\n"
+msgstr "硬件偏好：%s\n"
+
+#: src/ui/main-window.vala:1670 src/ui/main-window.vala:1672
+#: src/ui/main-window.vala:1674 src/ui/main-window.vala:1676
+#: src/ui/main-window.vala:1678
+msgid "Yes"
+msgstr "是"
+
+#: src/ui/main-window.vala:1670 src/ui/main-window.vala:1672
+#: src/ui/main-window.vala:1674 src/ui/main-window.vala:1676
+#: src/ui/main-window.vala:1678
+msgid "No"
+msgstr "否"
+
+#: src/ui/main-window.vala:1684
+#, c-format
+msgid "Duration: %s\n"
+msgstr "时长：%s\n"
+
+#: src/ui/main-window.vala:1686
+#, c-format
+msgid "Container: %s\n"
+msgstr "容器：%s\n"
+
+#: src/ui/main-window.vala:1687
+#, c-format
+msgid "Video: %s %s\n"
+msgstr "视频：%s %s\n"
+
+#: src/ui/main-window.vala:1689
+#, c-format
+msgid "Audio: %s\n"
+msgstr "音频：%s\n"
+
+#: src/ui/main-window.vala:1690
+#, c-format
+msgid "Decoder: %s (%s)\n"
+msgstr "解码器：%s（%s）\n"
+
+#: src/ui/main-window.vala:1693 src/ui/settings-window.vala:235
+msgid "hardware decoding"
+msgstr "硬件解码"
+
+#: src/ui/main-window.vala:1694 src/ui/settings-window.vala:236
+msgid "software decoding"
+msgstr "软件解码"
+
+#: src/ui/main-window.vala:1699
+#, c-format
+msgid "Error: %s\n"
+msgstr "错误：%s\n"
+
+#: src/ui/main-window.vala:1700
+#, c-format
+msgid "Message: %s\n"
+msgstr "消息：%s\n"
+
+#: src/ui/main-window.vala:1702
+#, c-format
+msgid "Details: %s\n"
+msgstr "详情：%s\n"
+
+#: src/ui/main-window.vala:1711
 msgid "Diagnostics copied."
 msgstr "诊断信息已复制。"
 
-#: src/ui/main-window.vala:1723
+#: src/ui/main-window.vala:1730
 #, c-format
 msgid "Video output is unavailable: %s"
 msgstr "视频输出不可用：%s"
@@ -642,10 +721,6 @@ msgstr "硬件解码"
 msgid "Software decoding"
 msgstr "软件解码"
 
-#: src/ui/media-info-window.vala:133
-msgid "Unknown"
-msgstr "未知"
-
 #: src/ui/settings-window.vala:84
 msgid "Disabled"
 msgstr "禁用"
@@ -702,14 +777,6 @@ msgstr "当前解码器：未知"
 #, c-format
 msgid "Current decoder: %s (%s)"
 msgstr "当前解码器：%s（%s）"
-
-#: src/ui/settings-window.vala:235
-msgid "hardware decoding"
-msgstr "硬件解码"
-
-#: src/ui/settings-window.vala:236
-msgid "software decoding"
-msgstr "软件解码"
 
 #: src/ui/shortcuts-window.vala:52 src/ui/shortcuts-window.vala:53
 msgid "Playback"
@@ -838,28 +905,24 @@ msgid "A network error interrupted playback."
 msgstr "网络错误中断了播放。"
 
 #: data/io.github.medial.MediaL.desktop.in:5
-#: data/io.github.medial.MediaL.metainfo.xml:9
+#: data/io.github.medial.MediaL.metainfo.xml:12
 msgid "MediaL"
 msgstr "MediaL"
 
-#: data/io.github.medial.MediaL.desktop.in:7
+#: data/io.github.medial.MediaL.desktop.in:6
 msgid "Multimedia Player"
 msgstr "多媒体播放器"
 
-#: data/io.github.medial.MediaL.desktop.in:9
-#: data/io.github.medial.MediaL.metainfo.xml:10
+#: data/io.github.medial.MediaL.desktop.in:7
+#: data/io.github.medial.MediaL.metainfo.xml:13
 msgid "Lightweight, efficient and smooth multimedia player"
 msgstr "轻量、高效、流畅的多媒体播放器"
 
-#: data/io.github.medial.MediaL.desktop.in:16
+#: data/io.github.medial.MediaL.desktop.in:13
 msgid "media;video;audio;player;movie;music;"
 msgstr "媒体;视频;音频;播放器;电影;音乐;"
 
-#: data/io.github.medial.MediaL.metainfo.xml:11
-msgid "轻量、高效、流畅的多媒体播放器"
-msgstr "轻量、高效、流畅的多媒体播放器"
-
-#: data/io.github.medial.MediaL.metainfo.xml:17
+#: data/io.github.medial.MediaL.metainfo.xml:19
 msgid ""
 "MediaL is a lightweight multimedia player built with GTK4 and Vala. It aims "
 "to provide smooth playback with hardware-accelerated decoding while staying "
@@ -868,33 +931,42 @@ msgstr ""
 "MediaL 是一款使用 GTK4 与 Vala 构建的轻量多媒体播放器，目标是在保持 GNOME 桌"
 "面原生体验的同时，通过硬件加速解码提供流畅的播放体验。"
 
-#: data/io.github.medial.MediaL.metainfo.xml:22
-msgid ""
-"MediaL 是一款使用 GTK4 与 Vala 构建的轻量多媒体播放器，目标是在保持 GNOME 桌"
-"面原生体验的同时，通过硬件加速解码提供流畅的播放体验。"
-msgstr ""
-"MediaL 是一款使用 GTK4 与 Vala 构建的轻量多媒体播放器，目标是在保持 GNOME 桌"
-"面原生体验的同时，通过硬件加速解码提供流畅的播放体验。"
-
-#: data/io.github.medial.MediaL.metainfo.xml:27
+#: data/io.github.medial.MediaL.metainfo.xml:25
 msgid "Hardware-accelerated decoding through GStreamer"
 msgstr "通过 GStreamer 实现硬件加速解码"
 
-#: data/io.github.medial.MediaL.metainfo.xml:28
+#: data/io.github.medial.MediaL.metainfo.xml:26
 msgid "Standard GTK4 styling and a clean, minimal interface"
 msgstr "标准 GTK4 样式与简洁界面"
 
-#: data/io.github.medial.MediaL.metainfo.xml:29
+#: data/io.github.medial.MediaL.metainfo.xml:27
 msgid "Simplified Chinese and English user interface"
 msgstr "简体中文与英文界面"
 
-#: data/io.github.medial.MediaL.metainfo.xml:38
+#: data/io.github.medial.MediaL.metainfo.xml:36
 msgid "MediaL contributors"
 msgstr "MediaL 贡献者"
 
+#: data/io.github.medial.MediaL.metainfo.xml:44
+msgid "First v0.1 MVP release."
+msgstr "首个 v0.1 MVP 版本。"
+
 #: data/io.github.medial.MediaL.metainfo.xml:46
-msgid "Initial project skeleton."
-msgstr "初始项目骨架。"
+msgid "Real local audio and video playback with GstPlay and playbin3"
+msgstr "使用 GstPlay 与 playbin3 播放本地音视频"
+
+#: data/io.github.medial.MediaL.metainfo.xml:47
+msgid "Hardware-accelerated decoding by default, with software fallback"
+msgstr "默认硬件加速解码，支持软件回退"
+
+#: data/io.github.medial.MediaL.metainfo.xml:48
+msgid ""
+"Playlist, track and subtitle controls, media information and diagnostics"
+msgstr "播放列表、轨道与字幕控制、媒体信息和诊断"
+
+#: data/io.github.medial.MediaL.metainfo.xml:49
+msgid "Complete English and Simplified Chinese interface"
+msgstr "完整的英文与简体中文界面"
 
 #: data/io.github.medial.MediaL.gschema.xml:10
 msgid "Use hardware-accelerated decoding"
@@ -969,7 +1041,9 @@ msgstr "播放音量"
 msgid ""
 "Linear playback volume from 0.0 (silent) to 1.0 (full). The mute state is "
 "stored separately so unmuting can restore this value."
-msgstr "线性播放音量，0.0 为静音，1.0 为最大。静音状态单独保存，取消静音后可恢复此值。"
+msgstr ""
+"线性播放音量，0.0 为静音，1.0 为最大。静音状态单独保存，取消静音后可恢复此"
+"值。"
 
 #: data/io.github.medial.MediaL.gschema.xml:73
 msgid "Mute playback"
@@ -987,7 +1061,8 @@ msgstr "播放速度"
 msgid ""
 "Playback speed multiplier. 1.0 is normal speed, values below 1.0 slow "
 "playback down and values above 1.0 speed it up."
-msgstr "播放速度倍数。1.0 为正常速度，小于 1.0 会减慢播放，大于 1.0 会加快播放。"
+msgstr ""
+"播放速度倍数。1.0 为正常速度，小于 1.0 会减慢播放，大于 1.0 会加快播放。"
 
 #: data/io.github.medial.MediaL.gschema.xml:89
 msgid "Show subtitles"
@@ -998,7 +1073,9 @@ msgid ""
 "Whether subtitle rendering is enabled for newly opened media. The selected "
 "subtitle track is remembered separately, so turning subtitles off and on "
 "again does not lose the track choice."
-msgstr "是否为最新打开的媒体启用字幕渲染。所选字幕轨道会单独记住，因此关闭再开启字幕不会丢失轨道选择。"
+msgstr ""
+"是否为最新打开的媒体启用字幕渲染。所选字幕轨道会单独记住，因此关闭再开启字幕"
+"不会丢失轨道选择。"
 
 #: data/io.github.medial.MediaL.gschema.xml:99
 msgid "Selected audio track"
@@ -1009,7 +1086,9 @@ msgid ""
 "Index of the preferred audio track, or -1 to let the backend choose "
 "automatically. The index follows the stream order reported by GStreamer for "
 "the current media."
-msgstr "首选音轨的索引，-1 表示由后端自动选择。索引遵循 GStreamer 为当前媒体报告的流顺序。"
+msgstr ""
+"首选音轨的索引，-1 表示由后端自动选择。索引遵循 GStreamer 为当前媒体报告的流"
+"顺序。"
 
 #: data/io.github.medial.MediaL.gschema.xml:109
 msgid "Selected subtitle track"
@@ -1020,7 +1099,9 @@ msgid ""
 "Index of the preferred subtitle track, or -1 to let the backend choose "
 "automatically. The visible state of subtitles is stored in the separate "
 "\"subtitles-visible\" key."
-msgstr "首选字幕轨道的索引，-1 表示由后端自动选择。字幕的可见状态保存在单独的 \"subtitles-visible\" 键中。"
+msgstr ""
+"首选字幕轨道的索引，-1 表示由后端自动选择。字幕的可见状态保存在单独的 "
+"\"subtitles-visible\" 键中。"
 
 #: data/io.github.medial.MediaL.gschema.xml:119
 msgid "Subtitle font"
@@ -1030,7 +1111,8 @@ msgstr "字幕字体"
 msgid ""
 "Pango font description used for text subtitles, for example \"Sans 16\". An "
 "empty string uses the system default."
-msgstr "用于文本字幕的 Pango 字体描述，例如 \"Sans 16\"。空字符串表示使用系统默认值。"
+msgstr ""
+"用于文本字幕的 Pango 字体描述，例如 \"Sans 16\"。空字符串表示使用系统默认值。"
 
 #: data/io.github.medial.MediaL.gschema.xml:129
 msgid "Subtitle font size"
@@ -1040,7 +1122,8 @@ msgstr "字幕字号"
 msgid ""
 "Subtitle font size in points, or 0 to use the system default. This is an "
 "override applied on top of the subtitle font description."
-msgstr "字幕字号（磅），0 表示使用系统默认值。此设置会覆盖字幕字体描述中的字号。"
+msgstr ""
+"字幕字号（磅），0 表示使用系统默认值。此设置会覆盖字幕字体描述中的字号。"
 
 #: data/io.github.medial.MediaL.gschema.xml:138
 msgid "Resume playback position"
@@ -1063,12 +1146,3 @@ msgid ""
 "Most recently opened media URIs, newest first. This is a convenience list, "
 "not a media library index."
 msgstr "最近打开的媒体 URI，最新的在前。这是便捷列表，不是媒体库索引。"
-
-#~ msgid "Placeholder playback: the GStreamer backend arrives in milestone M1."
-#~ msgstr "占位播放：GStreamer 后端将在里程碑 M1 提供。"
-
-#~ msgid "Ready. Press Play to exercise the placeholder state machine."
-#~ msgstr "就绪。按“播放”演练占位状态机。"
-
-#~ msgid "Playback engine not implemented in this skeleton"
-#~ msgstr "此骨架尚未实现播放引擎"

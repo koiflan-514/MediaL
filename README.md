@@ -4,7 +4,7 @@
 
 MediaL 是一个面向 Linux 桌面的开源多媒体播放器，使用 GTK4 与 Vala 编写，播放内核基于 GStreamer。项目目标是在保持界面简洁、与 GTK4 桌面风格一致的同时，提供低资源占用、默认硬件解码、自动回退和可诊断的播放体验。
 
-> 当前状态：**规划/规范完成 + 可构建模块骨架**。主窗口可启动，播放状态的接口、模型和 UI 占位已就位；真实解码/视频嵌入/字幕/音轨尚未实现（M1 开始）。
+> 当前状态：**v0.1 MVP**。基于 GstPlay/playbin3 与 `gtk4paintablesink` 的本地音视频播放已接通，默认硬件解码并支持软件回退；播放列表、音轨/字幕、错误提示和媒体信息可用；英文与简体中文界面完整。构建与 DESTDIR 安装验证通过（未安装到本机系统）。
 
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-blue.svg)](LICENSE)
 
@@ -15,7 +15,7 @@ MediaL 是一个面向 Linux 桌面的开源多媒体播放器，使用 GTK4 与
 - 通过 GStreamer 使用硬件加速解码（VA-API、NVDEC、V4L2），默认自动选择，失败自动回退
 - 使用 `gtk4paintablesink` 把视频嵌入 GTK4，Wayland 下优先 DMABuf 零拷贝
 - 遵循标准 GTK4 样式，界面简洁、原生；MVP 不引入 libadwaita
-- 提供简体中文（`zh_CN`）与英文界面（英文源字符串；当前骨架 UI 已提供中文翻译，M1 新字符串持续补全）
+- 提供简体中文（`zh_CN`）与英文界面（英文源字符串，`zh_CN` 目录已完整翻译，0 未翻译 / 0 fuzzy）
 - 以 GPL-3.0-or-later 许可证开源，不复制上游播放器实现
 
 ## 文档
@@ -66,7 +66,7 @@ MediaL 是一个面向 Linux 桌面的开源多媒体播放器，使用 GTK4 与
     └── application.vala
 ```
 
-模块与接口契约见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。当前 `core` 只暴露 MediaL 自有类型；GTK 仅在 `ui`/`application`，真实 GStreamer 管线将在 M1 放入 `src/backend/gst/`。
+模块与接口契约见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。`core` 只暴露 MediaL 自有类型；GTK 仅在 `ui`/`application`，GStreamer 管线位于 `src/backend/gst/`。
 
 ## 构建
 
@@ -86,22 +86,21 @@ GSETTINGS_SCHEMA_DIR="$PWD/build/data" ./build/src/medial
 
 视频播放还需要系统运行时插件 `gtk4paintablesink`（Arch/CachyOS 包名 `gst-plugin-gtk4`）；缺少时应用会提示安装，而不会另开窗口或静默退出。详见 [docs/BUILD.md](docs/BUILD.md)。
 
-本阶段**不安装到系统**。安装/卸载、DESTDIR 检查和真机验收属于后续发布门禁。
+本阶段**不安装到系统**。安装规则已就绪，并用 `DESTDIR=/tmp/opencode/medial-stage meson install -C build` 验证了完整文件树（二进制、desktop、metainfo、GSettings、图标与 en/zh_CN 翻译）。
 
 ## 当前状态
 
 - [x] Git 项目骨架、GPL-3.0-or-later、desktop/metainfo/schema/图标
 - [x] 三份调研文档与完整规划/规范文档
-- [x] `core`/`ui`/`library`/`settings` 模块化骨架与 Meson 组织
-- [x] `PlayerController`、`PlayerState`、`MediaInfo`、`PlayerErrorInfo`、硬解偏好、sink 探测
-- [x] `MainWindow`/`PlayerView`/`Controls`/`PlaylistPanel` 占位
-- [x] `PlaylistModel`（`GListModel`）、`Recents`、`Settings`
-- [x] gettext 初始化、英文源字符串、`POTFILES.in` 覆盖
-- [x] 当前骨架 UI/数据字符串的 `zh_CN` 翻译（`msgfmt --check` 通过）
-- [x] 干净构建通过；Wayland 会话启动并显示主窗口（冒烟）
-- [ ] M1：GstPlay + `gtk4paintablesink` 真实播放
-- [ ] M1 新增字符串的完整 `zh_CN` 翻译与双语验收
-- [ ] 单元/无头/真实播放矩阵、安装门禁
+- [x] `core`/`ui`/`library`/`settings`/`backend` 模块化组织与 Meson 构建
+- [x] `GstPlayerController`：GstPlay/playbin3、`gtk4paintablesink`、默认硬件解码与软件回退
+- [x] 播放控制、播放列表、音轨/字幕、媒体信息、错误页与诊断
+- [x] `PlaylistModel`（`GListModel`）、`Recents`、`Settings`、单实例文件转交
+- [x] gettext 初始化、英文源字符串、`POTFILES.in` 覆盖全部含 `_()` 的源文件
+- [x] 完整 `zh_CN` 翻译（0 未翻译 / 0 fuzzy），en 源字符串逐条校验
+- [x] desktop/metainfo 构建时通过 `i18n.merge_file` 合并翻译；GSettings 使用 `gettext-domain`
+- [x] 干净构建、DESTDIR 安装、desktop/AppStream/schema 校验与中英文启动冒烟通过
+- [ ] v0.2：更多格式/字幕样式/持久化轨道选择等后续增强
 
 ## 许可证
 
@@ -115,14 +114,14 @@ MediaL 以 **GNU General Public License v3.0 or later**（GPL-3.0-or-later）发
 
 MediaL is an open-source multimedia player for the Linux desktop, written in GTK4 and Vala with a GStreamer playback core. It aims to stay simple and native to GTK4 desktops while offering low resource usage, automatic hardware decoding, graceful fallback and diagnosable failures.
 
-> Status: **planning/specification complete + buildable modular skeleton**. The main window starts and the playback contracts, models and UI placeholders are in place; real decoding, video embedding, subtitles and track switching are not implemented yet (M1).
+> Status: **v0.1 MVP**. Local audio/video playback through GstPlay/playbin3 and `gtk4paintablesink` is wired up, with hardware-accelerated decoding by default and software fallback. The playlist, audio/subtitle tracks, error reporting and media information are usable, and the English and Simplified Chinese interfaces are complete. Clean build and DESTDIR install validation pass (MediaL is not installed on this system).
 
 ## Goals
 
 - Hardware-accelerated decoding through GStreamer (VA-API, NVDEC, V4L2), automatic by default with fallback
 - Embed video in GTK4 with `gtk4paintablesink`; prefer DMABuf zero-copy on Wayland
 - Standard GTK4 styling, clean and native; no libadwaita in MVP
-- Simplified Chinese (`zh_CN`) and English UI (English source strings; skeleton strings are translated, M1 strings follow)
+- Simplified Chinese (`zh_CN`) and English UI (English source strings; the `zh_CN` catalog is complete with 0 untranslated / 0 fuzzy entries)
 - GPL-3.0-or-later; no copied upstream player implementations
 
 ## Documentation
@@ -144,11 +143,11 @@ GSETTINGS_SCHEMA_DIR="$PWD/build/data" ./build/src/medial
 
 `gtk4paintablesink` is required at runtime for video output (Arch/CachyOS: `gst-plugin-gtk4`). The application reports a missing plugin instead of falling back to `autovideosink` or exiting silently. See [docs/BUILD.md](docs/BUILD.md).
 
-Installation is intentionally out of scope for this phase; it belongs to the v1.0 release gate.
+MediaL is not installed on this system yet. The install rules are in place and were verified with `DESTDIR=/tmp/opencode/medial-stage meson install -C build`, which stages the binary, desktop entry, AppStream metadata, GSettings schema, icon and the en/zh_CN catalogs.
 
 ## Status
 
-The repository contains the research and planning documents, a buildable `core`/`ui`/`library`/`settings` skeleton, `PlayerController`/`PlayerState`/`MediaInfo`/`PlayerErrorInfo`, hardware-decoding preference and sink probing, UI placeholders, a `GListModel` playlist, recents, a GSettings wrapper, gettext plumbing and a clean-build/startup smoke test. Real playback and the complete Chinese catalog are next.
+The repository contains the research and planning documents, a `core`/`ui`/`library`/`settings`/`backend` implementation, real local playback through GstPlay/playbin3 with `gtk4paintablesink`, hardware decoding with software fallback, playlist and track/subtitle controls, media information and diagnostics, a `GListModel` playlist, recents, a GSettings wrapper, complete gettext catalogs, and clean-build/DESTDIR/i18n validation.
 
 ## License
 

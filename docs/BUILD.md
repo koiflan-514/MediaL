@@ -1,6 +1,6 @@
 # MediaL 构建与打包
 
-> 状态：基线（v0.1 骨架）
+> 状态：v0.1 MVP（构建、i18n、DESTDIR 安装验证通过）
 > 日期：2026-12-06
 > 实测环境：CachyOS / Linux 7.3.7 / GTK 4.24.2 / GStreamer 1.28.9 / Vala 0.56.19 / Meson 1.12.1 / Wayland + niri
 > 关联：[TESTING.md](TESTING.md)、[research/gstreamer.md](research/gstreamer.md)、[research/ux-packaging.md](research/ux-packaging.md)
@@ -14,7 +14,7 @@
 | GTK4 | ≥ 4.14（建议 4.16+） | UI、`Gtk.Picture`、`Gtk.FileDialog`、DMABuf 路径 | `gtk4` |
 | GLib/Gio | ≥ 2.76 | GObject、GListModel、GSettings、GApplication | `gio-2.0` |
 | GStreamer | ≥ 1.26 | 播放/解码/渲染基础 | `gstreamer-1.0` |
-| GStreamer Play | ≥ 1.26 | `GstPlay`（M1 使用；骨架已声明） | `gstreamer-play-1.0` |
+| GStreamer Play | ≥ 1.26 | `GstPlay` 播放、轨道与错误事件 | `gstreamer-play-1.0` |
 | Vala | 随发行版（实测 0.56.19） | 编译 | `valac` |
 | Meson | ≥ 0.61（实测 1.12.1） | 构建 | `meson` |
 | Ninja | 任意近期版本 | 构建后端 | `ninja` |
@@ -73,12 +73,23 @@ meson compile -C build
 构建产物：
 
 ```text
-build/src/medial
-build/data/gschemas.compiled
-build/data/io.github.medial.MediaL.desktop
-build/data/io.github.medial.MediaL.metainfo.xml
-build/po/*/LC_MESSAGES/medial.mo
+build-i18n/src/medial
+build-i18n/data/gschemas.compiled
+build-i18n/data/io.github.medial.MediaL.desktop    # 已合并 zh_CN 翻译
+build-i18n/data/io.github.medial.MediaL.metainfo.xml # 已合并 zh_CN 翻译
+build-i18n/po/*/LC_MESSAGES/medial.mo
 ```
+
+i18n 更新与检查：
+
+```sh
+meson compile -C build-i18n medial-pot
+meson compile -C build-i18n medial-update-po
+msgfmt --check --check-format -o /dev/null po/en.po
+msgfmt --check --check-format -o /dev/null po/zh_CN.po
+```
+
+`data/meson.build` 使用 `i18n.merge_file` 把 `po/` 合并进 desktop/AppStream；模板中不写内联中文翻译。GSettings 通过 `gettext-domain` 在运行时翻译。
 
 ---
 
@@ -134,7 +145,7 @@ gst-inspect-1.0 v4l2h264dec                # ARM/V4L2（如适用）
 
 ## 6. 安装（后续/发布步骤）
 
-> 本阶段任务只要求构建，不要求安装到系统。以下供 M5/v1.0 使用。
+> v0.1 不安装到本机系统；以下命令用于发布或暂存验证。`DESTDIR` 方式已实测通过。
 
 ```sh
 meson setup build --prefix=/usr/local --buildtype=release
@@ -145,19 +156,31 @@ sudo meson install -C build
 暂存检查（推荐先做，避免污染系统）：
 
 ```sh
-DESTDIR=/tmp/medial-stage meson install -C build
-find /tmp/medial-stage -type f | sort
+rm -rf /tmp/opencode/medial-stage
+DESTDIR=/tmp/opencode/medial-stage meson install -C build-i18n
+find /tmp/opencode/medial-stage -type f | sort
+```
+
+`DESTDIR` 下 Meson 会跳过 `gnome.post_install` 的缓存刷新脚本；暂存树校验需手动执行：
+
+```sh
+desktop-file-validate /tmp/opencode/medial-stage/usr/local/share/applications/io.github.medial.MediaL.desktop
+appstreamcli validate --no-net /tmp/opencode/medial-stage/usr/local/share/metainfo/io.github.medial.MediaL.metainfo.xml
+glib-compile-schemas --strict --dry-run /tmp/opencode/medial-stage/usr/local/share/glib-2.0/schemas
+LANGUAGE=zh_CN TEXTDOMAINDIR=/tmp/opencode/medial-stage/usr/local/share/locale \
+  gettext -d medial -s "Open File"   # 期望：打开文件
 ```
 
 安装布局：
 
 ```text
 /usr/local/bin/medial
-/usr/local/share/applications/io.github.medial.MediaL.desktop
-/usr/local/share/metainfo/io.github.medial.MediaL.metainfo.xml
+/usr/local/share/applications/io.github.medial.MediaL.desktop        # 含 zh_CN
+/usr/local/share/metainfo/io.github.medial.MediaL.metainfo.xml       # 含 zh-Hans-CN
 /usr/local/share/icons/hicolor/scalable/apps/io.github.medial.MediaL.svg
 /usr/local/share/glib-2.0/schemas/io.github.medial.MediaL.gschema.xml
-/usr/local/share/locale/<lang>/LC_MESSAGES/medial.mo
+/usr/local/share/locale/en/LC_MESSAGES/medial.mo
+/usr/local/share/locale/zh_CN/LC_MESSAGES/medial.mo
 ```
 
 安装后检查：
@@ -243,4 +266,4 @@ sudo gtk4-update-icon-cache -f -t /usr/local/share/icons/hicolor
 
 ## English summary
 
-MediaL builds with Meson/Ninja and Vala against GTK4 ≥ 4.14, GStreamer ≥ 1.26 and GStreamer Play ≥ 1.26. The clean-build gate is `rm -rf build && meson setup build --prefix=/usr/local && meson compile -C build`. `gtk4paintablesink` from `gst-plugin-gtk4` is a runtime dependency, not a compile-time link; packaging must declare it but Meson must not require it. Running from the build tree needs `GSETTINGS_SCHEMA_DIR=build/data` only when real GSettings behavior is desired. Installation is a later milestone: use a DESTDIR rehearsal, validate desktop/AppStream/schema/icon/translation files, run `gnome.post_install`, and uninstall only files listed in the Meson install log. Flatpak must verify or bundle `gst-plugin-gtk4`, provide audio/Wayland/VA-API access, and leave patented codecs to the runtime or user.
+MediaL builds with Meson/Ninja and Vala against GTK4 ≥ 4.14, GStreamer ≥ 1.26 and GStreamer Play ≥ 1.26. The clean-build gate is `rm -rf build && meson setup build --prefix=/usr/local && meson compile -C build`. `gtk4paintablesink` from `gst-plugin-gtk4` is a runtime dependency, not a compile-time link; packaging must declare it but Meson must not require it. Running from the build tree needs `GSETTINGS_SCHEMA_DIR=build/data` only when real GSettings behavior is desired. v0.1 does not install MediaL on the system, but the install rules are complete and were verified with a DESTDIR rehearsal: binary, translated desktop/AppStream files, schema, icon and en/zh_CN catalogs. `gnome.post_install` refreshes schema, desktop and icon caches on a real install. Flatpak must verify or bundle `gst-plugin-gtk4`, provide audio/Wayland/VA-API access, and leave patented codecs to the runtime or user.

@@ -1657,42 +1657,49 @@ namespace MediaL {
                 Gtk.get_micro_version ());
 
             var session = GLib.Environment.get_variable ("XDG_SESSION_TYPE");
-            text.append_printf ("Session: %s\n", session ?? "unknown");
-            text.append_printf ("Application state: %s\n",
+            // TRANSLATORS: diagnostics label; keep the %s placeholder and newline.
+            text.append_printf (_("Session: %s\n"), session ?? _("Unknown"));
+            text.append_printf (_("Application state: %s\n"),
                 player_state_name (player.state));
-            text.append_printf ("Hardware preference: %s\n",
+            text.append_printf (_("Hardware preference: %s\n"),
                 hardware_decoding_mode_name (player.hardware_decoding));
 
             var probe = player.probe_video_sink ();
             text.append_printf ("GStreamer: %s\n", probe.gstreamer_version);
             text.append_printf ("gtk4paintablesink: %s\n",
-                probe.gtk4_paintable_sink ? "yes" : "no");
+                probe.gtk4_paintable_sink ? _("Yes") : _("No"));
             text.append_printf ("playbin3: %s\n",
-                probe.playbin3 ? "yes" : "no");
-            text.append_printf ("VA-API: %s\n", probe.vaapi_decoder ? "yes" : "no");
-            text.append_printf ("NVDEC: %s\n", probe.nvdec_decoder ? "yes" : "no");
-            text.append_printf ("V4L2: %s\n", probe.v4l2_decoder ? "yes" : "no");
+                probe.playbin3 ? _("Yes") : _("No"));
+            text.append_printf ("VA-API: %s\n",
+                probe.vaapi_decoder ? _("Yes") : _("No"));
+            text.append_printf ("NVDEC: %s\n",
+                probe.nvdec_decoder ? _("Yes") : _("No"));
+            text.append_printf ("V4L2: %s\n",
+                probe.v4l2_decoder ? _("Yes") : _("No"));
 
             var info = player.media_info;
             if (info != null) {
                 text.append_printf ("URI: %s\n", info.uri);
-                text.append_printf ("Duration: %s\n",
+                // TRANSLATORS: diagnostics label; keep the %s placeholder and newline.
+                text.append_printf (_("Duration: %s\n"),
                     MediaInfo.format_duration (info.duration_us));
-                text.append_printf ("Container: %s\n", info.container);
-                text.append_printf ("Video: %s %s\n",
+                text.append_printf (_("Container: %s\n"), info.container);
+                text.append_printf (_("Video: %s %s\n"),
                     info.video_codec, info.resolution_text ());
-                text.append_printf ("Audio: %s\n", info.audio_codec);
-                text.append_printf ("Decoder: %s (%s)\n",
+                text.append_printf (_("Audio: %s\n"), info.audio_codec);
+                text.append_printf (_("Decoder: %s (%s)\n"),
                     info.decoder_name,
-                    info.hardware_decoded ? "hardware" : "software");
+                    info.hardware_decoded
+                        ? _("hardware decoding")
+                        : _("software decoding"));
             }
 
             var error = player.error;
             if (error != null) {
-                text.append_printf ("Error: %s\n", error.code_name ());
-                text.append_printf ("Message: %s\n", error.message);
+                text.append_printf (_("Error: %s\n"), error.code_name ());
+                text.append_printf (_("Message: %s\n"), error.message);
                 if (error.details != null) {
-                    text.append_printf ("Details: %s\n", error.details);
+                    text.append_printf (_("Details: %s\n"), error.details);
                 }
             }
 

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 MediaL contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 project(
   'medial',
   'vala', 'c',

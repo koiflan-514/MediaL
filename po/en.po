@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: medial 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 21:23+0800\n"
+"POT-Creation-Date: 2026-12-06 21:58+0800\n"
 "PO-Revision-Date: 2026-12-06 00:00+0000\n"
 "Last-Translator: MediaL contributors\n"
 "Language-Team: English\n"
@@ -267,11 +267,90 @@ msgstr "A lightweight, efficient multimedia player for GTK4."
 msgid "Project Website"
 msgstr "Project Website"
 
-#: src/ui/main-window.vala:1704
+#: src/ui/main-window.vala:1661
+#, c-format
+msgid "Session: %s\n"
+msgstr "Session: %s\n"
+
+#: src/ui/main-window.vala:1661 src/ui/media-info-window.vala:133
+msgid "Unknown"
+msgstr "Unknown"
+
+#: src/ui/main-window.vala:1662
+#, c-format
+msgid "Application state: %s\n"
+msgstr "Application state: %s\n"
+
+#: src/ui/main-window.vala:1664
+#, c-format
+msgid "Hardware preference: %s\n"
+msgstr "Hardware preference: %s\n"
+
+#: src/ui/main-window.vala:1670 src/ui/main-window.vala:1672
+#: src/ui/main-window.vala:1674 src/ui/main-window.vala:1676
+#: src/ui/main-window.vala:1678
+msgid "Yes"
+msgstr "Yes"
+
+#: src/ui/main-window.vala:1670 src/ui/main-window.vala:1672
+#: src/ui/main-window.vala:1674 src/ui/main-window.vala:1676
+#: src/ui/main-window.vala:1678
+msgid "No"
+msgstr "No"
+
+#: src/ui/main-window.vala:1684
+#, c-format
+msgid "Duration: %s\n"
+msgstr "Duration: %s\n"
+
+#: src/ui/main-window.vala:1686
+#, c-format
+msgid "Container: %s\n"
+msgstr "Container: %s\n"
+
+#: src/ui/main-window.vala:1687
+#, c-format
+msgid "Video: %s %s\n"
+msgstr "Video: %s %s\n"
+
+#: src/ui/main-window.vala:1689
+#, c-format
+msgid "Audio: %s\n"
+msgstr "Audio: %s\n"
+
+#: src/ui/main-window.vala:1690
+#, c-format
+msgid "Decoder: %s (%s)\n"
+msgstr "Decoder: %s (%s)\n"
+
+#: src/ui/main-window.vala:1693 src/ui/settings-window.vala:235
+msgid "hardware decoding"
+msgstr "hardware decoding"
+
+#: src/ui/main-window.vala:1694 src/ui/settings-window.vala:236
+msgid "software decoding"
+msgstr "software decoding"
+
+#: src/ui/main-window.vala:1699
+#, c-format
+msgid "Error: %s\n"
+msgstr "Error: %s\n"
+
+#: src/ui/main-window.vala:1700
+#, c-format
+msgid "Message: %s\n"
+msgstr "Message: %s\n"
+
+#: src/ui/main-window.vala:1702
+#, c-format
+msgid "Details: %s\n"
+msgstr "Details: %s\n"
+
+#: src/ui/main-window.vala:1711
 msgid "Diagnostics copied."
 msgstr "Diagnostics copied."
 
-#: src/ui/main-window.vala:1723
+#: src/ui/main-window.vala:1730
 #, c-format
 msgid "Video output is unavailable: %s"
 msgstr "Video output is unavailable: %s"
@@ -643,10 +722,6 @@ msgstr "Hardware decoding"
 msgid "Software decoding"
 msgstr "Software decoding"
 
-#: src/ui/media-info-window.vala:133
-msgid "Unknown"
-msgstr "Unknown"
-
 #: src/ui/settings-window.vala:84
 msgid "Disabled"
 msgstr "Disabled"
@@ -655,7 +730,9 @@ msgstr "Disabled"
 msgid ""
 "Use VA-API, NVDEC or V4L2 when available. Changes apply to the next opened "
 "media."
-msgstr "Use VA-API, NVDEC or V4L2 when available. Changes apply to the next opened media."
+msgstr ""
+"Use VA-API, NVDEC or V4L2 when available. Changes apply to the next opened "
+"media."
 
 #: src/ui/settings-window.vala:119
 msgid "No hardware decoder was detected. Software decoding will be used."
@@ -681,7 +758,9 @@ msgstr "Language"
 msgid ""
 "MediaL follows the system locale (English or Simplified Chinese). Restart "
 "the application after changing the system language."
-msgstr "MediaL follows the system locale (English or Simplified Chinese). Restart the application after changing the system language."
+msgstr ""
+"MediaL follows the system locale (English or Simplified Chinese). Restart "
+"the application after changing the system language."
 
 #: src/ui/settings-window.vala:176
 msgid "Show Shortcuts"
@@ -703,14 +782,6 @@ msgstr "Current decoder: unknown"
 #, c-format
 msgid "Current decoder: %s (%s)"
 msgstr "Current decoder: %s (%s)"
-
-#: src/ui/settings-window.vala:235
-msgid "hardware decoding"
-msgstr "hardware decoding"
-
-#: src/ui/settings-window.vala:236
-msgid "software decoding"
-msgstr "software decoding"
 
 #: src/ui/shortcuts-window.vala:52 src/ui/shortcuts-window.vala:53
 msgid "Playback"
@@ -839,59 +910,70 @@ msgid "A network error interrupted playback."
 msgstr "A network error interrupted playback."
 
 #: data/io.github.medial.MediaL.desktop.in:5
-#: data/io.github.medial.MediaL.metainfo.xml:9
+#: data/io.github.medial.MediaL.metainfo.xml:12
 msgid "MediaL"
 msgstr "MediaL"
 
-#: data/io.github.medial.MediaL.desktop.in:7
+#: data/io.github.medial.MediaL.desktop.in:6
 msgid "Multimedia Player"
 msgstr "Multimedia Player"
 
-#: data/io.github.medial.MediaL.desktop.in:9
-#: data/io.github.medial.MediaL.metainfo.xml:10
+#: data/io.github.medial.MediaL.desktop.in:7
+#: data/io.github.medial.MediaL.metainfo.xml:13
 msgid "Lightweight, efficient and smooth multimedia player"
 msgstr "Lightweight, efficient and smooth multimedia player"
 
-#: data/io.github.medial.MediaL.desktop.in:16
+#: data/io.github.medial.MediaL.desktop.in:13
 msgid "media;video;audio;player;movie;music;"
 msgstr "media;video;audio;player;movie;music;"
 
-#: data/io.github.medial.MediaL.metainfo.xml:11
-msgid "轻量、高效、流畅的多媒体播放器"
-msgstr "轻量、高效、流畅的多媒体播放器"
-
-#: data/io.github.medial.MediaL.metainfo.xml:17
+#: data/io.github.medial.MediaL.metainfo.xml:19
 msgid ""
 "MediaL is a lightweight multimedia player built with GTK4 and Vala. It aims "
 "to provide smooth playback with hardware-accelerated decoding while staying "
 "native to the GNOME desktop."
-msgstr "MediaL is a lightweight multimedia player built with GTK4 and Vala. It aims to provide smooth playback with hardware-accelerated decoding while staying native to the GNOME desktop."
+msgstr ""
+"MediaL is a lightweight multimedia player built with GTK4 and Vala. It aims "
+"to provide smooth playback with hardware-accelerated decoding while staying "
+"native to the GNOME desktop."
 
-#: data/io.github.medial.MediaL.metainfo.xml:22
-msgid ""
-"MediaL 是一款使用 GTK4 与 Vala 构建的轻量多媒体播放器，目标是在保持 GNOME 桌"
-"面原生体验的同时，通过硬件加速解码提供流畅的播放体验。"
-msgstr "MediaL 是一款使用 GTK4 与 Vala 构建的轻量多媒体播放器，目标是在保持 GNOME 桌面原生体验的同时，通过硬件加速解码提供流畅的播放体验。"
-
-#: data/io.github.medial.MediaL.metainfo.xml:27
+#: data/io.github.medial.MediaL.metainfo.xml:25
 msgid "Hardware-accelerated decoding through GStreamer"
 msgstr "Hardware-accelerated decoding through GStreamer"
 
-#: data/io.github.medial.MediaL.metainfo.xml:28
+#: data/io.github.medial.MediaL.metainfo.xml:26
 msgid "Standard GTK4 styling and a clean, minimal interface"
 msgstr "Standard GTK4 styling and a clean, minimal interface"
 
-#: data/io.github.medial.MediaL.metainfo.xml:29
+#: data/io.github.medial.MediaL.metainfo.xml:27
 msgid "Simplified Chinese and English user interface"
 msgstr "Simplified Chinese and English user interface"
 
-#: data/io.github.medial.MediaL.metainfo.xml:38
+#: data/io.github.medial.MediaL.metainfo.xml:36
 msgid "MediaL contributors"
 msgstr "MediaL contributors"
 
+#: data/io.github.medial.MediaL.metainfo.xml:44
+msgid "First v0.1 MVP release."
+msgstr "First v0.1 MVP release."
+
 #: data/io.github.medial.MediaL.metainfo.xml:46
-msgid "Initial project skeleton."
-msgstr "Initial project skeleton."
+msgid "Real local audio and video playback with GstPlay and playbin3"
+msgstr "Real local audio and video playback with GstPlay and playbin3"
+
+#: data/io.github.medial.MediaL.metainfo.xml:47
+msgid "Hardware-accelerated decoding by default, with software fallback"
+msgstr "Hardware-accelerated decoding by default, with software fallback"
+
+#: data/io.github.medial.MediaL.metainfo.xml:48
+msgid ""
+"Playlist, track and subtitle controls, media information and diagnostics"
+msgstr ""
+"Playlist, track and subtitle controls, media information and diagnostics"
+
+#: data/io.github.medial.MediaL.metainfo.xml:49
+msgid "Complete English and Simplified Chinese interface"
+msgstr "Complete English and Simplified Chinese interface"
 
 #: data/io.github.medial.MediaL.gschema.xml:10
 msgid "Use hardware-accelerated decoding"
@@ -901,7 +983,9 @@ msgstr "Use hardware-accelerated decoding"
 msgid ""
 "Allow MediaL to use VA-API, NVDEC or other hardware decoders when available. "
 "Disabling this forces software decoding."
-msgstr "Allow MediaL to use VA-API, NVDEC or other hardware decoders when available. Disabling this forces software decoding."
+msgstr ""
+"Allow MediaL to use VA-API, NVDEC or other hardware decoders when available. "
+"Disabling this forces software decoding."
 
 #: data/io.github.medial.MediaL.gschema.xml:19
 msgid "Last opened folder"
@@ -911,7 +995,9 @@ msgstr "Last opened folder"
 msgid ""
 "Path of the folder most recently used in the file chooser. An empty string "
 "means no folder has been remembered yet."
-msgstr "Path of the folder most recently used in the file chooser. An empty string means no folder has been remembered yet."
+msgstr ""
+"Path of the folder most recently used in the file chooser. An empty string "
+"means no folder has been remembered yet."
 
 #: data/io.github.medial.MediaL.gschema.xml:29
 msgid "Main window width"
@@ -937,7 +1023,9 @@ msgstr "User interface language"
 msgid ""
 "Locale code used for the user interface, for example \"zh_CN\" or \"en\". "
 "The value \"system\" follows the desktop locale."
-msgstr "Locale code used for the user interface, for example \"zh_CN\" or \"en\". The value \"system\" follows the desktop locale."
+msgstr ""
+"Locale code used for the user interface, for example \"zh_CN\" or \"en\". "
+"The value \"system\" follows the desktop locale."
 
 #: data/io.github.medial.MediaL.gschema.xml:51
 msgid "Whether the main window is maximized"
@@ -963,7 +1051,9 @@ msgstr "Playback volume"
 msgid ""
 "Linear playback volume from 0.0 (silent) to 1.0 (full). The mute state is "
 "stored separately so unmuting can restore this value."
-msgstr "Linear playback volume from 0.0 (silent) to 1.0 (full). The mute state is stored separately so unmuting can restore this value."
+msgstr ""
+"Linear playback volume from 0.0 (silent) to 1.0 (full). The mute state is "
+"stored separately so unmuting can restore this value."
 
 #: data/io.github.medial.MediaL.gschema.xml:73
 msgid "Mute playback"
@@ -981,7 +1071,9 @@ msgstr "Playback rate"
 msgid ""
 "Playback speed multiplier. 1.0 is normal speed, values below 1.0 slow "
 "playback down and values above 1.0 speed it up."
-msgstr "Playback speed multiplier. 1.0 is normal speed, values below 1.0 slow playback down and values above 1.0 speed it up."
+msgstr ""
+"Playback speed multiplier. 1.0 is normal speed, values below 1.0 slow "
+"playback down and values above 1.0 speed it up."
 
 #: data/io.github.medial.MediaL.gschema.xml:89
 msgid "Show subtitles"
@@ -992,7 +1084,10 @@ msgid ""
 "Whether subtitle rendering is enabled for newly opened media. The selected "
 "subtitle track is remembered separately, so turning subtitles off and on "
 "again does not lose the track choice."
-msgstr "Whether subtitle rendering is enabled for newly opened media. The selected subtitle track is remembered separately, so turning subtitles off and on again does not lose the track choice."
+msgstr ""
+"Whether subtitle rendering is enabled for newly opened media. The selected "
+"subtitle track is remembered separately, so turning subtitles off and on "
+"again does not lose the track choice."
 
 #: data/io.github.medial.MediaL.gschema.xml:99
 msgid "Selected audio track"
@@ -1003,7 +1098,10 @@ msgid ""
 "Index of the preferred audio track, or -1 to let the backend choose "
 "automatically. The index follows the stream order reported by GStreamer for "
 "the current media."
-msgstr "Index of the preferred audio track, or -1 to let the backend choose automatically. The index follows the stream order reported by GStreamer for the current media."
+msgstr ""
+"Index of the preferred audio track, or -1 to let the backend choose "
+"automatically. The index follows the stream order reported by GStreamer for "
+"the current media."
 
 #: data/io.github.medial.MediaL.gschema.xml:109
 msgid "Selected subtitle track"
@@ -1014,7 +1112,10 @@ msgid ""
 "Index of the preferred subtitle track, or -1 to let the backend choose "
 "automatically. The visible state of subtitles is stored in the separate "
 "\"subtitles-visible\" key."
-msgstr "Index of the preferred subtitle track, or -1 to let the backend choose automatically. The visible state of subtitles is stored in the separate \"subtitles-visible\" key."
+msgstr ""
+"Index of the preferred subtitle track, or -1 to let the backend choose "
+"automatically. The visible state of subtitles is stored in the separate "
+"\"subtitles-visible\" key."
 
 #: data/io.github.medial.MediaL.gschema.xml:119
 msgid "Subtitle font"
@@ -1024,7 +1125,9 @@ msgstr "Subtitle font"
 msgid ""
 "Pango font description used for text subtitles, for example \"Sans 16\". An "
 "empty string uses the system default."
-msgstr "Pango font description used for text subtitles, for example \"Sans 16\". An empty string uses the system default."
+msgstr ""
+"Pango font description used for text subtitles, for example \"Sans 16\". An "
+"empty string uses the system default."
 
 #: data/io.github.medial.MediaL.gschema.xml:129
 msgid "Subtitle font size"
@@ -1034,7 +1137,9 @@ msgstr "Subtitle font size"
 msgid ""
 "Subtitle font size in points, or 0 to use the system default. This is an "
 "override applied on top of the subtitle font description."
-msgstr "Subtitle font size in points, or 0 to use the system default. This is an override applied on top of the subtitle font description."
+msgstr ""
+"Subtitle font size in points, or 0 to use the system default. This is an "
+"override applied on top of the subtitle font description."
 
 #: data/io.github.medial.MediaL.gschema.xml:138
 msgid "Resume playback position"
@@ -1044,7 +1149,9 @@ msgstr "Resume playback position"
 msgid ""
 "Remember the last playback position for each media item. Playback positions "
 "are stored outside GSettings in the user data directory."
-msgstr "Remember the last playback position for each media item. Playback positions are stored outside GSettings in the user data directory."
+msgstr ""
+"Remember the last playback position for each media item. Playback positions "
+"are stored outside GSettings in the user data directory."
 
 #: data/io.github.medial.MediaL.gschema.xml:147
 msgid "Recently opened files"
@@ -1054,4 +1161,6 @@ msgstr "Recently opened files"
 msgid ""
 "Most recently opened media URIs, newest first. This is a convenience list, "
 "not a media library index."
-msgstr "Most recently opened media URIs, newest first. This is a convenience list, not a media library index."
+msgstr ""
+"Most recently opened media URIs, newest first. This is a convenience list, "
+"not a media library index."
