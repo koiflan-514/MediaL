@@ -239,6 +239,7 @@ meson compile -C build
 4. 记录 `stale`（seek 后仍上报旧位置的次数）；优化目标应为 0。
 5. `--steady-only` 连续跑 3 次，记录首帧、CPU、RSS、`rendered/dropped` 与 sink caps；`--burst` 记录 12 次请求的主线程总耗时。
 6. 同一机器交替运行基线与优化，避免只跑一侧；CPU 受其他任务影响时报告范围而不是单次绝对值。
+7. **口径分离**：`sent_us` 是后端 `seek()` 调用耗时（代码/主线程），`target_buf_us` 是 seek 到目标帧（含 GStreamer/GOP 解码）。不得把后者写成代码延迟；UI 的 250 ms 去抖属于前端（`gui/ui-interaction`），不计入后端指标。语言评估结论（不迁移，继续 Vala）见 `docs/lang-eval` @ `f8880d6`（`docs/LANGUAGE_EVALUATION.md`）。
 
 #### 8.1.2 参考阈值（Intel VA-API + Wayland，1080p/4K）
 
@@ -254,7 +255,7 @@ meson compile -C build
 | 首帧（窗口 activate 起） | ≤ 500 ms（NFR-PERF-01 的 3 s 为窗口上限） |
 | CPU/RSS | 与基线同机对比不得回退 > 20%；4K 需记录是否 DMABuf |
 
-其他硬件/平台先记录实际值并注明环境，不得把参考阈值写成跨平台承诺。
+其他硬件/平台先记录实际值并注明环境，不得把参考阈值写成跨平台承诺。“到帧”阈值包含 GOP 解码时间，`sent_us` 才代表后端调用/主线程成本。
 
 ---
 
@@ -312,4 +313,4 @@ Known limitations:
 
 ## English summary
 
-Testing is layered: clean build, unit tests for models/formatting/settings/error mapping, headless GStreamer `fakesink` tests for decoder selection and fallback, a real-media playback matrix, Wayland UI smoke checks, i18n verification, performance/leak checks, and an installation gate. The headless matrix asserts VA-API selection, rank demotion, invalid-driver fallback, High 10 profile fallback, HEVC/VP9/AV1 decode, missing sink behavior and EOS. Real playback covers H.264/HEVC/VP9/AV1, audio, multiple audio tracks, embedded/external subtitles and corrupted files. The performance section defines a reproducible A/B procedure with `tests/medial-bench-seek` (same harness on a baseline worktree, GOP-aligned and mid-GOP targets, steady CPU/RSS/rendered/dropped, 12-request seek storm) and reference thresholds: main-thread `seek()` ≤5 ms median/≤20 ms max, keyframe target ≤50 ms, 1080p mid-GOP ≤300 ms, 4K mid-GOP ≤500 ms, zero stale position updates, and ≤1% dropped frames. The install gate requires a DESTDIR rehearsal, validated desktop/AppStream/schema/icon/translation files, one real VA-API/Wayland run, one target-machine benchmark run, documented limitations and a rollback plan. Every report must record environment, commands, decoder/sink, CPU/RSS/frames and the commit hash; unverified claims are not allowed.
+Testing is layered: clean build, unit tests for models/formatting/settings/error mapping, headless GStreamer `fakesink` tests for decoder selection and fallback, a real-media playback matrix, Wayland UI smoke checks, i18n verification, performance/leak checks, and an installation gate. The headless matrix asserts VA-API selection, rank demotion, invalid-driver fallback, High 10 profile fallback, HEVC/VP9/AV1 decode, missing sink behavior and EOS. Real playback covers H.264/HEVC/VP9/AV1, audio, multiple audio tracks, embedded/external subtitles and corrupted files. The performance section defines a reproducible A/B procedure with `tests/medial-bench-seek` (same harness on a baseline worktree, GOP-aligned and mid-GOP targets, steady CPU/RSS/rendered/dropped, 12-request seek storm) and reference thresholds: main-thread `seek()` ≤5 ms median/≤20 ms max, keyframe target ≤50 ms, 1080p mid-GOP ≤300 ms, 4K mid-GOP ≤500 ms, zero stale position updates, and ≤1% dropped frames. It reports the backend `seek()` call and seek-to-frame separately, because seek-to-frame includes GStreamer/GOP decode time rather than code latency; the 250 ms UI debounce belongs to the UI layer and is excluded from backend metrics. The language evaluation on `docs/lang-eval` @ `f8880d6` concluded against a Vala migration and is cited, not rewritten. The install gate requires a DESTDIR rehearsal, validated desktop/AppStream/schema/icon/translation files, one real VA-API/Wayland run, one target-machine benchmark run, documented limitations and a rollback plan. Every report must record environment, commands, decoder/sink, CPU/RSS/frames and the commit hash; unverified claims are not allowed.

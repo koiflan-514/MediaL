@@ -579,6 +579,13 @@ adapter.media_info_updated.connect ((info) => { /* 刷新音轨/字幕菜单 */ 
 - 独立的 Python + GI `GstPlay` + 实时 fakesink 探针（无 Vala 代码）
   对 45 s 目标复现：非 flushing 850.7/850.1/921.6 ms，flushing 2.5 ms。
 
+口径说明：上表是 **seek 到目标帧**（含 GStreamer/GOP 解码），不是后端
+`seek()` 调用耗时；调用耗时见上一段的 0.5–1.0 ms。独立语言评估
+（`docs/lang-eval` @ `f8880d6`）在无 GTK 的 fakesink 上测得
+`gst_element_seek()` 仅 0.49–3.19 ms，而 seek 到首帧为
+3/14/119/188 ms（GOP2/GOP10、硬解/软解），与本文结论一致；该评估的
+迁移结论为“不建议迁移，继续 Vala”，本文只引用、不重写。
+
 结论：seek 延迟由 GStreamer seek 语义与 GOP 结构决定，不是 Vala/GTK
 绑定问题。完整方法、素材生成命令与阈值见
 [../PERFORMANCE.md](../PERFORMANCE.md) 和 [../TESTING.md](../TESTING.md) §8.1。

@@ -132,7 +132,8 @@
 | NFR-DOC-01 | 文档 | 规划、构建、测试、i18n、决策文档与代码同步 |
 
 > NFR-PERF-07/08 的数值是 Intel VA-API + Wayland 参考环境的验收线，
-> 其他平台先记录实际值并注明环境；测量方法、基线与数据见
+> 其他平台先记录实际值并注明环境；“到帧”指标包含 GOP 解码时间，
+> 与“后端 seek 调用耗时”分开记录。测量方法、基线与数据见
 > [PERFORMANCE.md](PERFORMANCE.md)，复测流程与阈值见
 > [TESTING.md](TESTING.md) §8.1。
 

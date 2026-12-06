@@ -196,6 +196,12 @@ Gtk.Application (MediaL.Application)
 - `position_updated` 由 GstPlay 每 100 ms 提供；后端已做去重与过期过滤，
   UI 可再按 100–250 ms 节流。
 
+验收时必须把两个口径分开：**后端 seek 调用耗时**（`seek()` 进入到返回，
+含主线程阻塞）与 **seek 到首帧/目标帧**（含 GStreamer seek、解码器与
+GOP 解码）。后者不是 Vala/代码延迟；1080p GOP 中间目标约 129–232 ms、
+4K 约 217–250 ms 是解码成本。独立语言评估见 `docs/lang-eval` @
+`f8880d6`（`docs/LANGUAGE_EVALUATION.md`）：不建议迁移，继续 Vala。
+
 基准方法、修改前后数据与语言评估见 [PERFORMANCE.md](PERFORMANCE.md)；
 验收阈值见 [TESTING.md](TESTING.md) §8.1；决策记录见 ADR-014。
 
