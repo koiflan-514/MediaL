@@ -112,6 +112,14 @@ namespace MediaL {
             rebuild ();
         }
 
+        public override void dispose () {
+            if (player != null) {
+                player.media_info_changed.disconnect (on_media_info_changed);
+                player = null;
+            }
+            base.dispose ();
+        }
+
         /**
          * Follows a player so the visible window never keeps information
          * from a previously opened item. Safe to call once per window.

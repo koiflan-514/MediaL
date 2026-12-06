@@ -193,38 +193,7 @@ namespace MediaL {
                     bound_items.append (list_item);
                 }
 
-                var info = list_item.get_item () as MediaInfo;
-                var row = list_item.get_child () as Gtk.Box;
-                if (info == null || row == null) {
-                    return;
-                }
-
-                var marker = row.get_first_child () as Gtk.Image;
-                var text = marker != null
-                    ? marker.get_next_sibling () as Gtk.Box
-                    : null;
-                var title_widget = text != null
-                    ? text.get_first_child () as Gtk.Label
-                    : null;
-                var subtitle = title_widget != null
-                    ? title_widget.get_next_sibling () as Gtk.Label
-                    : null;
-
-                if (title_widget != null) {
-                    title_widget.set_text (info.title);
-                    title_widget.set_tooltip_text (UiUtils.display_uri (info.uri));
-                }
-                if (subtitle != null) {
-                    var details = MediaInfo.format_duration (info.duration_us);
-                    var resolution = info.resolution_text ();
-                    if (resolution.length > 0) {
-                        details = "%s · %s".printf (resolution, details);
-                    }
-                    subtitle.set_text (details);
-                }
-                row.set_tooltip_text (UiUtils.display_uri (info.uri));
-                row.update_property (Gtk.AccessibleProperty.LABEL, info.title, -1);
-
+                update_row_content (list_item);
                 update_row_marker (list_item);
             });
 
@@ -307,6 +276,15 @@ namespace MediaL {
                 update_header_buttons ();
             });
 
+            playlist.item_updated.connect ((position) => {
+                foreach (var list_item in bound_items) {
+                    if (list_item.get_position () == position) {
+                        update_row_content (list_item);
+                        break;
+                    }
+                }
+            });
+
             playlist.current_changed.connect ((index) => {
                 if (index >= 0) {
                     select ((uint) index);
@@ -371,6 +349,40 @@ namespace MediaL {
                 return -1;
             }
             return (int) selected;
+        }
+
+        private void update_row_content (Gtk.ListItem list_item) {
+            var info = list_item.get_item () as MediaInfo;
+            var row = list_item.get_child () as Gtk.Box;
+            if (info == null || row == null) {
+                return;
+            }
+
+            var marker = row.get_first_child () as Gtk.Image;
+            var text = marker != null
+                ? marker.get_next_sibling () as Gtk.Box
+                : null;
+            var title_widget = text != null
+                ? text.get_first_child () as Gtk.Label
+                : null;
+            var subtitle = title_widget != null
+                ? title_widget.get_next_sibling () as Gtk.Label
+                : null;
+
+            if (title_widget != null) {
+                title_widget.set_text (info.title);
+                title_widget.set_tooltip_text (UiUtils.display_uri (info.uri));
+            }
+            if (subtitle != null) {
+                var details = MediaInfo.format_duration (info.duration_us);
+                var resolution = info.resolution_text ();
+                if (resolution.length > 0) {
+                    details = "%s · %s".printf (resolution, details);
+                }
+                subtitle.set_text (details);
+            }
+            row.set_tooltip_text (UiUtils.display_uri (info.uri));
+            row.update_property (Gtk.AccessibleProperty.LABEL, info.title, -1);
         }
 
         private void update_row_marker (Gtk.ListItem list_item) {

@@ -423,6 +423,42 @@ namespace MediaL {
             placeholder_info.set_visible (!has_paintable);
         }
 
+        /**
+         * Renders the current video frame (the paintable owned by the sink)
+         * into a texture at its intrinsic size. Returns null when no video
+         * surface is available or the renderer cannot produce a texture.
+         *
+         * This deliberately snapshots the paintable instead of the whole
+         * widget, so subtitles rendered by the sink are included but controls,
+         * OSD and state overlays are not.
+         */
+        public Gdk.Texture? capture_frame () {
+            var paintable = picture.get_paintable ();
+            if (paintable == null || !has_paintable) {
+                return null;
+            }
+
+            int width = paintable.get_intrinsic_width ();
+            int height = paintable.get_intrinsic_height ();
+            if (width <= 0 || height <= 0) {
+                return null;
+            }
+
+            var snapshot = new Gtk.Snapshot ();
+            paintable.snapshot (snapshot, width, height);
+            var node = snapshot.to_node ();
+            if (node == null) {
+                return null;
+            }
+
+            var native = picture.get_native ();
+            var renderer = native != null ? native.get_renderer () : null;
+            if (renderer == null) {
+                return null;
+            }
+            return renderer.render_texture (node, null);
+        }
+
         public void set_state (PlayerState state) {
             switch (state) {
                 case PlayerState.OPENING:

@@ -473,6 +473,12 @@ namespace MediaL {
                     if (player.state != PlayerState.ERROR) {
                         player_view.show_media (info);
                     }
+                    int position = playlist.index_of_uri (info.uri);
+                    if (position >= 0) {
+                        playlist.update_media ((uint) position, info);
+                    }
+                    controls.set_screenshot_available (
+                        info.video_codec.length > 0);
                 }
             });
             player.position_changed.connect ((position_us) => {
@@ -598,9 +604,7 @@ namespace MediaL {
             });
 
             action = make_action ("screenshot", null);
-            action.activate.connect (() => {
-                show_osd (_("Screenshots are not available with this backend."));
-            });
+            action.activate.connect (take_screenshot);
 
             var open_uri_action = new GLib.SimpleAction (
                 "open-uri", new GLib.VariantType ("s"));
@@ -980,6 +984,9 @@ namespace MediaL {
             bool has_media = state != PlayerState.IDLE
                 && player.media_info != null;
             controls.set_state (state, has_media);
+            controls.set_screenshot_available (has_media
+                && player.media_info != null
+                && player.media_info.video_codec.length > 0);
             player_view.set_state (state);
 
             if (state == PlayerState.IDLE) {
@@ -2107,6 +2114,36 @@ namespace MediaL {
                 }
             } catch (GLib.Error e) {
                 // Cancelled by the user.
+            }
+        }
+
+        private string screenshot_directory () {
+            string? pictures = GLib.Environment.get_user_special_dir (
+                GLib.UserDirectory.PICTURES);
+            if (pictures != null && pictures.length > 0) {
+                return pictures;
+            }
+            return GLib.Environment.get_home_dir ();
+        }
+
+        private void take_screenshot () {
+            if (player.media_info == null) {
+                show_osd (_("Open a media file before taking a screenshot."));
+                return;
+            }
+
+            var directory = screenshot_directory ();
+            GLib.DirUtils.create_with_parents (directory, 0755);
+
+            var name = UiUtils.screenshot_filename (
+                new GLib.DateTime.now_local ());
+            var path = GLib.Path.build_filename (directory, name);
+            var texture = player_view.capture_frame ();
+            if (texture != null && texture.save_to_png (path)) {
+                // TRANSLATORS: %s is the absolute path of the saved PNG.
+                show_osd (_("Screenshot saved to %s").printf (path));
+            } else {
+                show_osd (_("Could not save the screenshot."));
             }
         }
 

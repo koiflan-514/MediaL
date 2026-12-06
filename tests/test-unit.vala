@@ -50,6 +50,46 @@ namespace MediaL.Test {
         assert_cmpstr (local.resolution_text (), GLib.CompareOperator.EQ, "");
     }
 
+    private void test_media_info_copy_from () {
+        var target = info (FILE_A);
+        target.duration_us = 1;
+
+        var source = info (FILE_A);
+        source.title = "Probed title";
+        source.duration_us = 65000000;
+        source.container = "Matroska";
+        source.video_codec = "H.264";
+        source.audio_codec = "AAC";
+        source.video_width = 1920;
+        source.video_height = 1080;
+        source.frame_rate = 23.976;
+        source.audio_channels = 2;
+        source.audio_sample_rate = 48000;
+        source.bit_rate = 4000000;
+        source.decoder_name = "vah264dec";
+        source.hardware_decoded = true;
+
+        target.copy_from (source);
+        assert_cmpstr (target.uri, GLib.CompareOperator.EQ, FILE_A);
+        assert_cmpstr (target.title, GLib.CompareOperator.EQ, "Probed title");
+        assert_cmpint ((int) target.duration_us, GLib.CompareOperator.EQ, 65000000);
+        assert_cmpstr (target.container, GLib.CompareOperator.EQ, "Matroska");
+        assert_cmpstr (target.video_codec, GLib.CompareOperator.EQ, "H.264");
+        assert_cmpstr (target.audio_codec, GLib.CompareOperator.EQ, "AAC");
+        assert_cmpint (target.video_width, GLib.CompareOperator.EQ, 1920);
+        assert_cmpint (target.video_height, GLib.CompareOperator.EQ, 1080);
+        assert_cmpfloat (target.frame_rate, GLib.CompareOperator.EQ, 23.976);
+        assert_cmpint (target.audio_channels, GLib.CompareOperator.EQ, 2);
+        assert_cmpint (target.audio_sample_rate, GLib.CompareOperator.EQ, 48000);
+        assert_cmpint ((int) target.bit_rate, GLib.CompareOperator.EQ, 4000000);
+        assert_cmpstr (target.decoder_name, GLib.CompareOperator.EQ, "vah264dec");
+        assert_true (target.hardware_decoded);
+
+        // Copying an item into itself must not loop or clear values.
+        target.copy_from (target);
+        assert_cmpstr (target.title, GLib.CompareOperator.EQ, "Probed title");
+    }
+
     private void test_playlist_append_remove () {
         var model = new PlaylistModel ();
         assert_cmpuint (model.get_n_items (), GLib.CompareOperator.EQ, 0);
@@ -201,6 +241,51 @@ namespace MediaL.Test {
         assert_true (model.insert_unique (0, info (FILE_B)));
         assert_cmpstr (model.get_media (0).uri, GLib.CompareOperator.EQ, FILE_B);
         assert_cmpstr (model.get_media (1).uri, GLib.CompareOperator.EQ, FILE_A);
+    }
+
+    private void test_playlist_update_media () {
+        var model = new PlaylistModel ();
+        model.append (info (FILE_A));
+        model.append (info (FILE_B));
+        assert_cmpint ((int) model.get_media (0).duration_us,
+                       GLib.CompareOperator.EQ, 0);
+
+        int updates = 0;
+        uint updated_position = 99;
+        model.item_updated.connect ((position) => {
+            updates++;
+            updated_position = position;
+        });
+
+        var probe = info (FILE_A);
+        probe.title = "Episode 1";
+        probe.duration_us = 65000000;
+        probe.video_width = 1920;
+        probe.video_height = 1080;
+
+        assert_true (model.update_media (0, probe));
+        assert_cmpint (updates, GLib.CompareOperator.EQ, 1);
+        assert_cmpuint (updated_position, GLib.CompareOperator.EQ, 0);
+        assert_cmpstr (model.get_media (0).title,
+                       GLib.CompareOperator.EQ, "Episode 1");
+        assert_cmpint ((int) model.get_media (0).duration_us,
+                       GLib.CompareOperator.EQ, 65000000);
+        assert_cmpstr (model.get_media (0).resolution_text (),
+                       GLib.CompareOperator.EQ, "1920 × 1080");
+        // The row object and its URI stay stable for selection/bindings.
+        assert_cmpstr (model.get_media (0).uri,
+                       GLib.CompareOperator.EQ, FILE_A);
+
+        // A probe for another URI must not overwrite the row.
+        var other = info (FILE_B);
+        other.duration_us = 1000000;
+        assert_false (model.update_media (0, other));
+        assert_cmpint (updates, GLib.CompareOperator.EQ, 1);
+        assert_cmpint ((int) model.get_media (0).duration_us,
+                       GLib.CompareOperator.EQ, 65000000);
+
+        assert_false (model.update_media (9, probe));
+        assert_cmpint (updates, GLib.CompareOperator.EQ, 1);
     }
 
     private Settings fresh_settings () {
@@ -670,6 +755,8 @@ int main (string[] args) {
                         MediaL.Test.test_media_info_format_duration);
     GLib.Test.add_func ("/media-info/title-resolution",
                         MediaL.Test.test_media_info_title_and_resolution);
+    GLib.Test.add_func ("/media-info/copy-from",
+                        MediaL.Test.test_media_info_copy_from);
 
     GLib.Test.add_func ("/playlist/append-remove",
                         MediaL.Test.test_playlist_append_remove);
@@ -679,6 +766,8 @@ int main (string[] args) {
                         MediaL.Test.test_playlist_move_and_navigation);
     GLib.Test.add_func ("/playlist/unique",
                         MediaL.Test.test_playlist_unique_and_empty_items);
+    GLib.Test.add_func ("/playlist/update-media",
+                        MediaL.Test.test_playlist_update_media);
 
     GLib.Test.add_func ("/settings/defaults",
                         MediaL.Test.test_settings_defaults_and_roundtrip);

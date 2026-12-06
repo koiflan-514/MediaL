@@ -83,3 +83,37 @@ if decoder_matrix.found()
     suite: 'integration',
   )
 endif
+
+# GTK widget regression tests. They create widgets without presenting a
+# window and exit 77 when no display is available.
+ui_test_sources = files(
+  'src/core/player-state.vala',
+  'src/core/media-info.vala',
+  'src/core/track-info.vala',
+  'src/core/player-error.vala',
+  'src/core/hardware-decoding.vala',
+  'src/core/player-controller.vala',
+  'src/ui/ui-utils.vala',
+  'src/ui/media-info-window.vala',
+)
+
+ui_tests = executable(
+  'medial-ui-tests',
+  'test-ui.vala',
+  ui_test_sources,
+  dependencies: [
+    dependency('glib-2.0', version: '>= 2.76'),
+    dependency('gio-2.0', version: '>= 2.76'),
+    dependency('gtk4', version: '>= 4.14'),
+  ],
+  c_args: ['-DGETTEXT_PACKAGE="@0@"'.format(gettext_package)],
+  install: false,
+)
+
+test(
+  'ui-widgets',
+  ui_tests,
+  env: qa_env,
+  timeout: 120,
+  suite: 'ui',
+)

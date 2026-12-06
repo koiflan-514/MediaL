@@ -29,6 +29,13 @@ namespace MediaL {
          */
         public signal void current_changed (int index);
 
+        /**
+         * Emitted after `update_media` copied probed metadata into an item.
+         * The item object itself stays the same so selections and bindings
+         * remain valid; views should re-render the row at `position`.
+         */
+        public signal void item_updated (uint position);
+
         public PlaylistModel () {
             store = new GLib.ListStore (typeof (MediaInfo));
             store.items_changed.connect ((position, removed, added) => {
@@ -93,6 +100,25 @@ namespace MediaL {
                 return null;
             }
             return store.get_item (position) as MediaInfo;
+        }
+
+        /**
+         * Copies probed metadata into the stored item at `position`.
+         *
+         * Playlist rows are created from a bare URI before playback starts,
+         * so duration, resolution and tags are unknown at that point. The
+         * player later publishes a probe result for the same URI; copying it
+         * in place keeps the model order, selection and bindings stable.
+         * Returns false when the position is invalid or the URI differs.
+         */
+        public bool update_media (uint position, MediaInfo source) {
+            var target = get_media (position);
+            if (target == null || source == null || target.uri != source.uri) {
+                return false;
+            }
+            target.copy_from (source);
+            item_updated (position);
+            return true;
         }
 
         /**

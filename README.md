@@ -94,8 +94,9 @@ GSETTINGS_SCHEMA_DIR="$PWD/build/data" ./build/src/medial
 - [x] 三份调研文档与完整规划/规范文档
 - [x] `core`/`ui`/`library`/`settings`/`backend` 模块化组织与 Meson 构建
 - [x] `GstPlayerController`：GstPlay/playbin3、`gtk4paintablesink`、默认硬件解码与软件回退
-- [x] 播放控制、播放列表、音轨/字幕、媒体信息、错误页与诊断
+- [x] 播放控制、播放列表、音轨/字幕、媒体信息、截图、错误页与诊断
 - [x] `PlaylistModel`（`GListModel`）、`Recents`、`Settings`、单实例文件转交
+- [x] 响应式两行 Compact 控制栏、播放列表覆盖抽屉、设置/媒体信息/快捷键窗口适配；320/480/720/960 与 125%/200% 文本缩放实测
 - [x] gettext 初始化、英文源字符串、`POTFILES.in` 覆盖全部含 `_()` 的源文件
 - [x] 完整 `zh_CN` 翻译（0 未翻译 / 0 fuzzy），en 源字符串逐条校验
 - [x] desktop/metainfo 构建时通过 `i18n.merge_file` 合并翻译；GSettings 使用 `gettext-domain`
@@ -106,8 +107,8 @@ GSETTINGS_SCHEMA_DIR="$PWD/build/data" ./build/src/medial
 
 - v0.1 仅在 Intel UHD Graphics（VA-API）＋ Wayland（niri）上实测；NVIDIA NVDEC、AMD、V4L2/ARM 与 X11 路径未在本机验证，硬解是否生效取决于系统驱动与 GStreamer 插件。
 - 真实播放验证覆盖 1080p H.264 8-bit；ASS/PGS 特效字幕与 HDR 未专门验证，最终效果由系统 GStreamer 插件决定。
-- 截图动作尚未实现，会显示“当前后端不支持截图。”的提示。
-- 尚未建立自动化测试用例，`meson test` 当前为 “No tests defined”；v0.1 以干净构建、DESTDIR 暂存安装、真实播放与 AT-SPI 中英文冒烟作为验证证据。
+- 截图把当前视频帧保存为 PNG 到用户图片目录（Pictures）；纯音频媒体不提供截图。
+- 自动化测试位于 `tests/**`（纯逻辑单元测试、GTK 组件回归、无 schema 降级、无头解码矩阵），`meson test` 全部通过；显示不可用时 GTK 测试以 77 跳过。
 
 ## 许可证
 
@@ -154,14 +155,14 @@ MediaL is not installed on this system yet. The install rules are in place and w
 
 ## Status
 
-The repository contains the research and planning documents, a `core`/`ui`/`library`/`settings`/`backend` implementation, real local playback through GstPlay/playbin3 with `gtk4paintablesink`, hardware decoding with software fallback, playlist and track/subtitle controls, media information and diagnostics, a `GListModel` playlist, recents, a GSettings wrapper, complete gettext catalogs, and clean-build/DESTDIR/i18n validation.
+The repository contains the research and planning documents, a `core`/`ui`/`library`/`settings`/`backend` implementation, real local playback through GstPlay/playbin3 with `gtk4paintablesink`, hardware decoding with software fallback, playlist and track/subtitle controls, media information, diagnostics and PNG screenshots, a responsive two-row compact control bar with an overlay playlist drawer, responsive dialogs, a `GListModel` playlist, recents, a GSettings wrapper, complete gettext catalogs, and clean-build/DESTDIR/i18n validation.
 
 ## Known limitations
 
 - v0.1 was verified only on Intel UHD Graphics (VA-API) with Wayland (niri); NVIDIA NVDEC, AMD, V4L2/ARM and X11 paths were not verified on this machine, and hardware decoding depends on the system drivers and GStreamer plugins.
 - Real playback verification covers 1080p 8-bit H.264. ASS/PGS styled subtitles and HDR were not specifically validated; the result depends on the system GStreamer plugins.
-- The screenshot action is not implemented and shows “Screenshots are not available with this backend.”
-- Automated test cases are not established yet: `meson test` currently reports “No tests defined”. v0.1 evidence is the clean build, DESTDIR staging, real playback and the zh_CN/en AT-SPI smoke checks.
+- Screenshots save the current video frame as a PNG in the user's Pictures directory; audio-only media has no screenshot.
+- Automated tests live under `tests/**` (pure-logic unit tests, GTK widget regressions, no-schema fallback and a headless decoder matrix) and pass via `meson test`; GTK tests skip with 77 when no display is available.
 
 ## License
 

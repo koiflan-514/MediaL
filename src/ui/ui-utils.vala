@@ -74,7 +74,8 @@ namespace MediaL {
             }
 
             Gdk.Monitor? monitor = null;
-            if (parent != null && parent.get_native () != null) {
+            if (parent != null && parent.get_mapped ()
+                && parent.get_native () != null) {
                 monitor = display.get_monitor_at_surface (
                     parent.get_native ().get_surface ());
             }
@@ -393,6 +394,14 @@ namespace MediaL {
                 return LayoutLevel.MEDIUM;
             }
             return LayoutLevel.EXPANDED;
+        }
+
+        /**
+         * Default file name for a video snapshot. The timestamp is numeric so
+         * the name is stable regardless of the active locale.
+         */
+        public static string screenshot_filename (GLib.DateTime time) {
+            return "MediaL_%s.png".printf (time.format ("%Y-%m-%d_%H-%M-%S"));
         }
     }
 

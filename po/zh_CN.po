@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: medial 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 21:58+0800\n"
-"PO-Revision-Date: 2026-12-06 00:00+0000\n"
+"POT-Creation-Date: 2026-12-07 00:29+0800\n"
+"PO-Revision-Date: 2026-12-07 00:00+0000\n"
 "Last-Translator: MediaL contributors\n"
 "Language-Team: Chinese (Simplified)\n"
 "Language: zh_CN\n"
@@ -16,835 +16,860 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: src/ui/main-window.vala:149 src/ui/main-window.vala:150
-#: src/ui/shortcuts-window.vala:101 src/ui/shortcuts-window.vala:102
+#: src/ui/main-window.vala:185 src/ui/main-window.vala:186
+#: src/ui/shortcuts-window.vala:185 src/ui/shortcuts-window.vala:186
 msgid "Open File"
 msgstr "打开文件"
 
-#: src/ui/main-window.vala:160 src/ui/main-window.vala:162
+#: src/ui/main-window.vala:196 src/ui/main-window.vala:198
 msgid "Main Menu"
 msgstr "主菜单"
 
-#: src/ui/main-window.vala:168 src/ui/main-window.vala:170
-#: src/ui/controls.vala:202 src/ui/playlist-panel.vala:49
-#: src/ui/shortcuts-window.vala:93 src/ui/shortcuts-window.vala:94
+#: src/ui/main-window.vala:205 src/ui/main-window.vala:207
+#: src/ui/controls.vala:239 src/ui/controls.vala:716
+#: src/ui/playlist-panel.vala:55 src/ui/shortcuts-window.vala:60
+#: src/ui/shortcuts-window.vala:177 src/ui/shortcuts-window.vala:180
 msgid "Playlist"
 msgstr "播放列表"
 
-#: src/ui/main-window.vala:275 src/ui/main-window.vala:715
+#: src/ui/main-window.vala:355 src/ui/main-window.vala:854
 msgid "Open…"
 msgstr "打开…"
 
-#: src/ui/main-window.vala:276 src/ui/controls.vala:451
+#: src/ui/main-window.vala:356 src/ui/controls.vala:683
 msgid "Stop"
 msgstr "停止"
 
-#: src/ui/main-window.vala:280 src/ui/main-window.vala:682
+#: src/ui/main-window.vala:360 src/ui/main-window.vala:821
+#: src/ui/controls.vala:680
 msgid "Play/Pause"
 msgstr "播放/暂停"
 
-#: src/ui/main-window.vala:281 src/ui/main-window.vala:683
-#: src/ui/controls.vala:88
+#: src/ui/main-window.vala:361 src/ui/main-window.vala:822
+#: src/ui/controls.vala:114 src/ui/controls.vala:681
 msgid "Previous"
 msgstr "上一个"
 
-#: src/ui/main-window.vala:282 src/ui/main-window.vala:684
-#: src/ui/player-view.vala:226 src/ui/controls.vala:97
+#: src/ui/main-window.vala:362 src/ui/main-window.vala:823
+#: src/ui/player-view.vala:267 src/ui/controls.vala:123
+#: src/ui/controls.vala:682
 msgid "Next"
 msgstr "下一个"
 
-#: src/ui/main-window.vala:283 src/ui/main-window.vala:698
-#: src/ui/shortcuts-window.vala:77
+#: src/ui/main-window.vala:363 src/ui/main-window.vala:837
+#: src/ui/controls.vala:808 src/ui/shortcuts-window.vala:161
 msgid "Toggle Subtitles"
 msgstr "切换字幕"
 
-#: src/ui/main-window.vala:287 src/ui/main-window.vala:735
-#: src/ui/shortcuts-window.vala:88
+#: src/ui/main-window.vala:367 src/ui/main-window.vala:874
+#: src/ui/shortcuts-window.vala:172
 msgid "Toggle Playlist"
 msgstr "切换播放列表"
 
-#: src/ui/main-window.vala:288 src/ui/main-window.vala:705
-#: src/ui/main-window.vala:1131 src/ui/controls.vala:206
-#: src/ui/controls.vala:454 src/ui/controls.vala:649
-#: src/ui/shortcuts-window.vala:85 src/ui/shortcuts-window.vala:86
+#: src/ui/main-window.vala:368 src/ui/main-window.vala:844
+#: src/ui/main-window.vala:1620 src/ui/controls.vala:243
+#: src/ui/controls.vala:717 src/ui/controls.vala:1046
+#: src/ui/shortcuts-window.vala:169 src/ui/shortcuts-window.vala:170
 msgid "Fullscreen"
 msgstr "全屏"
 
-#: src/ui/main-window.vala:289 src/ui/main-window.vala:704
-#: src/ui/controls.vala:452 src/ui/media-info-window.vala:18
-#: src/ui/media-info-window.vala:27 src/ui/shortcuts-window.vala:79
+#: src/ui/main-window.vala:369 src/ui/main-window.vala:843
+#: src/ui/controls.vala:720 src/ui/media-info-window.vala:47
+#: src/ui/media-info-window.vala:61 src/ui/media-info-window.vala:82
+#: src/ui/shortcuts-window.vala:163
 msgid "Media Information"
 msgstr "媒体信息"
 
-#: src/ui/main-window.vala:293 src/ui/controls.vala:461
-#: src/ui/settings-window.vala:31 src/ui/settings-window.vala:42
-#: src/ui/shortcuts-window.vala:103
+#: src/ui/main-window.vala:373 src/ui/controls.vala:726
+#: src/ui/settings-window.vala:47 src/ui/settings-window.vala:67
+#: src/ui/settings-window.vala:94 src/ui/shortcuts-window.vala:187
 msgid "Settings"
 msgstr "设置"
 
-#: src/ui/main-window.vala:294 src/ui/main-window.vala:736
-#: src/ui/player-view.vala:96 src/ui/controls.vala:462
-#: src/ui/shortcuts-window.vala:35 src/ui/shortcuts-window.vala:104
+#: src/ui/main-window.vala:374 src/ui/main-window.vala:875
+#: src/ui/player-view.vala:119 src/ui/controls.vala:727
+#: src/ui/shortcuts-window.vala:35 src/ui/shortcuts-window.vala:66
+#: src/ui/shortcuts-window.vala:188
 msgid "Keyboard Shortcuts"
 msgstr "键盘快捷键"
 
-#: src/ui/main-window.vala:295 src/ui/main-window.vala:737
-#: src/ui/controls.vala:463
+#: src/ui/main-window.vala:375 src/ui/main-window.vala:876
+#: src/ui/controls.vala:728
 msgid "About MediaL"
 msgstr "关于 MediaL"
 
-#: src/ui/main-window.vala:296 src/ui/shortcuts-window.vala:105
+#: src/ui/main-window.vala:376 src/ui/shortcuts-window.vala:189
 msgid "Quit"
 msgstr "退出"
 
-#: src/ui/main-window.vala:341 src/ui/main-window.vala:1357
-#: src/ui/main-window.vala:1385
-msgid "Subtitles off"
-msgstr "字幕已关闭"
-
-#: src/ui/main-window.vala:382 src/ui/main-window.vala:1158
-#: src/ui/main-window.vala:1163 src/ui/main-window.vala:1176
+#: src/ui/main-window.vala:458 src/ui/main-window.vala:1645
+#: src/ui/main-window.vala:1650 src/ui/main-window.vala:1663
 msgid "Playing"
 msgstr "播放中"
 
-#: src/ui/main-window.vala:428
+#: src/ui/main-window.vala:510
 msgid "Using software decoding"
 msgstr "正在使用软件解码"
 
-#: src/ui/main-window.vala:526
-msgid "Screenshots are not available with this backend."
-msgstr "当前后端不支持截图。"
-
-#: src/ui/main-window.vala:697
+#: src/ui/main-window.vala:836
 msgid "Audio Track…"
 msgstr "音轨…"
 
-#: src/ui/main-window.vala:699
+#: src/ui/main-window.vala:838
 msgid "Subtitle Menu…"
 msgstr "字幕菜单…"
 
-#: src/ui/main-window.vala:700 src/ui/controls.vala:161
+#: src/ui/main-window.vala:839 src/ui/controls.vala:198
+#: src/ui/controls.vala:705
 msgid "Playback Speed"
 msgstr "播放速度"
 
-#: src/ui/main-window.vala:718
+#: src/ui/main-window.vala:857
 msgid "No recent files"
 msgstr "没有最近文件"
 
-#: src/ui/main-window.vala:731
+#: src/ui/main-window.vala:870
 msgid "Recent Files"
 msgstr "最近文件"
 
-#: src/ui/main-window.vala:748
+#: src/ui/main-window.vala:887
 msgid "Drop to play"
 msgstr "拖放以播放"
 
-#: src/ui/main-window.vala:786
+#: src/ui/main-window.vala:925
 msgid "Only media files can be played."
 msgstr "只能播放媒体文件。"
 
-#: src/ui/main-window.vala:815
+#: src/ui/main-window.vala:954
 #, c-format
 msgid "%d file added to the playlist."
 msgid_plural "%d files added to the playlist."
 msgstr[0] "已将 %d 个文件添加到播放列表。"
 
-#: src/ui/main-window.vala:820
+#: src/ui/main-window.vala:959
 msgid "Some files were ignored."
 msgstr "部分文件已被忽略。"
 
-#: src/ui/main-window.vala:860 src/backend/gst/gst-player-controller.vala:1615
+#: src/ui/main-window.vala:1002 src/backend/gst/gst-player-controller.vala:1615
 msgid "Playback failed."
 msgstr "播放失败。"
 
-#: src/ui/main-window.vala:879 src/ui/main-window.vala:930
-#: src/ui/player-view.vala:216
-msgid "Playback finished"
-msgstr "播放完毕"
-
-#: src/ui/main-window.vala:900
+#: src/ui/main-window.vala:1043
 #, c-format
 msgid "Resumed at %s"
 msgstr "已从 %s 继续播放"
 
-#: src/ui/main-window.vala:1131 src/ui/controls.vala:649
-#: src/ui/shortcuts-window.vala:87
+#: src/ui/main-window.vala:1620 src/ui/controls.vala:1046
+#: src/ui/shortcuts-window.vala:171
 msgid "Exit Fullscreen"
 msgstr "退出全屏"
 
-#: src/ui/main-window.vala:1153
+#: src/ui/main-window.vala:1640
 msgid "Paused"
 msgstr "已暂停"
 
-#: src/ui/main-window.vala:1274
+#: src/ui/main-window.vala:1761
 msgid "Retrying with software decoding"
 msgstr "正在重试软件解码"
 
-#: src/ui/main-window.vala:1311
+#: src/ui/main-window.vala:1798
 #, c-format
 msgid "Seek to %s"
 msgstr "跳转到 %s"
 
-#: src/ui/main-window.vala:1320 src/ui/main-window.vala:1332
+#: src/ui/main-window.vala:1807 src/ui/main-window.vala:1819
 #, c-format
 msgid "Volume %d%%"
 msgstr "音量 %d%%"
 
-#: src/ui/main-window.vala:1330
+#: src/ui/main-window.vala:1817
 msgid "Muted"
 msgstr "静音"
 
-#: src/ui/main-window.vala:1345
+#: src/ui/main-window.vala:1835
 #, c-format
 msgid "Playback speed %s"
 msgstr "播放速度 %s"
 
-#: src/ui/main-window.vala:1356
+#: src/ui/main-window.vala:1846 src/ui/main-window.vala:1858
+#: src/ui/main-window.vala:1886
+msgid "Subtitles off"
+msgstr "字幕已关闭"
+
+#: src/ui/main-window.vala:1857
 msgid "Subtitles on"
 msgstr "字幕已开启"
 
-#: src/ui/main-window.vala:1368 src/ui/controls.vala:346
-#: src/ui/settings-window.vala:84
+#: src/ui/main-window.vala:1869 src/ui/controls.vala:572
+#: src/ui/controls.vala:759 src/ui/settings-window.vala:128
 msgid "Automatic"
 msgstr "自动"
 
-#: src/ui/main-window.vala:1371
+#: src/ui/main-window.vala:1872
 #, c-format
 msgid "Audio track: %s"
 msgstr "音轨：%s"
 
-#: src/ui/main-window.vala:1388
+#: src/ui/main-window.vala:1889
 #, c-format
 msgid "Subtitles: %s"
 msgstr "字幕：%s"
 
-#: src/ui/main-window.vala:1440
+#: src/ui/main-window.vala:1941
 msgid "Playlist is empty"
 msgstr "播放列表为空"
 
-#: src/ui/main-window.vala:1482 src/ui/main-window.vala:1488
+#: src/ui/main-window.vala:1983 src/ui/main-window.vala:1989
 msgid "Could not open the containing folder."
 msgstr "无法打开所在文件夹。"
 
-#: src/ui/main-window.vala:1498
+#: src/ui/main-window.vala:1999
 msgid "Path copied."
 msgstr "路径已复制。"
 
-#: src/ui/main-window.vala:1558
+#: src/ui/main-window.vala:2059
 msgid "Open Media"
 msgstr "打开媒体"
 
-#: src/ui/main-window.vala:1559 src/ui/main-window.vala:1593
+#: src/ui/main-window.vala:2060 src/ui/main-window.vala:2094
 msgid "Open"
 msgstr "打开"
 
-#: src/ui/main-window.vala:1562
+#: src/ui/main-window.vala:2063
 msgid "Media files"
 msgstr "媒体文件"
 
-#: src/ui/main-window.vala:1587
+#: src/ui/main-window.vala:2088
 msgid "Open a media file before loading subtitles."
 msgstr "请先打开媒体文件再加载字幕。"
 
-#: src/ui/main-window.vala:1592
+#: src/ui/main-window.vala:2093
 msgid "Load Subtitle"
 msgstr "加载字幕"
 
-#: src/ui/main-window.vala:1596
+#: src/ui/main-window.vala:2097
 msgid "Subtitle files"
 msgstr "字幕文件"
 
-#: src/ui/main-window.vala:1612
+#: src/ui/main-window.vala:2113
 msgid "Subtitle loaded"
 msgstr "字幕已加载"
 
-#: src/ui/main-window.vala:1642
+#: src/ui/main-window.vala:2131
+msgid "Open a media file before taking a screenshot."
+msgstr "请先打开媒体文件再截图。"
+
+#: src/ui/main-window.vala:2144
+#, c-format
+msgid "Screenshot saved to %s"
+msgstr "截图已保存到 %s"
+
+#: src/ui/main-window.vala:2146
+msgid "Could not save the screenshot."
+msgstr "无法保存截图。"
+
+#: src/ui/main-window.vala:2173
 msgid "A lightweight, efficient multimedia player for GTK4."
 msgstr "一款轻量、高效的 GTK4 多媒体播放器。"
 
-#: src/ui/main-window.vala:1645
+#: src/ui/main-window.vala:2176
 msgid "Project Website"
 msgstr "项目网站"
 
-#: src/ui/main-window.vala:1661
+#: src/ui/main-window.vala:2192
 #, c-format
 msgid "Session: %s\n"
 msgstr "会话：%s\n"
 
-#: src/ui/main-window.vala:1661 src/ui/media-info-window.vala:133
+#: src/ui/main-window.vala:2192 src/ui/media-info-window.vala:270
 msgid "Unknown"
 msgstr "未知"
 
-#: src/ui/main-window.vala:1662
+#: src/ui/main-window.vala:2193
 #, c-format
 msgid "Application state: %s\n"
 msgstr "应用状态：%s\n"
 
-#: src/ui/main-window.vala:1664
+#: src/ui/main-window.vala:2195
 #, c-format
 msgid "Hardware preference: %s\n"
 msgstr "硬件偏好：%s\n"
 
-#: src/ui/main-window.vala:1670 src/ui/main-window.vala:1672
-#: src/ui/main-window.vala:1674 src/ui/main-window.vala:1676
-#: src/ui/main-window.vala:1678
+#: src/ui/main-window.vala:2201 src/ui/main-window.vala:2203
+#: src/ui/main-window.vala:2205 src/ui/main-window.vala:2207
+#: src/ui/main-window.vala:2209
 msgid "Yes"
 msgstr "是"
 
-#: src/ui/main-window.vala:1670 src/ui/main-window.vala:1672
-#: src/ui/main-window.vala:1674 src/ui/main-window.vala:1676
-#: src/ui/main-window.vala:1678
+#: src/ui/main-window.vala:2201 src/ui/main-window.vala:2203
+#: src/ui/main-window.vala:2205 src/ui/main-window.vala:2207
+#: src/ui/main-window.vala:2209
 msgid "No"
 msgstr "否"
 
-#: src/ui/main-window.vala:1684
+#: src/ui/main-window.vala:2215
 #, c-format
 msgid "Duration: %s\n"
 msgstr "时长：%s\n"
 
-#: src/ui/main-window.vala:1686
+#: src/ui/main-window.vala:2217
 #, c-format
 msgid "Container: %s\n"
 msgstr "容器：%s\n"
 
-#: src/ui/main-window.vala:1687
+#: src/ui/main-window.vala:2218
 #, c-format
 msgid "Video: %s %s\n"
 msgstr "视频：%s %s\n"
 
-#: src/ui/main-window.vala:1689
+#: src/ui/main-window.vala:2220
 #, c-format
 msgid "Audio: %s\n"
 msgstr "音频：%s\n"
 
-#: src/ui/main-window.vala:1690
+#: src/ui/main-window.vala:2221
 #, c-format
 msgid "Decoder: %s (%s)\n"
 msgstr "解码器：%s（%s）\n"
 
-#: src/ui/main-window.vala:1693 src/ui/settings-window.vala:235
+#: src/ui/main-window.vala:2224 src/ui/settings-window.vala:315
 msgid "hardware decoding"
 msgstr "硬件解码"
 
-#: src/ui/main-window.vala:1694 src/ui/settings-window.vala:236
+#: src/ui/main-window.vala:2225 src/ui/settings-window.vala:316
 msgid "software decoding"
 msgstr "软件解码"
 
-#: src/ui/main-window.vala:1699
+#: src/ui/main-window.vala:2230
 #, c-format
 msgid "Error: %s\n"
 msgstr "错误：%s\n"
 
-#: src/ui/main-window.vala:1700
+#: src/ui/main-window.vala:2231
 #, c-format
 msgid "Message: %s\n"
 msgstr "消息：%s\n"
 
-#: src/ui/main-window.vala:1702
+#: src/ui/main-window.vala:2233
 #, c-format
 msgid "Details: %s\n"
 msgstr "详情：%s\n"
 
-#: src/ui/main-window.vala:1711
+#: src/ui/main-window.vala:2242
 msgid "Diagnostics copied."
 msgstr "诊断信息已复制。"
 
-#: src/ui/main-window.vala:1730
+#: src/ui/main-window.vala:2272
 #, c-format
 msgid "Video output is unavailable: %s"
 msgstr "视频输出不可用：%s"
 
-#: src/ui/player-view.vala:78
+#: src/ui/player-view.vala:99
 msgid "Open a media file to start"
 msgstr "打开媒体文件开始播放"
 
-#: src/ui/player-view.vala:84
+#: src/ui/player-view.vala:106
 msgid "Drag and drop files here, or press Ctrl+O to open them."
 msgstr "将文件拖放到此处，或按 Ctrl+O 打开。"
 
-#: src/ui/player-view.vala:90 src/ui/playlist-panel.vala:256
+#: src/ui/player-view.vala:113 src/ui/playlist-panel.vala:257
 msgid "Open Media…"
 msgstr "打开媒体…"
 
-#: src/ui/player-view.vala:116
+#: src/ui/player-view.vala:153
 msgid "Video output"
 msgstr "视频输出"
 
-#: src/ui/player-view.vala:177
+#: src/ui/player-view.vala:214
 msgid "Opening…"
 msgstr "打开…"
 
-#: src/ui/player-view.vala:194 src/ui/player-view.vala:398
+#: src/ui/player-view.vala:231 src/ui/player-view.vala:498
 msgid "Buffering…"
 msgstr "正在缓冲…"
 
-#: src/ui/player-view.vala:222 src/ui/controls.vala:491
+#: src/ui/player-view.vala:253
+msgid "Playback finished"
+msgstr "播放完毕"
+
+#: src/ui/player-view.vala:262 src/ui/controls.vala:839
 msgid "Replay"
 msgstr "重播"
 
-#: src/ui/player-view.vala:261 src/ui/ui-utils.vala:238
+#: src/ui/player-view.vala:313 src/ui/ui-utils.vala:342
 msgid "Playback failed"
 msgstr "播放失败"
 
-#: src/ui/player-view.vala:278
+#: src/ui/player-view.vala:330
 msgid "Technical details"
 msgstr "技术细节"
 
-#: src/ui/player-view.vala:282
+#: src/ui/player-view.vala:334
 msgid "Retry"
 msgstr "重试"
 
-#: src/ui/player-view.vala:287
+#: src/ui/player-view.vala:339
 msgid "Use Software Decoding"
 msgstr "使用软件解码"
 
-#: src/ui/player-view.vala:292
+#: src/ui/player-view.vala:344
 msgid "Open Another File…"
 msgstr "打开其他文件…"
 
-#: src/ui/player-view.vala:296
+#: src/ui/player-view.vala:348
 msgid "Copy Diagnostics"
 msgstr "复制诊断信息"
 
-#: src/ui/player-view.vala:401
+#: src/ui/player-view.vala:501
 #, c-format
 msgid "Buffering… %d%%"
 msgstr "正在缓冲… %d%%"
 
-#: src/ui/controls.vala:92 src/ui/controls.vala:493
-#: src/ui/playlist-panel.vala:353
+#: src/ui/controls.vala:118 src/ui/controls.vala:841
+#: src/ui/playlist-panel.vala:424
 msgid "Play"
 msgstr "播放"
 
-#: src/ui/controls.vala:104
+#: src/ui/controls.vala:131 src/ui/controls.vala:178
 msgid "Position"
 msgstr "位置"
 
-#: src/ui/controls.vala:111 src/ui/controls.vala:112
+#: src/ui/controls.vala:139 src/ui/controls.vala:140
 msgid "Seek"
 msgstr "跳转"
 
-#: src/ui/controls.vala:141 src/ui/media-info-window.vala:82
+#: src/ui/controls.vala:170 src/ui/media-info-window.vala:202
 msgid "Duration"
 msgstr "时长"
 
-#: src/ui/controls.vala:144 src/ui/controls.vala:612 src/ui/controls.vala:615
-#: src/ui/controls.vala:618 src/ui/shortcuts-window.vala:71
+#: src/ui/controls.vala:181 src/ui/controls.vala:1009 src/ui/controls.vala:1012
+#: src/ui/controls.vala:1015 src/ui/shortcuts-window.vala:155
 msgid "Mute"
 msgstr "静音"
 
-#: src/ui/controls.vala:152 src/ui/controls.vala:153
+#: src/ui/controls.vala:189 src/ui/controls.vala:190 src/ui/controls.vala:686
+#: src/ui/controls.vala:691 src/ui/controls.vala:693
 msgid "Volume"
 msgstr "音量"
 
-#: src/ui/controls.vala:175
+#: src/ui/controls.vala:212 src/ui/controls.vala:707
 msgid "Audio Track"
 msgstr "音轨"
 
-#: src/ui/controls.vala:188
+#: src/ui/controls.vala:225 src/ui/controls.vala:709
 msgid "Subtitles"
 msgstr "字幕"
 
-#: src/ui/controls.vala:209
+#: src/ui/controls.vala:248 src/ui/playlist-panel.vala:110
+#: src/ui/playlist-panel.vala:113
 msgid "More"
 msgstr "更多"
 
-#: src/ui/controls.vala:370
+#: src/ui/controls.vala:596 src/ui/controls.vala:775
 msgid "No audio tracks were found."
 msgstr "未找到音轨。"
 
-#: src/ui/controls.vala:388
+#: src/ui/controls.vala:615 src/ui/controls.vala:788
 msgid "Off"
 msgstr "关闭"
 
-#: src/ui/controls.vala:416
+#: src/ui/controls.vala:643 src/ui/controls.vala:804
 msgid "No subtitle tracks were found."
 msgstr "未找到字幕轨道。"
 
-#: src/ui/controls.vala:429
+#: src/ui/controls.vala:656 src/ui/controls.vala:806
 msgid "Load Subtitle…"
 msgstr "加载字幕…"
 
-#: src/ui/controls.vala:436
+#: src/ui/controls.vala:663 src/ui/controls.vala:807
 msgid "Clear Subtitle"
 msgstr "清除字幕"
 
-#: src/ui/controls.vala:456 src/ui/shortcuts-window.vala:89
+#: src/ui/controls.vala:679 src/ui/shortcuts-window.vala:56
+#: src/ui/shortcuts-window.vala:136 src/ui/shortcuts-window.vala:148
+msgid "Playback"
+msgstr "播放"
+
+#: src/ui/controls.vala:703
+msgid "Tracks"
+msgstr "轨道"
+
+#: src/ui/controls.vala:715 src/ui/shortcuts-window.vala:59
+#: src/ui/shortcuts-window.vala:167 src/ui/shortcuts-window.vala:174
+msgid "View"
+msgstr "视图"
+
+#: src/ui/controls.vala:722 src/ui/shortcuts-window.vala:173
 msgid "Take Screenshot"
 msgstr "截图"
 
-#: src/ui/controls.vala:489
+#: src/ui/controls.vala:837
 msgid "Pause"
 msgstr "暂停"
 
-#: src/ui/controls.vala:609
+#: src/ui/controls.vala:1006
 msgid "Unmute"
 msgstr "取消静音"
 
-#: src/ui/playlist-panel.vala:56 src/ui/playlist-panel.vala:58
+#: src/ui/playlist-panel.vala:63 src/ui/playlist-panel.vala:65
+#: src/ui/playlist-panel.vala:102
 msgid "Add Media…"
 msgstr "添加媒体…"
 
-#: src/ui/playlist-panel.vala:61 src/ui/playlist-panel.vala:64
-#: src/ui/shortcuts-window.vala:95
+#: src/ui/playlist-panel.vala:68 src/ui/playlist-panel.vala:71
+#: src/ui/playlist-panel.vala:103 src/ui/shortcuts-window.vala:179
 msgid "Remove Selected Item"
 msgstr "移除所选项"
 
-#: src/ui/playlist-panel.vala:73 src/ui/playlist-panel.vala:75
-#: src/ui/playlist-panel.vala:359
+#: src/ui/playlist-panel.vala:80 src/ui/playlist-panel.vala:82
+#: src/ui/playlist-panel.vala:104 src/ui/playlist-panel.vala:430
 msgid "Move Up"
 msgstr "上移"
 
-#: src/ui/playlist-panel.vala:84 src/ui/playlist-panel.vala:86
-#: src/ui/playlist-panel.vala:362
+#: src/ui/playlist-panel.vala:91 src/ui/playlist-panel.vala:93
+#: src/ui/playlist-panel.vala:105 src/ui/playlist-panel.vala:433
 msgid "Move Down"
 msgstr "下移"
 
-#: src/ui/playlist-panel.vala:118
+#: src/ui/playlist-panel.vala:117 src/ui/playlist-panel.vala:120
+msgid "Close"
+msgstr "关闭"
+
+#: src/ui/playlist-panel.vala:150
 msgid "Now Playing"
 msgstr "正在播放"
 
-#: src/ui/playlist-panel.vala:251
+#: src/ui/playlist-panel.vala:252
 msgid "The playlist is empty."
 msgstr "播放列表为空。"
 
-#: src/ui/playlist-panel.vala:356
+#: src/ui/playlist-panel.vala:427
 msgid "Remove"
 msgstr "移除"
 
-#: src/ui/playlist-panel.vala:366
+#: src/ui/playlist-panel.vala:437
 msgid "Show in Files"
 msgstr "在文件管理器中显示"
 
-#: src/ui/playlist-panel.vala:369
+#: src/ui/playlist-panel.vala:440
 msgid "Copy Path"
 msgstr "复制路径"
 
-#: src/ui/ui-utils.vala:127
+#: src/ui/ui-utils.vala:231
 #, c-format
 msgid "%s (%s)"
 msgstr "%s（%s）"
 
-#: src/ui/ui-utils.vala:134
+#: src/ui/ui-utils.vala:238
 #, c-format
 msgid "Track %s"
 msgstr "轨道 %s"
 
-#: src/ui/ui-utils.vala:142
+#: src/ui/ui-utils.vala:246
 #, c-format
 msgid "%s (default)"
 msgstr "%s（默认）"
 
-#: src/ui/ui-utils.vala:160
+#: src/ui/ui-utils.vala:264
 msgid "English"
 msgstr "英语"
 
-#: src/ui/ui-utils.vala:164
+#: src/ui/ui-utils.vala:268
 msgid "Chinese"
 msgstr "中文"
 
-#: src/ui/ui-utils.vala:167
+#: src/ui/ui-utils.vala:271
 msgid "Japanese"
 msgstr "日语"
 
-#: src/ui/ui-utils.vala:170
+#: src/ui/ui-utils.vala:274
 msgid "Korean"
 msgstr "韩语"
 
-#: src/ui/ui-utils.vala:174
+#: src/ui/ui-utils.vala:278
 msgid "French"
 msgstr "法语"
 
-#: src/ui/ui-utils.vala:178
+#: src/ui/ui-utils.vala:282
 msgid "German"
 msgstr "德语"
 
-#: src/ui/ui-utils.vala:181
+#: src/ui/ui-utils.vala:285
 msgid "Spanish"
 msgstr "西班牙语"
 
-#: src/ui/ui-utils.vala:184
+#: src/ui/ui-utils.vala:288
 msgid "Russian"
 msgstr "俄语"
 
-#: src/ui/ui-utils.vala:187
+#: src/ui/ui-utils.vala:291
 msgid "Italian"
 msgstr "意大利语"
 
-#: src/ui/ui-utils.vala:190
+#: src/ui/ui-utils.vala:294
 msgid "Portuguese"
 msgstr "葡萄牙语"
 
-#: src/ui/ui-utils.vala:193
+#: src/ui/ui-utils.vala:297
 msgid "Arabic"
 msgstr "阿拉伯语"
 
-#: src/ui/ui-utils.vala:196
+#: src/ui/ui-utils.vala:300
 msgid "Hindi"
 msgstr "印地语"
 
-#: src/ui/ui-utils.vala:200
+#: src/ui/ui-utils.vala:304
 msgid "Dutch"
 msgstr "荷兰语"
 
-#: src/ui/ui-utils.vala:203
+#: src/ui/ui-utils.vala:307
 msgid "Polish"
 msgstr "波兰语"
 
-#: src/ui/ui-utils.vala:206
+#: src/ui/ui-utils.vala:310
 msgid "Turkish"
 msgstr "土耳其语"
 
-#: src/ui/ui-utils.vala:209
+#: src/ui/ui-utils.vala:313
 msgid "Ukrainian"
 msgstr "乌克兰语"
 
-#: src/ui/ui-utils.vala:212
+#: src/ui/ui-utils.vala:316
 msgid "Swedish"
 msgstr "瑞典语"
 
-#: src/ui/ui-utils.vala:221
+#: src/ui/ui-utils.vala:325
 msgid "File not found"
 msgstr "文件未找到"
 
-#: src/ui/ui-utils.vala:223
+#: src/ui/ui-utils.vala:327
 msgid "Permission denied"
 msgstr "权限不足"
 
-#: src/ui/ui-utils.vala:225
+#: src/ui/ui-utils.vala:329
 msgid "Unsupported format"
 msgstr "不支持的格式"
 
-#: src/ui/ui-utils.vala:227
+#: src/ui/ui-utils.vala:331
 msgid "Missing plugin"
 msgstr "缺少插件"
 
-#: src/ui/ui-utils.vala:229
+#: src/ui/ui-utils.vala:333
 msgid "Video output unavailable"
 msgstr "视频输出不可用"
 
-#: src/ui/ui-utils.vala:231
+#: src/ui/ui-utils.vala:335
 msgid "Could not decode this media"
 msgstr "无法解码此媒体"
 
-#: src/ui/ui-utils.vala:233
+#: src/ui/ui-utils.vala:337
 msgid "Video output failed"
 msgstr "视频输出失败"
 
-#: src/ui/ui-utils.vala:235
+#: src/ui/ui-utils.vala:339
 msgid "Network error"
 msgstr "网络错误"
 
-#: src/ui/media-info-window.vala:30 src/ui/media-info-window.vala:32
-#: src/ui/settings-window.vala:47 src/ui/settings-window.vala:49
-msgid "Close"
-msgstr "关闭"
-
-#: src/ui/media-info-window.vala:48 src/ui/settings-window.vala:222
+#: src/ui/media-info-window.vala:171 src/ui/settings-window.vala:302
 msgid "No media is currently open."
 msgstr "当前没有打开媒体。"
 
-#: src/ui/media-info-window.vala:75
+#: src/ui/media-info-window.vala:194
 msgid "Title"
 msgstr "标题"
 
-#: src/ui/media-info-window.vala:76
+#: src/ui/media-info-window.vala:195
 msgid "Location"
 msgstr "位置"
 
-#: src/ui/media-info-window.vala:79
+#: src/ui/media-info-window.vala:199
 msgid "Container"
 msgstr "容器"
 
-#: src/ui/media-info-window.vala:88
+#: src/ui/media-info-window.vala:208
 msgid "Resolution"
 msgstr "分辨率"
 
-#: src/ui/media-info-window.vala:91
+#: src/ui/media-info-window.vala:211
 msgid "Frame rate"
 msgstr "帧率"
 
-#: src/ui/media-info-window.vala:92
+#: src/ui/media-info-window.vala:212
 #, c-format
 msgid "%.2f fps"
 msgstr "%.2f 帧/秒"
 
-#: src/ui/media-info-window.vala:96
+#: src/ui/media-info-window.vala:216
 msgid "Video codec"
 msgstr "视频编解码器"
 
-#: src/ui/media-info-window.vala:99
+#: src/ui/media-info-window.vala:219
 msgid "Audio codec"
 msgstr "音频编解码器"
 
-#: src/ui/media-info-window.vala:103
+#: src/ui/media-info-window.vala:223
 msgid "Audio channels"
 msgstr "声道数"
 
-#: src/ui/media-info-window.vala:104
+#: src/ui/media-info-window.vala:224
 #, c-format
 msgid "%d channels"
 msgstr "%d 声道"
 
-#: src/ui/media-info-window.vala:107
+#: src/ui/media-info-window.vala:227
 msgid "Sample rate"
 msgstr "采样率"
 
-#: src/ui/media-info-window.vala:108
+#: src/ui/media-info-window.vala:228
 #, c-format
 msgid "%d Hz"
 msgstr "%d Hz"
 
-#: src/ui/media-info-window.vala:111
+#: src/ui/media-info-window.vala:231
 msgid "Bit rate"
 msgstr "比特率"
 
-#: src/ui/media-info-window.vala:112
+#: src/ui/media-info-window.vala:232
 #, c-format
 msgid "%.0f kbps"
 msgstr "%.0f kbps"
 
-#: src/ui/media-info-window.vala:116
+#: src/ui/media-info-window.vala:236
 msgid "Decoder"
 msgstr "解码器"
 
-#: src/ui/media-info-window.vala:119
+#: src/ui/media-info-window.vala:239
 msgid "Decoding mode"
 msgstr "解码模式"
 
-#: src/ui/media-info-window.vala:121 src/ui/settings-window.vala:90
-#: src/ui/settings-window.vala:105
+#: src/ui/media-info-window.vala:241 src/ui/settings-window.vala:134
+#: src/ui/settings-window.vala:149
 msgid "Hardware decoding"
 msgstr "硬件解码"
 
-#: src/ui/media-info-window.vala:122
+#: src/ui/media-info-window.vala:242
 msgid "Software decoding"
 msgstr "软件解码"
 
-#: src/ui/settings-window.vala:84
+#: src/ui/settings-window.vala:128
 msgid "Disabled"
 msgstr "禁用"
 
-#: src/ui/settings-window.vala:106
+#: src/ui/settings-window.vala:150
 msgid ""
 "Use VA-API, NVDEC or V4L2 when available. Changes apply to the next opened "
 "media."
 msgstr "可用时使用 VA-API、NVDEC 或 V4L2。更改将在下次打开媒体时生效。"
 
-#: src/ui/settings-window.vala:119
+#: src/ui/settings-window.vala:164
 msgid "No hardware decoder was detected. Software decoding will be used."
 msgstr "未检测到硬件解码器，将使用软件解码。"
 
-#: src/ui/settings-window.vala:139 src/ui/settings-window.vala:149
+#: src/ui/settings-window.vala:185 src/ui/settings-window.vala:195
 msgid "Resume playback"
 msgstr "恢复播放"
 
-#: src/ui/settings-window.vala:150
+#: src/ui/settings-window.vala:196
 msgid "Remember the last position of each media item and continue from there."
 msgstr "记住每个媒体条目的最后播放位置，并从该位置继续播放。"
 
-#: src/ui/settings-window.vala:161
+#: src/ui/settings-window.vala:207
 msgid "System language"
 msgstr "系统语言"
 
-#: src/ui/settings-window.vala:166
+#: src/ui/settings-window.vala:212
 msgid "Language"
 msgstr "语言"
 
-#: src/ui/settings-window.vala:167
+#: src/ui/settings-window.vala:213
 msgid ""
 "MediaL follows the system locale (English or Simplified Chinese). Restart "
 "the application after changing the system language."
 msgstr "MediaL 跟随系统区域设置（英文或简体中文）。更改系统语言后请重启应用。"
 
-#: src/ui/settings-window.vala:176
+#: src/ui/settings-window.vala:222
 msgid "Show Shortcuts"
 msgstr "显示快捷键"
 
-#: src/ui/settings-window.vala:181
+#: src/ui/settings-window.vala:227
 msgid "Keyboard shortcuts"
 msgstr "键盘快捷键"
 
-#: src/ui/settings-window.vala:182
+#: src/ui/settings-window.vala:228
 msgid "Browse every playback, navigation and window shortcut."
 msgstr "浏览所有播放、导航和窗口快捷键。"
 
-#: src/ui/settings-window.vala:226
+#: src/ui/settings-window.vala:306
 msgid "Current decoder: unknown"
 msgstr "当前解码器：未知"
 
-#: src/ui/settings-window.vala:232
+#: src/ui/settings-window.vala:312
 #, c-format
 msgid "Current decoder: %s (%s)"
 msgstr "当前解码器：%s（%s）"
 
-#: src/ui/shortcuts-window.vala:52 src/ui/shortcuts-window.vala:53
-msgid "Playback"
-msgstr "播放"
-
-#: src/ui/shortcuts-window.vala:54 src/ui/shortcuts-window.vala:55
-msgid "Play / Pause"
-msgstr "播放 / 暂停"
-
-#: src/ui/shortcuts-window.vala:56
-msgid "Previous Item"
-msgstr "上一项"
-
-#: src/ui/shortcuts-window.vala:57
-msgid "Next Item"
-msgstr "下一项"
-
-#: src/ui/shortcuts-window.vala:58
-msgid "Seek Backward 5 Seconds"
-msgstr "后退 5 秒"
-
-#: src/ui/shortcuts-window.vala:59
-msgid "Seek Forward 5 Seconds"
-msgstr "前进 5 秒"
-
-#: src/ui/shortcuts-window.vala:60
-msgid "Seek Backward 1 Second"
-msgstr "后退 1 秒"
-
-#: src/ui/shortcuts-window.vala:61
-msgid "Seek Forward 1 Second"
-msgstr "前进 1 秒"
-
-#: src/ui/shortcuts-window.vala:62
-msgid "Go to Start"
-msgstr "跳到开头"
-
-#: src/ui/shortcuts-window.vala:63
-msgid "Go to End"
-msgstr "跳到结尾"
-
-#: src/ui/shortcuts-window.vala:67 src/ui/shortcuts-window.vala:68
+#: src/ui/shortcuts-window.vala:57 src/ui/shortcuts-window.vala:151
+#: src/ui/shortcuts-window.vala:156
 msgid "Volume and Speed"
 msgstr "音量与速度"
 
-#: src/ui/shortcuts-window.vala:69
-msgid "Volume Up"
-msgstr "增大音量"
-
-#: src/ui/shortcuts-window.vala:70
-msgid "Volume Down"
-msgstr "减小音量"
-
-#: src/ui/shortcuts-window.vala:75 src/ui/shortcuts-window.vala:76
+#: src/ui/shortcuts-window.vala:58 src/ui/shortcuts-window.vala:159
+#: src/ui/shortcuts-window.vala:164
 msgid "Tracks and Subtitles"
 msgstr "轨道与字幕"
 
-#: src/ui/shortcuts-window.vala:78
-msgid "Audio Track Menu"
-msgstr "音轨菜单"
-
-#: src/ui/shortcuts-window.vala:83 src/ui/shortcuts-window.vala:84
-msgid "View"
-msgstr "视图"
-
-#: src/ui/shortcuts-window.vala:99 src/ui/shortcuts-window.vala:100
+#: src/ui/shortcuts-window.vala:61 src/ui/shortcuts-window.vala:183
+#: src/ui/shortcuts-window.vala:190
 msgid "Application"
 msgstr "应用"
+
+#: src/ui/shortcuts-window.vala:138 src/ui/shortcuts-window.vala:139
+msgid "Play / Pause"
+msgstr "播放 / 暂停"
+
+#: src/ui/shortcuts-window.vala:140
+msgid "Previous Item"
+msgstr "上一项"
+
+#: src/ui/shortcuts-window.vala:141
+msgid "Next Item"
+msgstr "下一项"
+
+#: src/ui/shortcuts-window.vala:142
+msgid "Seek Backward 5 Seconds"
+msgstr "后退 5 秒"
+
+#: src/ui/shortcuts-window.vala:143
+msgid "Seek Forward 5 Seconds"
+msgstr "前进 5 秒"
+
+#: src/ui/shortcuts-window.vala:144
+msgid "Seek Backward 1 Second"
+msgstr "后退 1 秒"
+
+#: src/ui/shortcuts-window.vala:145
+msgid "Seek Forward 1 Second"
+msgstr "前进 1 秒"
+
+#: src/ui/shortcuts-window.vala:146
+msgid "Go to Start"
+msgstr "跳到开头"
+
+#: src/ui/shortcuts-window.vala:147
+msgid "Go to End"
+msgstr "跳到结尾"
+
+#: src/ui/shortcuts-window.vala:153
+msgid "Volume Up"
+msgstr "增大音量"
+
+#: src/ui/shortcuts-window.vala:154
+msgid "Volume Down"
+msgstr "减小音量"
+
+#: src/ui/shortcuts-window.vala:162
+msgid "Audio Track Menu"
+msgstr "音轨菜单"
 
 #: src/backend/gst/gst-player-controller.vala:297
 msgid "GStreamer has not been initialized."
@@ -1146,3 +1171,6 @@ msgid ""
 "Most recently opened media URIs, newest first. This is a convenience list, "
 "not a media library index."
 msgstr "最近打开的媒体 URI，最新的在前。这是便捷列表，不是媒体库索引。"
+
+#~ msgid "Screenshots are not available with this backend."
+#~ msgstr "当前后端不支持截图。"

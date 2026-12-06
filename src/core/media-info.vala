@@ -64,6 +64,32 @@ namespace MediaL {
         }
 
         /**
+         * Copies every probed field from `source` into this instance.
+         *
+         * The URI is immutable and therefore not copied. This keeps existing
+         * references (for example a playlist row) valid while letting the
+         * player publish richer metadata after probing.
+         */
+        public void copy_from (MediaInfo source) {
+            if (source == null || source == this) {
+                return;
+            }
+            title = source.title;
+            duration_us = source.duration_us;
+            container = source.container;
+            video_codec = source.video_codec;
+            audio_codec = source.audio_codec;
+            video_width = source.video_width;
+            video_height = source.video_height;
+            frame_rate = source.frame_rate;
+            audio_channels = source.audio_channels;
+            audio_sample_rate = source.audio_sample_rate;
+            bit_rate = source.bit_rate;
+            decoder_name = source.decoder_name;
+            hardware_decoded = source.hardware_decoded;
+        }
+
+        /**
          * Human-readable resolution, or an empty string when unknown.
          */
         public string resolution_text () {
