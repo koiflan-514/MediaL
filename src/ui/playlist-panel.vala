@@ -57,6 +57,8 @@ namespace MediaL {
             title.set_xalign (0.0f);
             title.set_hexpand (true);
             title.set_ellipsize (Pango.EllipsizeMode.END);
+            title.set_tooltip_text (
+                _("Single-click selects; double-click or Enter plays."));
 
             add_button = new Gtk.Button.from_icon_name ("list-add-symbolic");
             add_button.set_action_name ("win.open");
@@ -182,6 +184,8 @@ namespace MediaL {
                 row.add_controller (menu_gesture);
 
                 row.add_css_class ("medial-playlist-row");
+                row.update_property (Gtk.AccessibleProperty.DESCRIPTION,
+                    _("Double-click or press Enter to play"), -1);
             });
 
             factory.bind.connect ((object) => {

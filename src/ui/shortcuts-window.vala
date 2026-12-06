@@ -58,6 +58,7 @@ namespace MediaL {
                 _("Tracks and Subtitles"),
                 _("View"),
                 _("Playlist"),
+                _("Mouse"),
                 _("Application")
             });
             dropdown.set_valign (Gtk.Align.CENTER);
@@ -179,6 +180,32 @@ namespace MediaL {
             add_shortcut (grid, row++, _("Remove Selected Item"), "Delete");
             add_page (playlist, "playlist", _("Playlist"));
 
+            var mouse = make_page ();
+            grid = append_group (mouse, _("Mouse"));
+            row = 0;
+            add_mouse_shortcut (grid, row++, _("Left Click"),
+                                _("Play / Pause"));
+            add_mouse_shortcut (grid, row++, _("Double Click"),
+                                _("Fullscreen"));
+            add_mouse_shortcut (grid, row++, _("Right Click"),
+                                _("Context Menu"));
+            add_mouse_shortcut (grid, row++, _("Middle Click"), _("Mute"));
+            add_mouse_shortcut (grid, row++, _("Wheel Up / Down"),
+                                _("Seek Forward / Backward 5 Seconds"));
+            add_mouse_shortcut (grid, row++, _("Shift + Wheel"),
+                                _("Seek Forward / Backward 1 Second"));
+            add_mouse_shortcut (grid, row++, _("Ctrl + Wheel"),
+                                _("Volume Up / Down 5%"));
+            add_mouse_shortcut (grid, row++, _("Drag and Drop"),
+                                _("Open Media"));
+            add_mouse_shortcut (grid, row++, _("Drop a Subtitle File"),
+                                _("Load Subtitle"));
+            add_mouse_shortcut (grid, row++, _("Playlist Single Click"),
+                                _("Select Only"));
+            add_mouse_shortcut (grid, row++, _("Playlist Double Click"),
+                                _("Play"));
+            add_page (mouse, "mouse", _("Mouse"));
+
             var application = make_page ();
             grid = append_group (application, _("Application"));
             row = 0;
@@ -228,6 +255,29 @@ namespace MediaL {
 
             page.append (new Gtk.Separator (Gtk.Orientation.HORIZONTAL));
             return grid;
+        }
+
+        private void add_mouse_shortcut (Gtk.Grid grid,
+                                         int row,
+                                         string gesture,
+                                         string action) {
+            var label = new Gtk.Label (action);
+            label.set_xalign (0.0f);
+            label.set_wrap (true);
+            label.set_wrap_mode (Pango.WrapMode.WORD_CHAR);
+            label.set_hexpand (true);
+            label.set_valign (Gtk.Align.CENTER);
+
+            var keys = new Gtk.Label (gesture);
+            keys.set_xalign (1.0f);
+            keys.set_wrap (true);
+            keys.set_halign (Gtk.Align.END);
+            keys.set_valign (Gtk.Align.CENTER);
+            keys.add_css_class ("dim-label");
+            keys.update_property (Gtk.AccessibleProperty.LABEL, action, -1);
+
+            grid.attach (label, 0, row, 1, 1);
+            grid.attach (keys, 1, row, 1, 1);
         }
 
         private void add_shortcut (Gtk.Grid grid,

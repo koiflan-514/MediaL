@@ -97,6 +97,25 @@ namespace MediaL {
         private double current_rate = 1.0;
         private PlayerState state = PlayerState.IDLE;
 
+        // After a committed seek the UI shows the requested position until
+        // the backend reports a position close to it (or the hold expires).
+        // This prevents a late tick from the pre-seek pipeline from snapping
+        // the slider back while the pipeline is still flushing/decoding.
+        private const int64 SEEK_HOLD_US = 1200000;
+        private const int64 SEEK_SETTLE_TOLERANCE_US = 750000;
+        private int64 seek_hold_target_us = -1;
+        private int64 seek_hold_until_us = 0;
+        private int64 seek_hold_started_us = 0;
+        private string last_preview_text = "";
+
+        // Cached label strings avoid re-laying out Pango text on every
+        // position tick (the labels only change once per second).
+        private string last_position_text = "";
+        private string last_duration_text = "";
+        private string last_compact_text = "";
+        private bool seek_sensitivity_valid = false;
+        private bool seek_sensitivity = false;
+
         public Controls () {
             Object (orientation: Gtk.Orientation.VERTICAL, spacing: 4);
             set_margin_top (10);
@@ -140,12 +159,18 @@ namespace MediaL {
             seek_scale.set_sensitive (false);
             seek_scale.set_tooltip_text (_("Seek"));
             seek_scale.update_property (Gtk.AccessibleProperty.LABEL, _("Seek"), -1);
+            // A whole-second arrow step avoids accidental 100 ms micro-seeks
+            // when the focused slider receives key events.
+            seek_scale.set_increments (1.0, 5.0);
             seek_scale.value_changed.connect (on_seek_value_changed);
 
             // A legacy event controller observes button press/release without
             // claiming the pointer, so Gtk.Scale keeps its normal drag
             // behaviour while we commit the seek only when the drag ends.
+            // CAPTURE runs before the scale's own gesture, so the preview that
+            // the press produces is already treated as part of the drag.
             var seek_events = new Gtk.EventControllerLegacy ();
+            seek_events.set_propagation_phase (Gtk.PropagationPhase.CAPTURE);
             seek_events.event.connect ((event) => {
                 if (updating) {
                     return false;
@@ -156,6 +181,8 @@ namespace MediaL {
                 }
                 if (event.get_event_type () == Gdk.EventType.BUTTON_PRESS) {
                     interacting = true;
+                    seek_hold_target_us = -1;
+                    cancel_seek_timer ();
                     UiUtils.trace ("seek_press");
                     interaction_started ();
                 } else if (event.get_event_type () == Gdk.EventType.BUTTON_RELEASE) {
@@ -167,6 +194,29 @@ namespace MediaL {
                 return false;
             });
             seek_scale.add_controller (seek_events);
+
+            if (UiUtils.tracing ()) {
+                // Motion while the scale owns the pointer grab is not
+                // delivered to the window motion controller, so log it here
+                // for the drag benchmark (scale-local -> window coords).
+                var scale_motion = new Gtk.EventControllerMotion ();
+                scale_motion.motion.connect ((x, y) => {
+                    var root = get_root ();
+                    if (root == null) {
+                        return;
+                    }
+                    var point = Graphene.Point ();
+                    point.x = (float) x;
+                    point.y = (float) y;
+                    Graphene.Point out_point;
+                    if (seek_scale.compute_point (root, point,
+                                                  out out_point)) {
+                        UiUtils.trace ("smotion x=%d y=%d".printf (
+                            (int) out_point.x, (int) out_point.y));
+                    }
+                });
+                seek_scale.add_controller (scale_motion);
+            }
 
             duration_label = new Gtk.Label ("--:--");
             duration_label.add_css_class ("numeric");
@@ -565,12 +615,15 @@ namespace MediaL {
             if (!UiUtils.tracing ()) {
                 return;
             }
-            double x, y;
-            if (!seek_scale.translate_coordinates (root, 0, 0, out x, out y)) {
+            var point = Graphene.Point ();
+            point.x = 0.0f;
+            point.y = 0.0f;
+            Graphene.Point out_point;
+            if (!seek_scale.compute_point (root, point, out out_point)) {
                 return;
             }
             UiUtils.trace ("seek_geom x=%d y=%d w=%d h=%d".printf (
-                (int) x, (int) y,
+                (int) out_point.x, (int) out_point.y,
                 seek_scale.get_width (), seek_scale.get_height ()));
         }
 
@@ -858,6 +911,17 @@ namespace MediaL {
             this.state = state;
             this.has_media = has_media;
 
+            // A pending or settling seek belongs to the previous playback
+            // session; never carry it across open/stop/error/end transitions.
+            if (state == PlayerState.IDLE || state == PlayerState.ERROR
+                || state == PlayerState.OPENING
+                || state == PlayerState.ENDED) {
+                cancel_seek_timer ();
+                seek_pending = false;
+                seek_hold_target_us = -1;
+                last_preview_text = "";
+            }
+
             if (state == PlayerState.PLAYING) {
                 set_play_icon ("media-playback-pause-symbolic", _("Pause"));
             } else if (state == PlayerState.ENDED) {
@@ -889,6 +953,8 @@ namespace MediaL {
                 && state != PlayerState.OPENING
                 && duration_us > 0;
             seek_scale.set_sensitive (can_seek);
+            seek_sensitivity = can_seek;
+            seek_sensitivity_valid = true;
 
             bool menu_usable = track_menu_usable ();
             uint audio_count = audio_model != null ? audio_model.get_n_items () : 0;
@@ -921,32 +987,74 @@ namespace MediaL {
             this.duration_us = duration_us;
             bool live = !interacting && !seek_pending;
 
+            // A committed seek is shown optimistically. Ignore positions that
+            // still come from the pre-seek pipeline (they can be seconds or
+            // minutes behind) until the backend reports a position close to
+            // the requested one, or the hold expires.
+            if (seek_hold_target_us >= 0) {
+                int64 diff = position_us - seek_hold_target_us;
+                if (diff < 0) {
+                    diff = -diff;
+                }
+                bool settled = diff <= SEEK_SETTLE_TOLERANCE_US
+                    && UiUtils.now_us () - seek_hold_started_us >= 120000;
+                if (settled || UiUtils.now_us () > seek_hold_until_us) {
+                    seek_hold_target_us = -1;
+                } else {
+                    live = false;
+                }
+            }
+
             updating = true;
             if (duration_us > 0) {
                 seek_scale.get_adjustment ().set_upper (duration_us / 1000000.0);
             } else {
                 seek_scale.get_adjustment ().set_upper (1.0);
-                seek_scale.set_value (0.0);
-            }
-
-            if (!interacting && !seek_pending) {
-                if (duration_us > 0) {
-                    seek_scale.set_value (position_us / 1000000.0);
+                if (live) {
+                    seek_scale.set_value (0.0);
                 }
-                position_label.set_text (MediaInfo.format_duration (position_us));
             }
 
-            duration_label.set_text (
-                duration_us > 0 ? MediaInfo.format_duration (duration_us) : "--:--");
-            update_compact_time (
-                interacting || seek_pending ? pending_seek_us : position_us,
-                duration_us);
+            if (live && duration_us > 0) {
+                seek_scale.set_value (position_us / 1000000.0);
+                set_position_text (position_us);
+                update_compact_time (position_us, duration_us);
+            }
+            update_duration_text (duration_us);
             updating = false;
 
-            update_sensitivity ();
+            bool can_seek = has_media
+                && state != PlayerState.ERROR
+                && state != PlayerState.IDLE
+                && state != PlayerState.OPENING
+                && duration_us > 0;
+            if (!seek_sensitivity_valid || can_seek != seek_sensitivity) {
+                update_sensitivity ();
+            }
+
             UiUtils.trace ("pos us=%s dur=%s shown=%d interact=%d pending=%d".printf (
                 position_us.to_string (), duration_us.to_string (),
                 live ? 1 : 0, interacting ? 1 : 0, seek_pending ? 1 : 0));
+        }
+
+        private void set_position_text (int64 position_us) {
+            var text = MediaInfo.format_duration (position_us);
+            if (text == last_position_text) {
+                return;
+            }
+            last_position_text = text;
+            position_label.set_text (text);
+        }
+
+        private void update_duration_text (int64 duration_us) {
+            var text = duration_us > 0
+                ? MediaInfo.format_duration (duration_us)
+                : "--:--";
+            if (text == last_duration_text) {
+                return;
+            }
+            last_duration_text = text;
+            duration_label.set_text (text);
         }
 
         /**
@@ -974,8 +1082,34 @@ namespace MediaL {
                 ? format_compact_duration (duration_us)
                 : "--:--";
             var text = "%s / %s".printf (position_text, duration_text);
+            if (text == last_compact_text) {
+                return;
+            }
+            last_compact_text = text;
             compact_time_label.set_text (text);
             compact_time_label.set_tooltip_text (text);
+        }
+
+        private void cancel_seek_timer () {
+            if (seek_timeout_id != 0) {
+                GLib.Source.remove (seek_timeout_id);
+                seek_timeout_id = 0;
+            }
+        }
+
+        /**
+         * Keyboard and wheel changes have no pointer release to commit them,
+         * so they are committed shortly after the last change. A pointer drag
+         * deliberately never reaches this path: its single commit happens on
+         * BUTTON_RELEASE.
+         */
+        private void schedule_seek_commit (uint delay_ms) {
+            cancel_seek_timer ();
+            seek_timeout_id = GLib.Timeout.add (delay_ms, () => {
+                seek_timeout_id = 0;
+                commit_pending_seek ();
+                return false;
+            });
         }
 
         private void on_seek_value_changed () {
@@ -987,34 +1121,43 @@ namespace MediaL {
             }
 
             int64 target = (int64) (seek_scale.get_value () * 1000000.0);
-            position_label.set_text (MediaInfo.format_duration (target));
-            update_compact_time (target, duration_us);
+            // A new user gesture always wins over a seek that is still
+            // settling in the backend.
+            seek_hold_target_us = -1;
             pending_seek_us = target;
             seek_pending = true;
-            seek_previewed (target);
-            UiUtils.trace ("seek_preview us=%s".printf (target.to_string ()));
 
-            if (seek_timeout_id != 0) {
-                GLib.Source.remove (seek_timeout_id);
-                seek_timeout_id = 0;
+            set_position_text (target);
+            update_compact_time (target, duration_us);
+
+            // The OSD is only useful once per displayed second; emitting it
+            // for every pixel of a drag would relayout the label dozens of
+            // times per second.
+            var preview_text = MediaInfo.format_duration (target);
+            if (preview_text != last_preview_text) {
+                last_preview_text = preview_text;
+                seek_previewed (target);
+                UiUtils.trace ("seek_preview us=%s".printf (target.to_string ()));
             }
-            seek_timeout_id = GLib.Timeout.add (250, () => {
-                seek_timeout_id = 0;
-                interacting = false;
-                commit_pending_seek ();
-                return false;
-            });
+
+            if (interacting) {
+                return;
+            }
+            schedule_seek_commit (120);
         }
 
         private void commit_pending_seek () {
-            if (seek_timeout_id != 0) {
-                GLib.Source.remove (seek_timeout_id);
-                seek_timeout_id = 0;
-            }
+            cancel_seek_timer ();
             if (!seek_pending) {
                 return;
             }
             seek_pending = false;
+            seek_hold_target_us = pending_seek_us;
+            seek_hold_started_us = UiUtils.now_us ();
+            seek_hold_until_us = seek_hold_started_us + SEEK_HOLD_US;
+            // Let the next drag report its first OSD even when it returns to
+            // the second that was just committed.
+            last_preview_text = "";
             UiUtils.trace ("seek_emit us=%s".printf (pending_seek_us.to_string ()));
             seek_requested (pending_seek_us);
         }

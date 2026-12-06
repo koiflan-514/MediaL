@@ -20,10 +20,17 @@ namespace MediaL {
         public signal void copy_diagnostics_requested ();
         public signal void replay_requested ();
         public signal void next_requested ();
+        public signal void play_pause_requested ();
+        public signal void fullscreen_requested ();
+        public signal void mute_requested ();
+        public signal void context_menu_requested (double x, double y);
+        public signal void scroll_requested (double dx, double dy,
+                                            Gdk.ModifierType state);
 
         private Gtk.Stack pages;
         private Gtk.Overlay media_overlay;
         private Gtk.Picture picture;
+        private Gtk.Box video_input;
         private Gtk.Box placeholder_info;
         private Gtk.Label media_title;
         private Gtk.Label media_subtitle;
@@ -62,6 +69,7 @@ namespace MediaL {
         private bool tight_height = false;
         private bool very_tight = false;
         private int bottom_inset = 0;
+        private uint single_click_timeout_id = 0;
 
         public PlayerView () {
             Object (orientation: Gtk.Orientation.VERTICAL, spacing: 0);
@@ -81,6 +89,7 @@ namespace MediaL {
 
             append (pages);
             set_state (PlayerState.IDLE);
+            destroy.connect (() => cancel_single_click ());
         }
 
         private Gtk.Widget build_empty_page () {
@@ -140,6 +149,19 @@ namespace MediaL {
             empty_scroll.set_vexpand (true);
             empty_scroll.set_hexpand (true);
             empty_scroll.set_child (empty_box);
+
+            var empty_menu = new Gtk.GestureClick ();
+            empty_menu.set_button (Gdk.BUTTON_SECONDARY);
+            empty_menu.pressed.connect ((n_press, x, y) => {
+                var point = Graphene.Point ();
+                point.x = (float) x;
+                point.y = (float) y;
+                Graphene.Point out_point;
+                if (empty_scroll.compute_point (this, point, out out_point)) {
+                    context_menu_requested (out_point.x, out_point.y);
+                }
+            });
+            empty_scroll.add_controller (empty_menu);
             return empty_scroll;
         }
 
@@ -151,6 +173,15 @@ namespace MediaL {
             picture.set_can_shrink (true);
             picture.add_css_class ("medial-video-area");
             picture.set_alternative_text (_("Video output"));
+
+            // Transparent, targetable surface above the picture. GTK picks
+            // the topmost targetable widget; a Box keeps the gestures
+            // working for the whole CONTAIN area (including the black bars)
+            // without stealing clicks from real buttons on the state pages.
+            video_input = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
+            video_input.set_hexpand (true);
+            video_input.set_vexpand (true);
+            video_input.set_can_target (true);
 
             media_title = new Gtk.Label ("");
             media_title.add_css_class ("title-2");
@@ -176,6 +207,7 @@ namespace MediaL {
             placeholder_info.set_margin_bottom (24);
             placeholder_info.set_margin_start (24);
             placeholder_info.set_margin_end (24);
+            placeholder_info.set_can_target (false);
             placeholder_info.append (media_title);
             placeholder_info.append (media_subtitle);
             placeholder_info.append (status_label);
@@ -187,6 +219,7 @@ namespace MediaL {
             state_stack.set_valign (Gtk.Align.FILL);
 
             var none = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
+            none.set_can_target (false);
             state_stack.add_named (none, "none");
             state_stack.add_named (build_opening_overlay (), "opening");
             state_stack.add_named (build_buffering_overlay (), "buffering");
@@ -195,17 +228,133 @@ namespace MediaL {
 
             media_overlay = new Gtk.Overlay ();
             media_overlay.set_child (picture);
+            media_overlay.add_overlay (video_input);
             media_overlay.add_overlay (placeholder_info);
             media_overlay.add_overlay (state_stack);
             media_overlay.set_vexpand (true);
             media_overlay.set_hexpand (true);
+            // Gestures live on the overlay: the transparent video_input box
+            // makes the whole CONTAIN area a pointer target while real
+            // buttons on the ended page still claim their own clicks.
+            install_video_gestures ();
             return media_overlay;
+        }
+
+        /**
+         * Mouse gestures for the video surface.
+         *
+         * Gestures are attached to the media Gtk.Overlay (the closest common
+         * ancestor of the picture and its transparent input box), not to
+         * PlayerView: the empty/ended/error pages contain real buttons whose
+         * own gestures claim the click first. The non-interactive overlays
+         * are input-transparent (can-target=false) in build_media_page() so
+         * clicks on the video, the metadata placeholder and the spinner reach
+         * the overlay.
+         *
+         * A single click is delayed by the system double-click timeout so a
+         * double click does not also toggle playback. The delay is reported
+         * honestly in the interaction measurements; it is the standard
+         * GTK/desktop trade-off between single- and double-click actions.
+         */
+        private void install_video_gestures () {
+            var click = new Gtk.GestureClick ();
+            click.set_button (Gdk.BUTTON_PRIMARY);
+            click.pressed.connect ((n_press, x, y) => {
+                // Buttons on the ended/error/opening pages own their
+                // clicks. An ancestor gesture still sees the sequence, so
+                // ignoring events whose pick lands on a button keeps the
+                // Replay/Retry/Open buttons from also toggling playback.
+                if (point_on_button (x, y)) {
+                    cancel_single_click ();
+                    return;
+                }
+                if (n_press == 2) {
+                    cancel_single_click ();
+                    fullscreen_requested ();
+                    return;
+                }
+                if (n_press != 1) {
+                    return;
+                }
+                cancel_single_click ();
+                int delay = 220;
+                var settings = Gtk.Settings.get_default ();
+                if (settings != null && settings.gtk_double_click_time > 0) {
+                    delay = (int) settings.gtk_double_click_time + 20;
+                }
+                if (delay < 120) {
+                    delay = 120;
+                } else if (delay > 400) {
+                    delay = 400;
+                }
+                single_click_timeout_id = GLib.Timeout.add ((uint) delay, () => {
+                    single_click_timeout_id = 0;
+                    play_pause_requested ();
+                    return false;
+                });
+            });
+            media_overlay.add_controller (click);
+
+            var middle = new Gtk.GestureClick ();
+            middle.set_button (Gdk.BUTTON_MIDDLE);
+            middle.pressed.connect ((n_press, x, y) => {
+                mute_requested ();
+            });
+            media_overlay.add_controller (middle);
+
+            var right = new Gtk.GestureClick ();
+            right.set_button (Gdk.BUTTON_SECONDARY);
+            right.pressed.connect ((n_press, x, y) => {
+                var point = Graphene.Point ();
+                point.x = (float) x;
+                point.y = (float) y;
+                Graphene.Point out_point;
+                if (media_overlay.compute_point (this, point, out out_point)) {
+                    context_menu_requested (out_point.x, out_point.y);
+                }
+            });
+            media_overlay.add_controller (right);
+
+            var scroll = new Gtk.EventControllerScroll (
+                Gtk.EventControllerScrollFlags.VERTICAL);
+            scroll.scroll.connect ((dx, dy) => {
+                Gdk.ModifierType state = scroll.get_current_event_state ();
+                scroll_requested (dx, dy, state);
+                return true;
+            });
+            media_overlay.add_controller (scroll);
+        }
+
+        /**
+         * True when the point lands on a real button inside the state
+         * overlays (Replay/Next, Retry/Open, Open other). GTK still delivers
+         * the press to an ancestor gesture, so this hit-test is what keeps a
+         * button click from also triggering the video single-click action.
+         */
+        private bool point_on_button (double x, double y) {
+            Gtk.Widget? widget = media_overlay.pick (x, y,
+                                                     Gtk.PickFlags.DEFAULT);
+            while (widget != null && widget != media_overlay) {
+                if (widget is Gtk.Button) {
+                    return true;
+                }
+                widget = widget.get_parent ();
+            }
+            return false;
+        }
+
+        private void cancel_single_click () {
+            if (single_click_timeout_id != 0) {
+                GLib.Source.remove (single_click_timeout_id);
+                single_click_timeout_id = 0;
+            }
         }
 
         private Gtk.Widget build_opening_overlay () {
             var box = new Gtk.Box (Gtk.Orientation.VERTICAL, 8);
             box.set_halign (Gtk.Align.CENTER);
             box.set_valign (Gtk.Align.CENTER);
+            box.set_can_target (false);
 
             var spinner = new Gtk.Spinner ();
             spinner.set_size_request (32, 32);
@@ -223,6 +372,7 @@ namespace MediaL {
             var box = new Gtk.Box (Gtk.Orientation.VERTICAL, 8);
             box.set_halign (Gtk.Align.CENTER);
             box.set_valign (Gtk.Align.CENTER);
+            box.set_can_target (false);
 
             var spinner = new Gtk.Spinner ();
             spinner.set_size_request (32, 32);
