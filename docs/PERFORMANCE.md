@@ -1,9 +1,9 @@
 # MediaL 播放与 seek 性能报告
 
 > 日期：2026-12-07
-> 分支：`perf/backend-seek`
+> 分支：`perf/backend-seek`（已合入 `main`；§4.6 为集成后复测）
 > 基线：`main` @ `1643f74`（MediaL 0.1.0）
-> 范围：`src/backend/gst/gst-player-controller.vala` 与基准测试/文档；未修改 `src/ui/` 交互逻辑
+> 范围：后端 `src/backend/gst/gst-player-controller.vala` 与基准测试/文档；UI 交互层的复测见 [UI_INTERACTION.md](UI_INTERACTION.md) §4.6
 > 关联：[ARCHITECTURE.md](ARCHITECTURE.md)、[TESTING.md](TESTING.md)、[DECISIONS.md](DECISIONS.md)（ADR-014）
 
 ---
@@ -31,7 +31,7 @@
 | 5 s 稳定播放掉帧 | 0 | 0 |
 | 硬件解码 / DMABuf 零拷贝 | 已生效 | 已生效（未改路径） |
 
-4K 长 GOP 的 217–250 ms 是 accurate seek 从上一关键帧解码到目标的真实成本（不是主线程阻塞）；目标正好落在关键帧时为 2.6–5 ms。
+4K 长 GOP 的 217–250 ms 是 accurate seek 从上一关键帧解码到目标的真实成本（不是主线程阻塞）；目标正好落在关键帧时为 2.6–5 ms。集成分支用更长的目标集复测最差为 315.8 ms（§4.6），同样属于解码成本。
 
 ---
 
