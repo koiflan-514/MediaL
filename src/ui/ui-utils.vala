@@ -26,8 +26,44 @@ namespace MediaL {
      * controls and the playlist.
      */
     public class UiUtils : GLib.Object {
+        /**
+         * Latency tracing for real-device interaction measurements.
+         *
+         * When MEDIAL_TRACE_INPUT is set, the UI prints monotonically
+         * timestamped lines (microseconds, CLOCK_MONOTONIC) for pointer
+         * events, seek previews/commits and position updates. The traces are
+         * diagnostic only; enabling them never changes behaviour. They are
+         * used by the repeatable drag-to-seek benchmark described in
+         * docs/UI_INTERACTION.md.
+         */
+        private static int trace_state = -1;
+
         private static GLib.Settings? interface_settings = null;
         private static bool interface_settings_checked = false;
+
+        /**
+         * True when MEDIAL_TRACE_INPUT is set. Checked lazily: Vala
+         * initialises static fields in class_init, which never runs for a
+         * class that is only used through static methods.
+         */
+        public static bool tracing () {
+            if (trace_state < 0) {
+                trace_state = GLib.Environment.get_variable (
+                    "MEDIAL_TRACE_INPUT") != null ? 1 : 0;
+            }
+            return trace_state == 1;
+        }
+
+        public static int64 now_us () {
+            return GLib.get_monotonic_time ();
+        }
+
+        public static void trace (string message) {
+            if (!tracing ()) {
+                return;
+            }
+            stderr.printf ("TRACE %s %s\n", now_us ().to_string (), message);
+        }
 
         /**
          * Current desktop text-scaling factor (``org.gnome.desktop.interface``).

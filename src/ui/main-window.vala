@@ -108,6 +108,9 @@ namespace MediaL {
         private Gtk.PopoverMenu? context_popover;
         private GLib.SimpleAction? previous_action;
         private GLib.SimpleAction? next_action;
+        private uint frame_tick_id = 0;
+        private int64 video_frame_trace_until = 0;
+        private Gdk.Paintable? traced_paintable = null;
 
         public MainWindow (Gtk.Application app,
                            Settings settings,
@@ -151,6 +154,15 @@ namespace MediaL {
          */
         public void set_video_paintable (Gdk.Paintable? paintable) {
             player_view.set_paintable (paintable);
+            if (UiUtils.tracing () && paintable != null
+                && paintable != traced_paintable) {
+                traced_paintable = paintable;
+                paintable.invalidate_contents.connect (() => {
+                    if (UiUtils.now_us () <= video_frame_trace_until) {
+                        UiUtils.trace ("video_frame");
+                    }
+                });
+            }
         }
 
         /**
@@ -386,6 +398,9 @@ namespace MediaL {
 
             controls.seek_requested.connect ((position_us) => {
                 player.seek (position_us);
+                video_frame_trace_until = UiUtils.now_us () + 3000000;
+                UiUtils.trace ("seek_player us=%s".printf (
+                    position_us.to_string ()));
                 show_osd (seek_osd_text (position_us));
                 show_controls ();
             });
@@ -423,6 +438,36 @@ namespace MediaL {
                     update_auto_hide ();
                 }
             });
+
+            // The seek slider reports the beginning and end of a pointer
+            // interaction so the window can keep the control bar visible and
+            // collect frame timings during real-device latency measurements.
+            controls.interaction_started.connect (() => {
+                cancel_hide_timer ();
+                start_frame_trace ();
+            });
+            controls.interaction_finished.connect (() => {
+                stop_frame_trace ();
+                show_controls ();
+            });
+        }
+
+        private void start_frame_trace () {
+            if (!UiUtils.tracing () || frame_tick_id != 0 || video_overlay == null) {
+                return;
+            }
+            frame_tick_id = video_overlay.add_tick_callback ((widget, clock) => {
+                UiUtils.trace ("frame");
+                return true;
+            });
+        }
+
+        private void stop_frame_trace () {
+            if (frame_tick_id == 0 || video_overlay == null) {
+                return;
+            }
+            video_overlay.remove_tick_callback (frame_tick_id);
+            frame_tick_id = 0;
         }
 
         private void connect_playlist_panel () {
@@ -710,6 +755,38 @@ namespace MediaL {
             motion.enter.connect ((x, y) => show_controls ());
             motion.motion.connect ((x, y) => show_controls ());
             video_overlay.add_controller (motion);
+
+            // Trace-only pointer positions in window coordinates. The
+            // benchmark aims the synthetic pointer with these values instead
+            // of guessing where the compositor placed the window.
+            if (UiUtils.tracing ()) {
+                var trace_motion = new Gtk.EventControllerMotion ();
+                trace_motion.enter.connect ((x, y) => {
+                    UiUtils.trace ("motion x=%d y=%d".printf ((int) x, (int) y));
+                });
+                trace_motion.motion.connect ((x, y) => {
+                    UiUtils.trace ("motion x=%d y=%d".printf ((int) x, (int) y));
+                });
+                ((Gtk.Widget) this).add_controller (trace_motion);
+
+                var trace_buttons = new Gtk.EventControllerLegacy ();
+                trace_buttons.event.connect ((event) => {
+                    var type = event.get_event_type ();
+                    if (type == Gdk.EventType.BUTTON_PRESS
+                        || type == Gdk.EventType.BUTTON_RELEASE) {
+                        var button = event as Gdk.ButtonEvent;
+                        if (button != null) {
+                            double bx, by;
+                            button.get_position (out bx, out by);
+                            UiUtils.trace ("button type=%d button=%u x=%d y=%d".printf (
+                                (int) type, button.get_button (),
+                                (int) bx, (int) by));
+                        }
+                    }
+                    return false;
+                });
+                ((Gtk.Widget) this).add_controller (trace_buttons);
+            }
 
             var double_click = new Gtk.GestureClick ();
             double_click.set_button (1);
@@ -1240,6 +1317,7 @@ namespace MediaL {
             if (controls == null || video_overlay == null || header == null) {
                 return;
             }
+            UiUtils.trace ("layout_update");
 
             double text_scale = UiUtils.text_scale ();
 
@@ -1296,6 +1374,7 @@ namespace MediaL {
             }
             controls.set_available_width (video_width);
             controls.set_available_height (window_height);
+            controls.trace_seek_geometry (this);
 
             if (layout_root != null) {
                 layout_root.remove_css_class ("medial-compact");
@@ -1595,6 +1674,7 @@ namespace MediaL {
             queue_insets_update ();
             osd_label.set_text (text);
             osd_revealer.set_reveal_child (true);
+            UiUtils.trace ("osd");
 
             if (osd_timeout_id != 0) {
                 GLib.Source.remove (osd_timeout_id);

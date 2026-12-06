@@ -35,6 +35,8 @@ namespace MediaL {
         public signal void load_subtitle_requested ();
         public signal void clear_subtitle_requested ();
         public signal void menu_active_changed ();
+        public signal void interaction_started ();
+        public signal void interaction_finished ();
 
         private Gtk.Box primary_row;
         private Gtk.Box seek_row;
@@ -154,8 +156,12 @@ namespace MediaL {
                 }
                 if (event.get_event_type () == Gdk.EventType.BUTTON_PRESS) {
                     interacting = true;
+                    UiUtils.trace ("seek_press");
+                    interaction_started ();
                 } else if (event.get_event_type () == Gdk.EventType.BUTTON_RELEASE) {
                     interacting = false;
+                    UiUtils.trace ("seek_release");
+                    interaction_finished ();
                     commit_pending_seek ();
                 }
                 return false;
@@ -549,6 +555,25 @@ namespace MediaL {
             return seek_scale.get_width ();
         }
 
+        /**
+         * Prints the seek slider geometry relative to `root` (the toplevel
+         * window) when interaction tracing is enabled. The real-device
+         * benchmark uses it to aim synthetic pointer events without hard
+         * coding theme-dependent pixel offsets.
+         */
+        public void trace_seek_geometry (Gtk.Widget root) {
+            if (!UiUtils.tracing ()) {
+                return;
+            }
+            double x, y;
+            if (!seek_scale.translate_coordinates (root, 0, 0, out x, out y)) {
+                return;
+            }
+            UiUtils.trace ("seek_geom x=%d y=%d w=%d h=%d".printf (
+                (int) x, (int) y,
+                seek_scale.get_width (), seek_scale.get_height ()));
+        }
+
         private void rebuild_rate_menu () {
             clear_box (rate_box);
             double[] rates = { 0.5, 0.75, 1.0, 1.25, 1.5, 2.0 };
@@ -894,6 +919,7 @@ namespace MediaL {
 
         public void set_position (int64 position_us, int64 duration_us) {
             this.duration_us = duration_us;
+            bool live = !interacting && !seek_pending;
 
             updating = true;
             if (duration_us > 0) {
@@ -918,6 +944,9 @@ namespace MediaL {
             updating = false;
 
             update_sensitivity ();
+            UiUtils.trace ("pos us=%s dur=%s shown=%d interact=%d pending=%d".printf (
+                position_us.to_string (), duration_us.to_string (),
+                live ? 1 : 0, interacting ? 1 : 0, seek_pending ? 1 : 0));
         }
 
         /**
@@ -963,6 +992,7 @@ namespace MediaL {
             pending_seek_us = target;
             seek_pending = true;
             seek_previewed (target);
+            UiUtils.trace ("seek_preview us=%s".printf (target.to_string ()));
 
             if (seek_timeout_id != 0) {
                 GLib.Source.remove (seek_timeout_id);
@@ -985,6 +1015,7 @@ namespace MediaL {
                 return;
             }
             seek_pending = false;
+            UiUtils.trace ("seek_emit us=%s".printf (pending_seek_us.to_string ()));
             seek_requested (pending_seek_us);
         }
 
