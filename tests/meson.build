@@ -117,3 +117,37 @@ test(
   timeout: 120,
   suite: 'ui',
 )
+
+# Seek/playback benchmark harness. Built (but not run) by `meson compile` so
+# performance work can measure the real backend against a real sink. It needs
+# a display, a media sample and gtk4paintablesink, so it is deliberately not
+# registered with `meson test`.
+bench_seek_sources = files(
+  'src/core/player-state.vala',
+  'src/core/media-info.vala',
+  'src/core/track-info.vala',
+  'src/core/player-error.vala',
+  'src/core/hardware-decoding.vala',
+  'src/core/player-controller.vala',
+  'src/core/gst-sink-probe.vala',
+  'src/backend/gst/gst-initializer.vala',
+  'src/backend/gst/video-surface.vala',
+  'src/backend/gst/hardware-decoder-policy.vala',
+  'src/backend/gst/media-probe.vala',
+  'src/backend/gst/gst-player-controller.vala',
+)
+
+bench_seek = executable(
+  'medial-bench-seek',
+  'bench-seek.vala',
+  bench_seek_sources,
+  dependencies: [
+    dependency('glib-2.0', version: '>= 2.76'),
+    dependency('gio-2.0', version: '>= 2.76'),
+    dependency('gtk4', version: '>= 4.14'),
+    dependency('gstreamer-1.0', version: '>= 1.26'),
+    dependency('gstreamer-play-1.0', version: '>= 1.26'),
+  ],
+  c_args: ['-DGETTEXT_PACKAGE="@0@"'.format(gettext_package)],
+  install: false,
+)

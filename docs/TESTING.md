@@ -220,6 +220,17 @@ GST_TRACERS=leaks ./build/src/medial
 
 记录环境/分辨率/解码器；不把相对数据写成绝对承诺。
 
+### 8.1 seek/播放基准（手动，需显示器与素材）
+
+```sh
+meson compile -C build
+./build/tests/medial-bench-seek <file> --targets 45,10,50,20 --trials 2 --settle 3000
+./build/tests/medial-bench-seek <file> --steady-only --settle 3000   # 启动/CPU/RSS/掉帧
+./build/tests/medial-bench-seek <file> --targets 45,10,50,20 --burst  # seek 风暴
+```
+
+输出 `TRIAL`（每次 seek 的 `sent_us`/`target_buf_us`/`pos_us`/`stale`）与 `SUMMARY`（首帧、CPU、RSS、rendered/dropped、解码器、sink caps）。该工具不注册进 `meson test`，因为它依赖窗口、`gtk4paintablesink` 和本地素材。门槛与历史数据见 [PERFORMANCE.md](PERFORMANCE.md)。
+
 ---
 
 ## 9. 安装门禁（v1.0）
