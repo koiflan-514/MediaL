@@ -108,6 +108,13 @@ namespace MediaL {
         private Gtk.PopoverMenu? context_popover;
         private GLib.SimpleAction? previous_action;
         private GLib.SimpleAction? next_action;
+        private uint frame_tick_id = 0;
+        private int64 video_frame_trace_until = 0;
+        private Gdk.Paintable? traced_paintable = null;
+        private int64 wheel_seek_base_us = -1;
+        private int64 wheel_seek_accum_us = 0;
+        private uint wheel_seek_timeout_id = 0;
+        private int64 last_motion_show_us = 0;
 
         public MainWindow (Gtk.Application app,
                            Settings settings,
@@ -151,6 +158,15 @@ namespace MediaL {
          */
         public void set_video_paintable (Gdk.Paintable? paintable) {
             player_view.set_paintable (paintable);
+            if (UiUtils.tracing () && paintable != null
+                && paintable != traced_paintable) {
+                traced_paintable = paintable;
+                paintable.invalidate_contents.connect (() => {
+                    if (UiUtils.now_us () <= video_frame_trace_until) {
+                        UiUtils.trace ("video_frame");
+                    }
+                });
+            }
         }
 
         /**
@@ -386,6 +402,9 @@ namespace MediaL {
 
             controls.seek_requested.connect ((position_us) => {
                 player.seek (position_us);
+                video_frame_trace_until = UiUtils.now_us () + 3000000;
+                UiUtils.trace ("seek_player us=%s".printf (
+                    position_us.to_string ()));
                 show_osd (seek_osd_text (position_us));
                 show_controls ();
             });
@@ -423,6 +442,36 @@ namespace MediaL {
                     update_auto_hide ();
                 }
             });
+
+            // The seek slider reports the beginning and end of a pointer
+            // interaction so the window can keep the control bar visible and
+            // collect frame timings during real-device latency measurements.
+            controls.interaction_started.connect (() => {
+                cancel_hide_timer ();
+                start_frame_trace ();
+            });
+            controls.interaction_finished.connect (() => {
+                stop_frame_trace ();
+                show_controls ();
+            });
+        }
+
+        private void start_frame_trace () {
+            if (!UiUtils.tracing () || frame_tick_id != 0 || video_overlay == null) {
+                return;
+            }
+            frame_tick_id = video_overlay.add_tick_callback ((widget, clock) => {
+                UiUtils.trace ("frame");
+                return true;
+            });
+        }
+
+        private void stop_frame_trace () {
+            if (frame_tick_id == 0 || video_overlay == null) {
+                return;
+            }
+            video_overlay.remove_tick_callback (frame_tick_id);
+            frame_tick_id = 0;
         }
 
         private void connect_playlist_panel () {
@@ -462,6 +511,20 @@ namespace MediaL {
                     step_playlist (1);
                 }
             });
+
+            player_view.play_pause_requested.connect (() => {
+                toggle_playback ();
+            });
+            player_view.fullscreen_requested.connect (() => {
+                if (player.media_info != null) {
+                    toggle_fullscreen ();
+                }
+            });
+            player_view.mute_requested.connect (toggle_mute);
+            player_view.context_menu_requested.connect ((x, y) => {
+                show_context_menu ((int) x, (int) y);
+            });
+            player_view.scroll_requested.connect (on_video_scroll);
         }
 
         private void connect_player () {
@@ -548,6 +611,7 @@ namespace MediaL {
 
             action = make_action ("stop", null);
             action.activate.connect (() => {
+                cancel_wheel_seek ();
                 save_current_position ();
                 player.stop ();
             });
@@ -707,20 +771,55 @@ namespace MediaL {
 
         private void install_window_controllers () {
             var motion = new Gtk.EventControllerMotion ();
-            motion.enter.connect ((x, y) => show_controls ());
-            motion.motion.connect ((x, y) => show_controls ());
-            video_overlay.add_controller (motion);
-
-            var double_click = new Gtk.GestureClick ();
-            double_click.set_button (1);
-            double_click.pressed.connect ((n_press, x, y) => {
-                if (n_press == 2
-                    && player.media_info != null
-                    && player.state != PlayerState.IDLE) {
-                    toggle_fullscreen ();
+            motion.enter.connect ((x, y) => {
+                last_motion_show_us = UiUtils.now_us ();
+                show_controls ();
+            });
+            motion.motion.connect ((x, y) => {
+                // Resetting the auto-hide timer for every pointer event is
+                // wasteful (110+ events/s on a high-polling mouse). Showing
+                // and resetting at most every 150 ms keeps the bar visible
+                // while removing the timer churn from the motion path.
+                int64 now = UiUtils.now_us ();
+                if (!controls_revealer.get_reveal_child ()
+                    || now - last_motion_show_us >= 150000) {
+                    last_motion_show_us = now;
+                    show_controls ();
                 }
             });
-            player_view.add_controller (double_click);
+            video_overlay.add_controller (motion);
+
+            // Trace-only pointer positions in window coordinates. The
+            // benchmark aims the synthetic pointer with these values instead
+            // of guessing where the compositor placed the window.
+            if (UiUtils.tracing ()) {
+                var trace_motion = new Gtk.EventControllerMotion ();
+                trace_motion.enter.connect ((x, y) => {
+                    UiUtils.trace ("motion x=%d y=%d".printf ((int) x, (int) y));
+                });
+                trace_motion.motion.connect ((x, y) => {
+                    UiUtils.trace ("motion x=%d y=%d".printf ((int) x, (int) y));
+                });
+                ((Gtk.Widget) this).add_controller (trace_motion);
+
+                var trace_buttons = new Gtk.EventControllerLegacy ();
+                trace_buttons.event.connect ((event) => {
+                    var type = event.get_event_type ();
+                    if (type == Gdk.EventType.BUTTON_PRESS
+                        || type == Gdk.EventType.BUTTON_RELEASE) {
+                        var button = event as Gdk.ButtonEvent;
+                        if (button != null) {
+                            double bx, by;
+                            button.get_position (out bx, out by);
+                            UiUtils.trace ("button type=%d button=%u x=%d y=%d".printf (
+                                (int) type, button.get_button (),
+                                (int) bx, (int) by));
+                        }
+                    }
+                    return false;
+                });
+                ((Gtk.Widget) this).add_controller (trace_buttons);
+            }
 
             var escape = new Gtk.EventControllerKey ();
             // Focused header buttons and playlist rows can consume Escape
@@ -775,13 +874,6 @@ namespace MediaL {
                 return false;
             });
             ((Gtk.Widget) this).add_controller (menu_key);
-
-            var context_click = new Gtk.GestureClick ();
-            context_click.set_button (3);
-            context_click.pressed.connect ((n_press, x, y) => {
-                show_context_menu ((int) x, (int) y);
-            });
-            player_view.add_controller (context_click);
         }
 
         internal void show_context_menu (int x, int y) {
@@ -814,14 +906,75 @@ namespace MediaL {
             }
         }
 
+        private void append_track_items (GLib.Menu menu,
+                                         GLib.ListModel model,
+                                         string action_name) {
+            for (uint i = 0; i < model.get_n_items (); i++) {
+                var track = model.get_item (i) as TrackInfo;
+                if (track == null) {
+                    continue;
+                }
+                var item = new GLib.MenuItem (
+                    UiUtils.track_label (track), null);
+                item.set_action_and_target_value (
+                    action_name, new GLib.Variant.string (track.id));
+                menu.append_item (item);
+            }
+        }
+
+        /**
+         * Video context menu. Everything is action-based so the same
+         * operations stay reachable from the keyboard, the control bar and
+         * the shortcuts window. The Play/Pause label follows the current
+         * state and the track submenus are rebuilt for every opening because
+         * available streams change with the media.
+         */
         private GLib.Menu build_video_context_menu () {
             var menu = new GLib.Menu ();
 
             var playback = new GLib.Menu ();
-            playback.append (_("Play/Pause"), "win.toggle-playback");
+            playback.append (
+                player.state == PlayerState.PLAYING ? _("Pause") : _("Play"),
+                "win.toggle-playback");
             playback.append (_("Previous"), "win.previous");
             playback.append (_("Next"), "win.next");
+            playback.append (_("Stop"), "win.stop");
             menu.append_section (null, playback);
+
+            var seek = new GLib.Menu ();
+            seek.append (_("Back 5 Seconds"), "win.seek-back-5");
+            seek.append (_("Forward 5 Seconds"), "win.seek-forward-5");
+            seek.append (_("Go to Start"), "win.seek-start");
+            seek.append (_("Go to End"), "win.seek-end");
+            menu.append_section (null, seek);
+
+            var tracks = new GLib.Menu ();
+            var audio = new GLib.Menu ();
+            var automatic = new GLib.MenuItem (_("Automatic"), null);
+            automatic.set_action_and_target_value (
+                "win.audio-track", new GLib.Variant.string (""));
+            audio.append_item (automatic);
+            append_track_items (audio, player.audio_tracks, "win.audio-track");
+            if (player.audio_tracks.get_n_items () == 0) {
+                audio.append (_("No audio tracks were found."), null);
+            }
+            tracks.append_submenu (_("Audio Track"), audio);
+
+            var subtitles = new GLib.Menu ();
+            var off = new GLib.MenuItem (_("Off"), null);
+            off.set_action_and_target_value (
+                "win.subtitle-track", new GLib.Variant.string (""));
+            subtitles.append_item (off);
+            append_track_items (
+                subtitles, player.subtitle_tracks, "win.subtitle-track");
+            if (player.subtitle_tracks.get_n_items () == 0) {
+                subtitles.append (_("No subtitle tracks were found."), null);
+            }
+            subtitles.append (_("Load Subtitle…"), "win.load-subtitle");
+            subtitles.append (_("Clear Subtitle"), "win.clear-subtitle");
+            subtitles.append (_("Toggle Subtitles"), "win.toggle-subtitles");
+            tracks.append_submenu (_("Subtitles"), subtitles);
+            menu.append_section (null, tracks);
 
             var speed = new GLib.Menu ();
             double[] rates = { 0.5, 0.75, 1.0, 1.25, 1.5, 2.0 };
@@ -832,17 +985,21 @@ namespace MediaL {
                 speed.append_item (item);
             }
 
-            var tracks = new GLib.Menu ();
-            tracks.append (_("Audio Track…"), "win.audio-menu");
-            tracks.append (_("Toggle Subtitles"), "win.toggle-subtitles");
-            tracks.append (_("Subtitle Menu…"), "win.subtitle-menu");
-            tracks.append_submenu (_("Playback Speed"), speed);
-            menu.append_section (null, tracks);
-
             var view = new GLib.Menu ();
-            view.append (_("Media Information"), "win.media-info");
+            view.append (_("Toggle Playlist"), "win.toggle-playlist");
             view.append (_("Fullscreen"), "win.fullscreen");
+            if (player.media_info != null
+                && player.media_info.video_codec.length > 0) {
+                view.append (_("Take Screenshot"), "win.screenshot");
+            }
+            view.append (_("Media Information"), "win.media-info");
+            view.append_submenu (_("Playback Speed"), speed);
             menu.append_section (null, view);
+
+            var application = new GLib.Menu ();
+            application.append (_("Settings"), "win.settings");
+            application.append (_("Keyboard Shortcuts"), "win.shortcuts");
+            menu.append_section (null, application);
 
             return menu;
         }
@@ -908,20 +1065,35 @@ namespace MediaL {
             int added = 0;
             int rejected = 0;
             var uris = new GLib.SList<string> ();
+            var subtitle_uris = new GLib.SList<string> ();
 
             foreach (var file in file_list.get_files ()) {
                 if (file == null) {
                     continue;
                 }
-                if (!UiUtils.is_media_file (file)) {
+                if (UiUtils.is_media_file (file)) {
+                    accepted++;
+                    uris.append (file.get_uri ());
+                } else if (UiUtils.is_subtitle_file (file)) {
+                    subtitle_uris.append (file.get_uri ());
+                } else {
                     rejected++;
-                    continue;
                 }
-                accepted++;
-                uris.append (file.get_uri ());
             }
 
             if (accepted == 0) {
+                // Dropping a subtitle onto the video loads it for the
+                // current media; this is the mouse equivalent of
+                // "Load Subtitle…" and needs no second dialog.
+                if (subtitle_uris.length () > 0 && player.media_info != null) {
+                    if (subtitle_uris.length () > 1) {
+                        show_osd (_("Drop one subtitle file at a time."));
+                        return false;
+                    }
+                    player.load_subtitle (subtitle_uris.nth_data (0));
+                    show_osd (_("Subtitle loaded"));
+                    return true;
+                }
                 show_osd (_("Only media files can be played."));
                 return false;
             }
@@ -981,6 +1153,10 @@ namespace MediaL {
         }
 
         private void on_state_changed (PlayerState state) {
+            if (state == PlayerState.IDLE || state == PlayerState.ERROR
+                || state == PlayerState.ENDED) {
+                cancel_wheel_seek ();
+            }
             bool has_media = state != PlayerState.IDLE
                 && player.media_info != null;
             controls.set_state (state, has_media);
@@ -1240,6 +1416,7 @@ namespace MediaL {
             if (controls == null || video_overlay == null || header == null) {
                 return;
             }
+            UiUtils.trace ("layout_update");
 
             double text_scale = UiUtils.text_scale ();
 
@@ -1296,6 +1473,7 @@ namespace MediaL {
             }
             controls.set_available_width (video_width);
             controls.set_available_height (window_height);
+            controls.trace_seek_geometry (this);
 
             if (layout_root != null) {
                 layout_root.remove_css_class ("medial-compact");
@@ -1544,6 +1722,8 @@ namespace MediaL {
 
             bool keep_visible = player.state != PlayerState.PLAYING
                 || controls.has_open_popover ()
+                || context_popover != null
+                || wheel_seek_timeout_id != 0
                 || focus_in_controls ();
 
             if (keep_visible) {
@@ -1568,7 +1748,8 @@ namespace MediaL {
             if (initializing || player.state != PlayerState.PLAYING) {
                 return;
             }
-            if (controls.has_open_popover () || focus_in_controls ()) {
+            if (controls.has_open_popover () || context_popover != null
+                || wheel_seek_timeout_id != 0 || focus_in_controls ()) {
                 cancel_hide_timer ();
                 return;
             }
@@ -1580,6 +1761,7 @@ namespace MediaL {
                 hide_timeout_id = 0;
                 if (player.state != PlayerState.PLAYING
                     || controls.has_open_popover ()
+                    || context_popover != null
                     || focus_in_controls ()) {
                     return false;
                 }
@@ -1595,6 +1777,9 @@ namespace MediaL {
             queue_insets_update ();
             osd_label.set_text (text);
             osd_revealer.set_reveal_child (true);
+            if (UiUtils.tracing ()) {
+                UiUtils.trace ("osd %s".printf (text.replace ("\n", " ")));
+            }
 
             if (osd_timeout_id != 0) {
                 GLib.Source.remove (osd_timeout_id);
@@ -1695,6 +1880,20 @@ namespace MediaL {
                 return;
             }
 
+            // Double-clicking the row that is already playing should not
+            // reopen the file and lose the position; it is a no-op/resume.
+            if (index == playlist.current_index
+                && player.media_info != null
+                && player.media_info.uri == info.uri
+                && (player.state == PlayerState.PLAYING
+                    || player.state == PlayerState.PAUSED
+                    || player.state == PlayerState.BUFFERING)) {
+                playlist_panel.select ((uint) index);
+                player.play ();
+                show_osd (_("Playing"));
+                return;
+            }
+
             playlist.set_current (index);
             playlist_panel.select ((uint) index);
             open_uri_internal (info.uri, true);
@@ -1704,6 +1903,7 @@ namespace MediaL {
             if (uri == null || uri.length == 0) {
                 return;
             }
+            cancel_wheel_seek ();
 
             int existing = playlist.index_of_uri (uri);
             int index;
@@ -1792,6 +1992,85 @@ namespace MediaL {
             player.seek (target_us);
             show_osd (seek_osd_text (target_us));
             show_controls ();
+        }
+
+        private void cancel_wheel_seek () {
+            if (wheel_seek_timeout_id != 0) {
+                GLib.Source.remove (wheel_seek_timeout_id);
+                wheel_seek_timeout_id = 0;
+            }
+            wheel_seek_base_us = -1;
+            wheel_seek_accum_us = 0;
+        }
+
+        /**
+         * Mouse wheel over the video.
+         *
+         *   wheel              seek ±5 s
+         *   Shift + wheel      seek ±1 s (fine)
+         *   Ctrl + wheel       volume ±5 %
+         *
+         * Seek notches are accumulated for 80 ms and committed as one seek.
+         * A fast wheel flick therefore produces one accurate pipeline seek
+         * instead of a burst of expensive seeks that would make the picture
+         * and the slider lag behind each other.
+         */
+        private void on_video_scroll (double dx, double dy,
+                                      Gdk.ModifierType state) {
+            if (dy == 0 || player.media_info == null
+                || player.state == PlayerState.IDLE
+                || player.state == PlayerState.ERROR) {
+                return;
+            }
+
+            int direction = dy < 0 ? 1 : -1;
+            if ((state & Gdk.ModifierType.CONTROL_MASK) != 0) {
+                set_volume (player.volume + direction * 0.05);
+                return;
+            }
+
+            int64 step = (state & Gdk.ModifierType.SHIFT_MASK) != 0
+                ? 1000000 : 5000000;
+            if (wheel_seek_base_us < 0) {
+                wheel_seek_base_us = player.position_us;
+                wheel_seek_accum_us = 0;
+            }
+            wheel_seek_accum_us += direction * step;
+
+            int64 target = wheel_seek_base_us + wheel_seek_accum_us;
+            if (target < 0) {
+                target = 0;
+            }
+            if (player.duration_us > 0 && target > player.duration_us) {
+                target = player.duration_us;
+            }
+
+            show_osd (seek_osd_text (target));
+            show_controls ();
+
+            if (wheel_seek_timeout_id != 0) {
+                GLib.Source.remove (wheel_seek_timeout_id);
+            }
+            wheel_seek_timeout_id = GLib.Timeout.add (80, () => {
+                wheel_seek_timeout_id = 0;
+                if (player.media_info != null) {
+                    int64 commit = wheel_seek_base_us + wheel_seek_accum_us;
+                    if (commit < 0) {
+                        commit = 0;
+                    }
+                    if (player.duration_us > 0
+                        && commit > player.duration_us) {
+                        commit = player.duration_us;
+                    }
+                    player.seek (commit);
+                    video_frame_trace_until = UiUtils.now_us () + 3000000;
+                    UiUtils.trace ("seek_player us=%s".printf (
+                        commit.to_string ()));
+                }
+                wheel_seek_base_us = -1;
+                wheel_seek_accum_us = 0;
+                return false;
+            });
         }
 
         private string seek_osd_text (int64 position_us) {

@@ -17,6 +17,7 @@
 | [REQUIREMENTS.md](REQUIREMENTS.md) | 功能/非功能需求、硬解与双语验收标准、需求编号 | 开发、测试、评审 |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | 模块边界、依赖规则、GstPlay + gtk4paintablesink 数据流、线程与错误模型 | 开发、评审 |
 | [UI_DESIGN.md](UI_DESIGN.md) | 标准 GTK4 布局、状态、快捷键、拖放、无障碍、i18n 约束 | UI、开发、测试 |
+| [UI_INTERACTION.md](UI_INTERACTION.md) | 鼠标手势映射、进度条/seek 交互管线、修改前后真机测量数据 | UI、开发、测试 |
 | [UI_RESPONSIVE.md](UI_RESPONSIVE.md) | 响应式断点、控制栏收纳、播放列表覆盖/侧栏、对话框/全屏/状态页规则、无障碍与缩放验收、实现清单与截图 | UI、开发、测试 |
 | [ROADMAP.md](ROADMAP.md) | 里程碑、并行工作流、退出标准、风险门禁 | 负责人、所有人 |
 | [CODING_STYLE.md](CODING_STYLE.md) | Vala/GTK/GStreamer/Meson 风格、提交规范、评审清单 | 开发 |

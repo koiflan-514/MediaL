@@ -28,6 +28,7 @@ MediaL 是一个面向 Linux 桌面的开源多媒体播放器，使用 GTK4 与
 | [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) | 功能/非功能需求、硬解与双语验收标准 |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 模块边界、数据流、线程、错误模型 |
 | [docs/UI_DESIGN.md](docs/UI_DESIGN.md) | GTK4 布局、状态、快捷键、无障碍、i18n |
+| [docs/UI_INTERACTION.md](docs/UI_INTERACTION.md) | 鼠标手势、进度条/seek 管线、交互实测数据 |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | M0–v1.0 里程碑与并行工作流 |
 | [docs/CODING_STYLE.md](docs/CODING_STYLE.md) | Vala/GTK/GStreamer/Meson 规范 |
 | [docs/BUILD.md](docs/BUILD.md) | 依赖、构建、`gtk4paintablesink` 检测、安装 |

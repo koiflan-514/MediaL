@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: medial 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 00:29+0800\n"
+"POT-Creation-Date: 2026-12-07 01:53+0800\n"
 "PO-Revision-Date: 2026-12-07 00:00+0000\n"
 "Last-Translator: MediaL contributors\n"
 "Language-Team: English\n"
@@ -16,658 +16,692 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/ui/main-window.vala:185 src/ui/main-window.vala:186
-#: src/ui/shortcuts-window.vala:185 src/ui/shortcuts-window.vala:186
+#: src/ui/main-window.vala:201 src/ui/main-window.vala:202
+#: src/ui/shortcuts-window.vala:212 src/ui/shortcuts-window.vala:213
 msgid "Open File"
 msgstr "Open File"
 
-#: src/ui/main-window.vala:196 src/ui/main-window.vala:198
+#: src/ui/main-window.vala:212 src/ui/main-window.vala:214
 msgid "Main Menu"
 msgstr "Main Menu"
 
-#: src/ui/main-window.vala:205 src/ui/main-window.vala:207
-#: src/ui/controls.vala:239 src/ui/controls.vala:716
+#: src/ui/main-window.vala:221 src/ui/main-window.vala:223
+#: src/ui/controls.vala:295 src/ui/controls.vala:794
 #: src/ui/playlist-panel.vala:55 src/ui/shortcuts-window.vala:60
-#: src/ui/shortcuts-window.vala:177 src/ui/shortcuts-window.vala:180
+#: src/ui/shortcuts-window.vala:178 src/ui/shortcuts-window.vala:181
 msgid "Playlist"
 msgstr "Playlist"
 
-#: src/ui/main-window.vala:355 src/ui/main-window.vala:854
+#: src/ui/main-window.vala:371 src/ui/main-window.vala:1011
 msgid "Open…"
 msgstr "Open…"
 
-#: src/ui/main-window.vala:356 src/ui/controls.vala:683
+#: src/ui/main-window.vala:372 src/ui/main-window.vala:941
+#: src/ui/controls.vala:761
 msgid "Stop"
 msgstr "Stop"
 
-#: src/ui/main-window.vala:360 src/ui/main-window.vala:821
-#: src/ui/controls.vala:680
+#: src/ui/main-window.vala:376 src/ui/controls.vala:758
 msgid "Play/Pause"
 msgstr "Play/Pause"
 
-#: src/ui/main-window.vala:361 src/ui/main-window.vala:822
-#: src/ui/controls.vala:114 src/ui/controls.vala:681
+#: src/ui/main-window.vala:377 src/ui/main-window.vala:939
+#: src/ui/controls.vala:135 src/ui/controls.vala:759
 msgid "Previous"
 msgstr "Previous"
 
-#: src/ui/main-window.vala:362 src/ui/main-window.vala:823
-#: src/ui/player-view.vala:267 src/ui/controls.vala:123
-#: src/ui/controls.vala:682
+#: src/ui/main-window.vala:378 src/ui/main-window.vala:940
+#: src/ui/player-view.vala:391 src/ui/controls.vala:144
+#: src/ui/controls.vala:760
 msgid "Next"
 msgstr "Next"
 
-#: src/ui/main-window.vala:363 src/ui/main-window.vala:837
-#: src/ui/controls.vala:808 src/ui/shortcuts-window.vala:161
+#: src/ui/main-window.vala:379 src/ui/main-window.vala:975
+#: src/ui/controls.vala:886 src/ui/shortcuts-window.vala:162
 msgid "Toggle Subtitles"
 msgstr "Toggle Subtitles"
 
-#: src/ui/main-window.vala:367 src/ui/main-window.vala:874
-#: src/ui/shortcuts-window.vala:172
+#: src/ui/main-window.vala:383 src/ui/main-window.vala:989
+#: src/ui/main-window.vala:1031 src/ui/shortcuts-window.vala:173
 msgid "Toggle Playlist"
 msgstr "Toggle Playlist"
 
-#: src/ui/main-window.vala:368 src/ui/main-window.vala:844
-#: src/ui/main-window.vala:1620 src/ui/controls.vala:243
-#: src/ui/controls.vala:717 src/ui/controls.vala:1046
-#: src/ui/shortcuts-window.vala:169 src/ui/shortcuts-window.vala:170
+#: src/ui/main-window.vala:384 src/ui/main-window.vala:990
+#: src/ui/main-window.vala:1805 src/ui/controls.vala:299
+#: src/ui/controls.vala:795 src/ui/controls.vala:1220
+#: src/ui/shortcuts-window.vala:170 src/ui/shortcuts-window.vala:171
+#: src/ui/shortcuts-window.vala:189
 msgid "Fullscreen"
 msgstr "Fullscreen"
 
-#: src/ui/main-window.vala:369 src/ui/main-window.vala:843
-#: src/ui/controls.vala:720 src/ui/media-info-window.vala:47
+#: src/ui/main-window.vala:385 src/ui/main-window.vala:995
+#: src/ui/controls.vala:798 src/ui/media-info-window.vala:47
 #: src/ui/media-info-window.vala:61 src/ui/media-info-window.vala:82
-#: src/ui/shortcuts-window.vala:163
+#: src/ui/shortcuts-window.vala:164
 msgid "Media Information"
 msgstr "Media Information"
 
-#: src/ui/main-window.vala:373 src/ui/controls.vala:726
-#: src/ui/settings-window.vala:47 src/ui/settings-window.vala:67
-#: src/ui/settings-window.vala:94 src/ui/shortcuts-window.vala:187
+#: src/ui/main-window.vala:389 src/ui/main-window.vala:1000
+#: src/ui/controls.vala:804 src/ui/settings-window.vala:47
+#: src/ui/settings-window.vala:67 src/ui/settings-window.vala:94
+#: src/ui/shortcuts-window.vala:214
 msgid "Settings"
 msgstr "Settings"
 
-#: src/ui/main-window.vala:374 src/ui/main-window.vala:875
-#: src/ui/player-view.vala:119 src/ui/controls.vala:727
-#: src/ui/shortcuts-window.vala:35 src/ui/shortcuts-window.vala:66
-#: src/ui/shortcuts-window.vala:188
+#: src/ui/main-window.vala:390 src/ui/main-window.vala:1001
+#: src/ui/main-window.vala:1032 src/ui/player-view.vala:128
+#: src/ui/controls.vala:805 src/ui/shortcuts-window.vala:35
+#: src/ui/shortcuts-window.vala:67 src/ui/shortcuts-window.vala:215
 msgid "Keyboard Shortcuts"
 msgstr "Keyboard Shortcuts"
 
-#: src/ui/main-window.vala:375 src/ui/main-window.vala:876
-#: src/ui/controls.vala:728
+#: src/ui/main-window.vala:391 src/ui/main-window.vala:1033
+#: src/ui/controls.vala:806
 msgid "About MediaL"
 msgstr "About MediaL"
 
-#: src/ui/main-window.vala:376 src/ui/shortcuts-window.vala:189
+#: src/ui/main-window.vala:392 src/ui/shortcuts-window.vala:216
 msgid "Quit"
 msgstr "Quit"
 
-#: src/ui/main-window.vala:458 src/ui/main-window.vala:1645
-#: src/ui/main-window.vala:1650 src/ui/main-window.vala:1663
+#: src/ui/main-window.vala:507 src/ui/main-window.vala:1830
+#: src/ui/main-window.vala:1835 src/ui/main-window.vala:1848
+#: src/ui/main-window.vala:1893
 msgid "Playing"
 msgstr "Playing"
 
-#: src/ui/main-window.vala:510
+#: src/ui/main-window.vala:573
 msgid "Using software decoding"
 msgstr "Using software decoding"
 
-#: src/ui/main-window.vala:836
-msgid "Audio Track…"
-msgstr "Audio Track…"
+#: src/ui/main-window.vala:937 src/ui/controls.vala:926
+msgid "Pause"
+msgstr "Pause"
 
-#: src/ui/main-window.vala:838
-msgid "Subtitle Menu…"
-msgstr "Subtitle Menu…"
+#: src/ui/main-window.vala:937 src/ui/controls.vala:139
+#: src/ui/controls.vala:930 src/ui/playlist-panel.vala:428
+#: src/ui/shortcuts-window.vala:206
+msgid "Play"
+msgstr "Play"
 
-#: src/ui/main-window.vala:839 src/ui/controls.vala:198
-#: src/ui/controls.vala:705
+#: src/ui/main-window.vala:945
+msgid "Back 5 Seconds"
+msgstr "Back 5 Seconds"
+
+#: src/ui/main-window.vala:946
+msgid "Forward 5 Seconds"
+msgstr "Forward 5 Seconds"
+
+#: src/ui/main-window.vala:947 src/ui/shortcuts-window.vala:147
+msgid "Go to Start"
+msgstr "Go to Start"
+
+#: src/ui/main-window.vala:948 src/ui/shortcuts-window.vala:148
+msgid "Go to End"
+msgstr "Go to End"
+
+#: src/ui/main-window.vala:953 src/ui/main-window.vala:2148
+#: src/ui/controls.vala:650 src/ui/controls.vala:837
+#: src/ui/settings-window.vala:128
+msgid "Automatic"
+msgstr "Automatic"
+
+#: src/ui/main-window.vala:959 src/ui/controls.vala:674
+#: src/ui/controls.vala:853
+msgid "No audio tracks were found."
+msgstr "No audio tracks were found."
+
+#: src/ui/main-window.vala:961 src/ui/controls.vala:268
+#: src/ui/controls.vala:785
+msgid "Audio Track"
+msgstr "Audio Track"
+
+#: src/ui/main-window.vala:964 src/ui/controls.vala:693
+#: src/ui/controls.vala:866
+msgid "Off"
+msgstr "Off"
+
+#: src/ui/main-window.vala:971 src/ui/controls.vala:721
+#: src/ui/controls.vala:882
+msgid "No subtitle tracks were found."
+msgstr "No subtitle tracks were found."
+
+#: src/ui/main-window.vala:973 src/ui/controls.vala:734
+#: src/ui/controls.vala:884
+msgid "Load Subtitle…"
+msgstr "Load Subtitle…"
+
+#: src/ui/main-window.vala:974 src/ui/controls.vala:741
+#: src/ui/controls.vala:885
+msgid "Clear Subtitle"
+msgstr "Clear Subtitle"
+
+#: src/ui/main-window.vala:976 src/ui/controls.vala:281
+#: src/ui/controls.vala:787
+msgid "Subtitles"
+msgstr "Subtitles"
+
+#: src/ui/main-window.vala:993 src/ui/controls.vala:800
+#: src/ui/shortcuts-window.vala:174
+msgid "Take Screenshot"
+msgstr "Take Screenshot"
+
+#: src/ui/main-window.vala:996 src/ui/controls.vala:254
+#: src/ui/controls.vala:783
 msgid "Playback Speed"
 msgstr "Playback Speed"
 
-#: src/ui/main-window.vala:857
+#: src/ui/main-window.vala:1014
 msgid "No recent files"
 msgstr "No recent files"
 
-#: src/ui/main-window.vala:870
+#: src/ui/main-window.vala:1027
 msgid "Recent Files"
 msgstr "Recent Files"
 
-#: src/ui/main-window.vala:887
+#: src/ui/main-window.vala:1044
 msgid "Drop to play"
 msgstr "Drop to play"
 
-#: src/ui/main-window.vala:925
+#: src/ui/main-window.vala:1090
+msgid "Drop one subtitle file at a time."
+msgstr "Drop one subtitle file at a time."
+
+#: src/ui/main-window.vala:1094 src/ui/main-window.vala:2392
+msgid "Subtitle loaded"
+msgstr "Subtitle loaded"
+
+#: src/ui/main-window.vala:1097
 msgid "Only media files can be played."
 msgstr "Only media files can be played."
 
-#: src/ui/main-window.vala:954
+#: src/ui/main-window.vala:1126
 #, c-format
 msgid "%d file added to the playlist."
 msgid_plural "%d files added to the playlist."
 msgstr[0] "%d file added to the playlist."
 msgstr[1] "%d files added to the playlist."
 
-#: src/ui/main-window.vala:959
+#: src/ui/main-window.vala:1131
 msgid "Some files were ignored."
 msgstr "Some files were ignored."
 
-#: src/ui/main-window.vala:1002 src/backend/gst/gst-player-controller.vala:1615
+#: src/ui/main-window.vala:1178 src/backend/gst/gst-player-controller.vala:1615
 msgid "Playback failed."
 msgstr "Playback failed."
 
-#: src/ui/main-window.vala:1043
+#: src/ui/main-window.vala:1219
 #, c-format
 msgid "Resumed at %s"
 msgstr "Resumed at %s"
 
-#: src/ui/main-window.vala:1620 src/ui/controls.vala:1046
-#: src/ui/shortcuts-window.vala:171
+#: src/ui/main-window.vala:1805 src/ui/controls.vala:1220
+#: src/ui/shortcuts-window.vala:172
 msgid "Exit Fullscreen"
 msgstr "Exit Fullscreen"
 
-#: src/ui/main-window.vala:1640
+#: src/ui/main-window.vala:1825
 msgid "Paused"
 msgstr "Paused"
 
-#: src/ui/main-window.vala:1761
+#: src/ui/main-window.vala:1961
 msgid "Retrying with software decoding"
 msgstr "Retrying with software decoding"
 
-#: src/ui/main-window.vala:1798
+#: src/ui/main-window.vala:2077
 #, c-format
 msgid "Seek to %s"
 msgstr "Seek to %s"
 
-#: src/ui/main-window.vala:1807 src/ui/main-window.vala:1819
+#: src/ui/main-window.vala:2086 src/ui/main-window.vala:2098
 #, c-format
 msgid "Volume %d%%"
 msgstr "Volume %d%%"
 
-#: src/ui/main-window.vala:1817
+#: src/ui/main-window.vala:2096
 msgid "Muted"
 msgstr "Muted"
 
-#: src/ui/main-window.vala:1835
+#: src/ui/main-window.vala:2114
 #, c-format
 msgid "Playback speed %s"
 msgstr "Playback speed %s"
 
-#: src/ui/main-window.vala:1846 src/ui/main-window.vala:1858
-#: src/ui/main-window.vala:1886
+#: src/ui/main-window.vala:2125 src/ui/main-window.vala:2137
+#: src/ui/main-window.vala:2165
 msgid "Subtitles off"
 msgstr "Subtitles off"
 
-#: src/ui/main-window.vala:1857
+#: src/ui/main-window.vala:2136
 msgid "Subtitles on"
 msgstr "Subtitles on"
 
-#: src/ui/main-window.vala:1869 src/ui/controls.vala:572
-#: src/ui/controls.vala:759 src/ui/settings-window.vala:128
-msgid "Automatic"
-msgstr "Automatic"
-
-#: src/ui/main-window.vala:1872
+#: src/ui/main-window.vala:2151
 #, c-format
 msgid "Audio track: %s"
 msgstr "Audio track: %s"
 
-#: src/ui/main-window.vala:1889
+#: src/ui/main-window.vala:2168
 #, c-format
 msgid "Subtitles: %s"
 msgstr "Subtitles: %s"
 
-#: src/ui/main-window.vala:1941
+#: src/ui/main-window.vala:2220
 msgid "Playlist is empty"
 msgstr "Playlist is empty"
 
-#: src/ui/main-window.vala:1983 src/ui/main-window.vala:1989
+#: src/ui/main-window.vala:2262 src/ui/main-window.vala:2268
 msgid "Could not open the containing folder."
 msgstr "Could not open the containing folder."
 
-#: src/ui/main-window.vala:1999
+#: src/ui/main-window.vala:2278
 msgid "Path copied."
 msgstr "Path copied."
 
-#: src/ui/main-window.vala:2059
+#: src/ui/main-window.vala:2338 src/ui/shortcuts-window.vala:200
 msgid "Open Media"
 msgstr "Open Media"
 
-#: src/ui/main-window.vala:2060 src/ui/main-window.vala:2094
+#: src/ui/main-window.vala:2339 src/ui/main-window.vala:2373
 msgid "Open"
 msgstr "Open"
 
-#: src/ui/main-window.vala:2063
+#: src/ui/main-window.vala:2342
 msgid "Media files"
 msgstr "Media files"
 
-#: src/ui/main-window.vala:2088
+#: src/ui/main-window.vala:2367
 msgid "Open a media file before loading subtitles."
 msgstr "Open a media file before loading subtitles."
 
-#: src/ui/main-window.vala:2093
+#: src/ui/main-window.vala:2372 src/ui/shortcuts-window.vala:202
 msgid "Load Subtitle"
 msgstr "Load Subtitle"
 
-#: src/ui/main-window.vala:2097
+#: src/ui/main-window.vala:2376
 msgid "Subtitle files"
 msgstr "Subtitle files"
 
-#: src/ui/main-window.vala:2113
-msgid "Subtitle loaded"
-msgstr "Subtitle loaded"
-
-#: src/ui/main-window.vala:2131
+#: src/ui/main-window.vala:2410
 msgid "Open a media file before taking a screenshot."
 msgstr "Open a media file before taking a screenshot."
 
-#: src/ui/main-window.vala:2144
+#: src/ui/main-window.vala:2423
 #, c-format
 msgid "Screenshot saved to %s"
 msgstr "Screenshot saved to %s"
 
-#: src/ui/main-window.vala:2146
+#: src/ui/main-window.vala:2425
 msgid "Could not save the screenshot."
 msgstr "Could not save the screenshot."
 
-#: src/ui/main-window.vala:2173
+#: src/ui/main-window.vala:2452
 msgid "A lightweight, efficient multimedia player for GTK4."
 msgstr "A lightweight, efficient multimedia player for GTK4."
 
-#: src/ui/main-window.vala:2176
+#: src/ui/main-window.vala:2455
 msgid "Project Website"
 msgstr "Project Website"
 
-#: src/ui/main-window.vala:2192
+#: src/ui/main-window.vala:2471
 #, c-format
 msgid "Session: %s\n"
 msgstr "Session: %s\n"
 
-#: src/ui/main-window.vala:2192 src/ui/media-info-window.vala:270
+#: src/ui/main-window.vala:2471 src/ui/media-info-window.vala:270
 msgid "Unknown"
 msgstr "Unknown"
 
-#: src/ui/main-window.vala:2193
+#: src/ui/main-window.vala:2472
 #, c-format
 msgid "Application state: %s\n"
 msgstr "Application state: %s\n"
 
-#: src/ui/main-window.vala:2195
+#: src/ui/main-window.vala:2474
 #, c-format
 msgid "Hardware preference: %s\n"
 msgstr "Hardware preference: %s\n"
 
-#: src/ui/main-window.vala:2201 src/ui/main-window.vala:2203
-#: src/ui/main-window.vala:2205 src/ui/main-window.vala:2207
-#: src/ui/main-window.vala:2209
+#: src/ui/main-window.vala:2480 src/ui/main-window.vala:2482
+#: src/ui/main-window.vala:2484 src/ui/main-window.vala:2486
+#: src/ui/main-window.vala:2488
 msgid "Yes"
 msgstr "Yes"
 
-#: src/ui/main-window.vala:2201 src/ui/main-window.vala:2203
-#: src/ui/main-window.vala:2205 src/ui/main-window.vala:2207
-#: src/ui/main-window.vala:2209
+#: src/ui/main-window.vala:2480 src/ui/main-window.vala:2482
+#: src/ui/main-window.vala:2484 src/ui/main-window.vala:2486
+#: src/ui/main-window.vala:2488
 msgid "No"
 msgstr "No"
 
-#: src/ui/main-window.vala:2215
+#: src/ui/main-window.vala:2494
 #, c-format
 msgid "Duration: %s\n"
 msgstr "Duration: %s\n"
 
-#: src/ui/main-window.vala:2217
+#: src/ui/main-window.vala:2496
 #, c-format
 msgid "Container: %s\n"
 msgstr "Container: %s\n"
 
-#: src/ui/main-window.vala:2218
+#: src/ui/main-window.vala:2497
 #, c-format
 msgid "Video: %s %s\n"
 msgstr "Video: %s %s\n"
 
-#: src/ui/main-window.vala:2220
+#: src/ui/main-window.vala:2499
 #, c-format
 msgid "Audio: %s\n"
 msgstr "Audio: %s\n"
 
-#: src/ui/main-window.vala:2221
+#: src/ui/main-window.vala:2500
 #, c-format
 msgid "Decoder: %s (%s)\n"
 msgstr "Decoder: %s (%s)\n"
 
-#: src/ui/main-window.vala:2224 src/ui/settings-window.vala:315
+#: src/ui/main-window.vala:2503 src/ui/settings-window.vala:315
 msgid "hardware decoding"
 msgstr "hardware decoding"
 
-#: src/ui/main-window.vala:2225 src/ui/settings-window.vala:316
+#: src/ui/main-window.vala:2504 src/ui/settings-window.vala:316
 msgid "software decoding"
 msgstr "software decoding"
 
-#: src/ui/main-window.vala:2230
+#: src/ui/main-window.vala:2509
 #, c-format
 msgid "Error: %s\n"
 msgstr "Error: %s\n"
 
-#: src/ui/main-window.vala:2231
+#: src/ui/main-window.vala:2510
 #, c-format
 msgid "Message: %s\n"
 msgstr "Message: %s\n"
 
-#: src/ui/main-window.vala:2233
+#: src/ui/main-window.vala:2512
 #, c-format
 msgid "Details: %s\n"
 msgstr "Details: %s\n"
 
-#: src/ui/main-window.vala:2242
+#: src/ui/main-window.vala:2521
 msgid "Diagnostics copied."
 msgstr "Diagnostics copied."
 
-#: src/ui/main-window.vala:2272
+#: src/ui/main-window.vala:2551
 #, c-format
 msgid "Video output is unavailable: %s"
 msgstr "Video output is unavailable: %s"
 
-#: src/ui/player-view.vala:99
+#: src/ui/player-view.vala:108
 msgid "Open a media file to start"
 msgstr "Open a media file to start"
 
-#: src/ui/player-view.vala:106
+#: src/ui/player-view.vala:115
 msgid "Drag and drop files here, or press Ctrl+O to open them."
 msgstr "Drag and drop files here, or press Ctrl+O to open them."
 
-#: src/ui/player-view.vala:113 src/ui/playlist-panel.vala:257
+#: src/ui/player-view.vala:122 src/ui/playlist-panel.vala:261
 msgid "Open Media…"
 msgstr "Open Media…"
 
-#: src/ui/player-view.vala:153
+#: src/ui/player-view.vala:175
 msgid "Video output"
 msgstr "Video output"
 
-#: src/ui/player-view.vala:214
+#: src/ui/player-view.vala:337
 msgid "Opening…"
 msgstr "Opening…"
 
-#: src/ui/player-view.vala:231 src/ui/player-view.vala:498
+#: src/ui/player-view.vala:355 src/ui/player-view.vala:622
 msgid "Buffering…"
 msgstr "Buffering…"
 
-#: src/ui/player-view.vala:253
+#: src/ui/player-view.vala:377
 msgid "Playback finished"
 msgstr "Playback finished"
 
-#: src/ui/player-view.vala:262 src/ui/controls.vala:839
+#: src/ui/player-view.vala:386 src/ui/controls.vala:928
 msgid "Replay"
 msgstr "Replay"
 
-#: src/ui/player-view.vala:313 src/ui/ui-utils.vala:342
+#: src/ui/player-view.vala:437 src/ui/ui-utils.vala:378
 msgid "Playback failed"
 msgstr "Playback failed"
 
-#: src/ui/player-view.vala:330
+#: src/ui/player-view.vala:454
 msgid "Technical details"
 msgstr "Technical details"
 
-#: src/ui/player-view.vala:334
+#: src/ui/player-view.vala:458
 msgid "Retry"
 msgstr "Retry"
 
-#: src/ui/player-view.vala:339
+#: src/ui/player-view.vala:463
 msgid "Use Software Decoding"
 msgstr "Use Software Decoding"
 
-#: src/ui/player-view.vala:344
+#: src/ui/player-view.vala:468
 msgid "Open Another File…"
 msgstr "Open Another File…"
 
-#: src/ui/player-view.vala:348
+#: src/ui/player-view.vala:472
 msgid "Copy Diagnostics"
 msgstr "Copy Diagnostics"
 
-#: src/ui/player-view.vala:501
+#: src/ui/player-view.vala:625
 #, c-format
 msgid "Buffering… %d%%"
 msgstr "Buffering… %d%%"
 
-#: src/ui/controls.vala:118 src/ui/controls.vala:841
-#: src/ui/playlist-panel.vala:424
-msgid "Play"
-msgstr "Play"
-
-#: src/ui/controls.vala:131 src/ui/controls.vala:178
+#: src/ui/controls.vala:152 src/ui/controls.vala:234
 msgid "Position"
 msgstr "Position"
 
-#: src/ui/controls.vala:139 src/ui/controls.vala:140
+#: src/ui/controls.vala:160 src/ui/controls.vala:161
 msgid "Seek"
 msgstr "Seek"
 
-#: src/ui/controls.vala:170 src/ui/media-info-window.vala:202
+#: src/ui/controls.vala:226 src/ui/media-info-window.vala:202
 msgid "Duration"
 msgstr "Duration"
 
-#: src/ui/controls.vala:181 src/ui/controls.vala:1009 src/ui/controls.vala:1012
-#: src/ui/controls.vala:1015 src/ui/shortcuts-window.vala:155
+#: src/ui/controls.vala:237 src/ui/controls.vala:1183 src/ui/controls.vala:1186
+#: src/ui/controls.vala:1189 src/ui/shortcuts-window.vala:156
+#: src/ui/shortcuts-window.vala:192
 msgid "Mute"
 msgstr "Mute"
 
-#: src/ui/controls.vala:189 src/ui/controls.vala:190 src/ui/controls.vala:686
-#: src/ui/controls.vala:691 src/ui/controls.vala:693
+#: src/ui/controls.vala:245 src/ui/controls.vala:246 src/ui/controls.vala:764
+#: src/ui/controls.vala:769 src/ui/controls.vala:771
 msgid "Volume"
 msgstr "Volume"
 
-#: src/ui/controls.vala:212 src/ui/controls.vala:707
-msgid "Audio Track"
-msgstr "Audio Track"
-
-#: src/ui/controls.vala:225 src/ui/controls.vala:709
-msgid "Subtitles"
-msgstr "Subtitles"
-
-#: src/ui/controls.vala:248 src/ui/playlist-panel.vala:110
-#: src/ui/playlist-panel.vala:113
+#: src/ui/controls.vala:304 src/ui/playlist-panel.vala:112
+#: src/ui/playlist-panel.vala:115
 msgid "More"
 msgstr "More"
 
-#: src/ui/controls.vala:596 src/ui/controls.vala:775
-msgid "No audio tracks were found."
-msgstr "No audio tracks were found."
-
-#: src/ui/controls.vala:615 src/ui/controls.vala:788
-msgid "Off"
-msgstr "Off"
-
-#: src/ui/controls.vala:643 src/ui/controls.vala:804
-msgid "No subtitle tracks were found."
-msgstr "No subtitle tracks were found."
-
-#: src/ui/controls.vala:656 src/ui/controls.vala:806
-msgid "Load Subtitle…"
-msgstr "Load Subtitle…"
-
-#: src/ui/controls.vala:663 src/ui/controls.vala:807
-msgid "Clear Subtitle"
-msgstr "Clear Subtitle"
-
-#: src/ui/controls.vala:679 src/ui/shortcuts-window.vala:56
-#: src/ui/shortcuts-window.vala:136 src/ui/shortcuts-window.vala:148
+#: src/ui/controls.vala:757 src/ui/shortcuts-window.vala:56
+#: src/ui/shortcuts-window.vala:137 src/ui/shortcuts-window.vala:149
 msgid "Playback"
 msgstr "Playback"
 
-#: src/ui/controls.vala:703
+#: src/ui/controls.vala:781
 msgid "Tracks"
 msgstr "Tracks"
 
-#: src/ui/controls.vala:715 src/ui/shortcuts-window.vala:59
-#: src/ui/shortcuts-window.vala:167 src/ui/shortcuts-window.vala:174
+#: src/ui/controls.vala:793 src/ui/shortcuts-window.vala:59
+#: src/ui/shortcuts-window.vala:168 src/ui/shortcuts-window.vala:175
 msgid "View"
 msgstr "View"
 
-#: src/ui/controls.vala:722 src/ui/shortcuts-window.vala:173
-msgid "Take Screenshot"
-msgstr "Take Screenshot"
-
-#: src/ui/controls.vala:837
-msgid "Pause"
-msgstr "Pause"
-
-#: src/ui/controls.vala:1006
+#: src/ui/controls.vala:1180
 msgid "Unmute"
 msgstr "Unmute"
 
-#: src/ui/playlist-panel.vala:63 src/ui/playlist-panel.vala:65
-#: src/ui/playlist-panel.vala:102
+#: src/ui/playlist-panel.vala:61
+msgid "Single-click selects; double-click or Enter plays."
+msgstr "Single-click selects; double-click or Enter plays."
+
+#: src/ui/playlist-panel.vala:65 src/ui/playlist-panel.vala:67
+#: src/ui/playlist-panel.vala:104
 msgid "Add Media…"
 msgstr "Add Media…"
 
-#: src/ui/playlist-panel.vala:68 src/ui/playlist-panel.vala:71
-#: src/ui/playlist-panel.vala:103 src/ui/shortcuts-window.vala:179
+#: src/ui/playlist-panel.vala:70 src/ui/playlist-panel.vala:73
+#: src/ui/playlist-panel.vala:105 src/ui/shortcuts-window.vala:180
 msgid "Remove Selected Item"
 msgstr "Remove Selected Item"
 
-#: src/ui/playlist-panel.vala:80 src/ui/playlist-panel.vala:82
-#: src/ui/playlist-panel.vala:104 src/ui/playlist-panel.vala:430
+#: src/ui/playlist-panel.vala:82 src/ui/playlist-panel.vala:84
+#: src/ui/playlist-panel.vala:106 src/ui/playlist-panel.vala:434
 msgid "Move Up"
 msgstr "Move Up"
 
-#: src/ui/playlist-panel.vala:91 src/ui/playlist-panel.vala:93
-#: src/ui/playlist-panel.vala:105 src/ui/playlist-panel.vala:433
+#: src/ui/playlist-panel.vala:93 src/ui/playlist-panel.vala:95
+#: src/ui/playlist-panel.vala:107 src/ui/playlist-panel.vala:437
 msgid "Move Down"
 msgstr "Move Down"
 
-#: src/ui/playlist-panel.vala:117 src/ui/playlist-panel.vala:120
+#: src/ui/playlist-panel.vala:119 src/ui/playlist-panel.vala:122
 msgid "Close"
 msgstr "Close"
 
-#: src/ui/playlist-panel.vala:150
+#: src/ui/playlist-panel.vala:152
 msgid "Now Playing"
 msgstr "Now Playing"
 
-#: src/ui/playlist-panel.vala:252
+#: src/ui/playlist-panel.vala:188
+msgid "Double-click or press Enter to play"
+msgstr "Double-click or press Enter to play"
+
+#: src/ui/playlist-panel.vala:256
 msgid "The playlist is empty."
 msgstr "The playlist is empty."
 
-#: src/ui/playlist-panel.vala:427
+#: src/ui/playlist-panel.vala:431
 msgid "Remove"
 msgstr "Remove"
 
-#: src/ui/playlist-panel.vala:437
+#: src/ui/playlist-panel.vala:441
 msgid "Show in Files"
 msgstr "Show in Files"
 
-#: src/ui/playlist-panel.vala:440
+#: src/ui/playlist-panel.vala:444
 msgid "Copy Path"
 msgstr "Copy Path"
 
-#: src/ui/ui-utils.vala:231
+#: src/ui/ui-utils.vala:267
 #, c-format
 msgid "%s (%s)"
 msgstr "%s (%s)"
 
-#: src/ui/ui-utils.vala:238
+#: src/ui/ui-utils.vala:274
 #, c-format
 msgid "Track %s"
 msgstr "Track %s"
 
-#: src/ui/ui-utils.vala:246
+#: src/ui/ui-utils.vala:282
 #, c-format
 msgid "%s (default)"
 msgstr "%s (default)"
 
-#: src/ui/ui-utils.vala:264
+#: src/ui/ui-utils.vala:300
 msgid "English"
 msgstr "English"
 
-#: src/ui/ui-utils.vala:268
+#: src/ui/ui-utils.vala:304
 msgid "Chinese"
 msgstr "Chinese"
 
-#: src/ui/ui-utils.vala:271
+#: src/ui/ui-utils.vala:307
 msgid "Japanese"
 msgstr "Japanese"
 
-#: src/ui/ui-utils.vala:274
+#: src/ui/ui-utils.vala:310
 msgid "Korean"
 msgstr "Korean"
 
-#: src/ui/ui-utils.vala:278
+#: src/ui/ui-utils.vala:314
 msgid "French"
 msgstr "French"
 
-#: src/ui/ui-utils.vala:282
+#: src/ui/ui-utils.vala:318
 msgid "German"
 msgstr "German"
 
-#: src/ui/ui-utils.vala:285
+#: src/ui/ui-utils.vala:321
 msgid "Spanish"
 msgstr "Spanish"
 
-#: src/ui/ui-utils.vala:288
+#: src/ui/ui-utils.vala:324
 msgid "Russian"
 msgstr "Russian"
 
-#: src/ui/ui-utils.vala:291
+#: src/ui/ui-utils.vala:327
 msgid "Italian"
 msgstr "Italian"
 
-#: src/ui/ui-utils.vala:294
+#: src/ui/ui-utils.vala:330
 msgid "Portuguese"
 msgstr "Portuguese"
 
-#: src/ui/ui-utils.vala:297
+#: src/ui/ui-utils.vala:333
 msgid "Arabic"
 msgstr "Arabic"
 
-#: src/ui/ui-utils.vala:300
+#: src/ui/ui-utils.vala:336
 msgid "Hindi"
 msgstr "Hindi"
 
-#: src/ui/ui-utils.vala:304
+#: src/ui/ui-utils.vala:340
 msgid "Dutch"
 msgstr "Dutch"
 
-#: src/ui/ui-utils.vala:307
+#: src/ui/ui-utils.vala:343
 msgid "Polish"
 msgstr "Polish"
 
-#: src/ui/ui-utils.vala:310
+#: src/ui/ui-utils.vala:346
 msgid "Turkish"
 msgstr "Turkish"
 
-#: src/ui/ui-utils.vala:313
+#: src/ui/ui-utils.vala:349
 msgid "Ukrainian"
 msgstr "Ukrainian"
 
-#: src/ui/ui-utils.vala:316
+#: src/ui/ui-utils.vala:352
 msgid "Swedish"
 msgstr "Swedish"
 
-#: src/ui/ui-utils.vala:325
+#: src/ui/ui-utils.vala:361
 msgid "File not found"
 msgstr "File not found"
 
-#: src/ui/ui-utils.vala:327
+#: src/ui/ui-utils.vala:363
 msgid "Permission denied"
 msgstr "Permission denied"
 
-#: src/ui/ui-utils.vala:329
+#: src/ui/ui-utils.vala:365
 msgid "Unsupported format"
 msgstr "Unsupported format"
 
-#: src/ui/ui-utils.vala:331
+#: src/ui/ui-utils.vala:367
 msgid "Missing plugin"
 msgstr "Missing plugin"
 
-#: src/ui/ui-utils.vala:333
+#: src/ui/ui-utils.vala:369
 msgid "Video output unavailable"
 msgstr "Video output unavailable"
 
-#: src/ui/ui-utils.vala:335
+#: src/ui/ui-utils.vala:371
 msgid "Could not decode this media"
 msgstr "Could not decode this media"
 
-#: src/ui/ui-utils.vala:337
+#: src/ui/ui-utils.vala:373
 msgid "Video output failed"
 msgstr "Video output failed"
 
-#: src/ui/ui-utils.vala:339
+#: src/ui/ui-utils.vala:375
 msgid "Network error"
 msgstr "Network error"
 
@@ -813,68 +847,130 @@ msgstr "Current decoder: unknown"
 msgid "Current decoder: %s (%s)"
 msgstr "Current decoder: %s (%s)"
 
-#: src/ui/shortcuts-window.vala:57 src/ui/shortcuts-window.vala:151
-#: src/ui/shortcuts-window.vala:156
+#: src/ui/shortcuts-window.vala:57 src/ui/shortcuts-window.vala:152
+#: src/ui/shortcuts-window.vala:157
 msgid "Volume and Speed"
 msgstr "Volume and Speed"
 
-#: src/ui/shortcuts-window.vala:58 src/ui/shortcuts-window.vala:159
-#: src/ui/shortcuts-window.vala:164
+#: src/ui/shortcuts-window.vala:58 src/ui/shortcuts-window.vala:160
+#: src/ui/shortcuts-window.vala:165
 msgid "Tracks and Subtitles"
 msgstr "Tracks and Subtitles"
 
-#: src/ui/shortcuts-window.vala:61 src/ui/shortcuts-window.vala:183
-#: src/ui/shortcuts-window.vala:190
+#: src/ui/shortcuts-window.vala:61 src/ui/shortcuts-window.vala:184
+#: src/ui/shortcuts-window.vala:207
+msgid "Mouse"
+msgstr "Mouse"
+
+#: src/ui/shortcuts-window.vala:62 src/ui/shortcuts-window.vala:210
+#: src/ui/shortcuts-window.vala:217
 msgid "Application"
 msgstr "Application"
 
-#: src/ui/shortcuts-window.vala:138 src/ui/shortcuts-window.vala:139
+#: src/ui/shortcuts-window.vala:139 src/ui/shortcuts-window.vala:140
+#: src/ui/shortcuts-window.vala:187
 msgid "Play / Pause"
 msgstr "Play / Pause"
 
-#: src/ui/shortcuts-window.vala:140
+#: src/ui/shortcuts-window.vala:141
 msgid "Previous Item"
 msgstr "Previous Item"
 
-#: src/ui/shortcuts-window.vala:141
+#: src/ui/shortcuts-window.vala:142
 msgid "Next Item"
 msgstr "Next Item"
 
-#: src/ui/shortcuts-window.vala:142
+#: src/ui/shortcuts-window.vala:143
 msgid "Seek Backward 5 Seconds"
 msgstr "Seek Backward 5 Seconds"
 
-#: src/ui/shortcuts-window.vala:143
+#: src/ui/shortcuts-window.vala:144
 msgid "Seek Forward 5 Seconds"
 msgstr "Seek Forward 5 Seconds"
 
-#: src/ui/shortcuts-window.vala:144
+#: src/ui/shortcuts-window.vala:145
 msgid "Seek Backward 1 Second"
 msgstr "Seek Backward 1 Second"
 
-#: src/ui/shortcuts-window.vala:145
+#: src/ui/shortcuts-window.vala:146
 msgid "Seek Forward 1 Second"
 msgstr "Seek Forward 1 Second"
 
-#: src/ui/shortcuts-window.vala:146
-msgid "Go to Start"
-msgstr "Go to Start"
-
-#: src/ui/shortcuts-window.vala:147
-msgid "Go to End"
-msgstr "Go to End"
-
-#: src/ui/shortcuts-window.vala:153
+#: src/ui/shortcuts-window.vala:154
 msgid "Volume Up"
 msgstr "Volume Up"
 
-#: src/ui/shortcuts-window.vala:154
+#: src/ui/shortcuts-window.vala:155
 msgid "Volume Down"
 msgstr "Volume Down"
 
-#: src/ui/shortcuts-window.vala:162
+#: src/ui/shortcuts-window.vala:163
 msgid "Audio Track Menu"
 msgstr "Audio Track Menu"
+
+#: src/ui/shortcuts-window.vala:186
+msgid "Left Click"
+msgstr "Left Click"
+
+#: src/ui/shortcuts-window.vala:188
+msgid "Double Click"
+msgstr "Double Click"
+
+#: src/ui/shortcuts-window.vala:190
+msgid "Right Click"
+msgstr "Right Click"
+
+#: src/ui/shortcuts-window.vala:191
+msgid "Context Menu"
+msgstr "Context Menu"
+
+#: src/ui/shortcuts-window.vala:192
+msgid "Middle Click"
+msgstr "Middle Click"
+
+#: src/ui/shortcuts-window.vala:193
+msgid "Wheel Up / Down"
+msgstr "Wheel Up / Down"
+
+#: src/ui/shortcuts-window.vala:194
+msgid "Seek Forward / Backward 5 Seconds"
+msgstr "Seek Forward / Backward 5 Seconds"
+
+#: src/ui/shortcuts-window.vala:195
+msgid "Shift + Wheel"
+msgstr "Shift + Wheel"
+
+#: src/ui/shortcuts-window.vala:196
+msgid "Seek Forward / Backward 1 Second"
+msgstr "Seek Forward / Backward 1 Second"
+
+#: src/ui/shortcuts-window.vala:197
+msgid "Ctrl + Wheel"
+msgstr "Ctrl + Wheel"
+
+#: src/ui/shortcuts-window.vala:198
+msgid "Volume Up / Down 5%"
+msgstr "Volume Up / Down 5%"
+
+#: src/ui/shortcuts-window.vala:199
+msgid "Drag and Drop"
+msgstr "Drag and Drop"
+
+#: src/ui/shortcuts-window.vala:201
+msgid "Drop a Subtitle File"
+msgstr "Drop a Subtitle File"
+
+#: src/ui/shortcuts-window.vala:203
+msgid "Playlist Single Click"
+msgstr "Playlist Single Click"
+
+#: src/ui/shortcuts-window.vala:204
+msgid "Select Only"
+msgstr "Select Only"
+
+#: src/ui/shortcuts-window.vala:205
+msgid "Playlist Double Click"
+msgstr "Playlist Double Click"
 
 #: src/backend/gst/gst-player-controller.vala:297
 msgid "GStreamer has not been initialized."
@@ -1189,6 +1285,18 @@ msgid ""
 msgstr ""
 "Most recently opened media URIs, newest first. This is a convenience list, "
 "not a media library index."
+
+#~ msgid "Seek Backward / Forward 5 Seconds"
+#~ msgstr "Seek Backward / Forward 5 Seconds"
+
+#~ msgid "Seek Backward / Forward 1 Second"
+#~ msgstr "Seek Backward / Forward 1 Second"
+
+#~ msgid "Audio Track…"
+#~ msgstr "Audio Track…"
+
+#~ msgid "Subtitle Menu…"
+#~ msgstr "Subtitle Menu…"
 
 #~ msgid "Screenshots are not available with this backend."
 #~ msgstr "Screenshots are not available with this backend."

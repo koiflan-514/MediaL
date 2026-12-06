@@ -48,6 +48,21 @@
 ### 2.2 视频区
 
 - 黑底 `Gtk.Picture`，`ContentFit.CONTAIN`；不添加阴影/圆角/半透明卡片。
+鼠标手势（完整实现约束与测量见 [UI_INTERACTION.md](UI_INTERACTION.md)）：
+
+| 操作 | 行为 | 键盘等价 |
+| --- | --- | --- |
+| 左键单击 | 播放 / 暂停（等待 `min(400, max(120, 系统双击间隔+20))` ms，避免与双击冲突） | `Space` / `K` |
+| 左键双击 | 全屏 / 退出全屏；不触发单击动作 | `F` / `F11` / `Esc` |
+| 右键单击 | 上下文菜单 | `Menu` / `Shift+F10` |
+| 中键单击 | 静音 / 取消静音 | `M` |
+| 滚轮上 / 下 | 前进 / 后退 5 s | `Right` / `Left` |
+| `Shift+滚轮` | 前进 / 后退 1 s | `Shift+Right/Left` |
+| `Ctrl+滚轮` | 音量 +5% / −5% | `Up` / `Down` |
+
+- 空状态、EOS、错误页上的真实按钮优先响应；落在按钮上的点击不再触发视频区单击/双击。
+- 黑边（letterbox/pillarbox）区域与画面同样可点击；非交互覆盖层必须输入透明。
+- 滚轮 seek 在 80 ms 窗口内累积，一次连续滚动只提交一次 seek；OSD 立即显示目标时间。
 - 空状态：图标 + “打开媒体文件开始播放” + “拖放文件到此处，或按 Ctrl+O”。
 - 播放中：画面；控件 2.5 s 后自动淡出。
 - 暂停：保留最后一帧；中央短暂显示播放图标。
@@ -56,7 +71,18 @@
 ### 2.3 控制栏
 
 - 顺序：上一项、播放/暂停、下一项、当前位置、进度条、总时长、静音、音量、列表、全屏。
-- 进度条使用 `Gtk.Scale`；拖动只更新预览时间，释放才 seek。
+- 进度条使用 `Gtk.Scale`；交互契约与验收阈值：
+  1. 按下后进入拖动状态，拖动中**只**更新滑块、当前位置文字和 OSD 预览，不调用后端 seek；
+  2. 释放时提交**恰好一次** seek（释放路径无 250 ms 拖动中途去抖）；键盘/滚轮没有释放事件，
+     使用 120 ms 去抖后提交一次；
+  3. 按住期间位置回调不得改写滑块；提交后 1.2 s 内、与目标偏差 > 750 ms 的陈旧位置不得显示，
+     与目标接近（≤ 750 ms）且已过 120 ms 才恢复跟随；
+  4. UI 侧“释放 → 提交 seek”≤ 5 ms，“释放 → GstPlay seek 调用返回”≤ 50 ms；拖动期间
+     frame p95 ≤ 20 ms、单次最大 ≤ 34 ms、> 25 ms 帧 ≤ 2 次/场景；后端 seek 到首帧
+     （GstPlay 调用本身 0.49–3.19 ms，首帧 3/14/119/188 ms，见 language evaluation f8880d6）
+     不在 UI 门禁内；
+  5. 方向键步进 1 s，PageUp/PageDown 5 s；打开/停止/错误/结束清空 pending 与 hold；
+  6. 位置回调按后端节奏到达，但只有显示文本变化才重排；sensitivity 仅在可 seek 性变化时更新。
 - 时间使用等宽数字；未知显示 `--:--`；超过 1 小时用 `H:MM:SS`。
 - 音量用 `Gtk.Scale`（0–100%），旁设静音按钮并记住原音量。
 - 窗口宽度 < 720 px 时，把字幕/音轨/倍速收进“更多”菜单。
@@ -99,9 +125,9 @@
 
 ## 4. OSD、自动隐藏与全屏
 
-- **自动隐藏**：播放中指针静止 2.5 s 后淡出控制栏；鼠标进入、焦点在控制栏、Popover 打开、暂停/缓冲/错误时保持可见。
+- **自动隐藏**：播放中指针静止 2.5 s 后淡出控制栏；鼠标进入/移动（节流 150 ms）、焦点在控制栏、Popover/上下文菜单打开、滚轮 seek 累积、暂停/缓冲/错误时保持可见。
 - **OSD**：音量、seek 目标、倍速、轨道切换显示 1.5–2 s；位置更新不触发 OSD。
-- **全屏**：`F11`/双击进入，`Esc` 退出；隐藏 HeaderBar；退出恢复原尺寸/最大化；不持久化全屏状态。
+- **全屏**：`F11`/双击视频区进入，`Esc` 退出；隐藏 HeaderBar；退出恢复原尺寸/最大化；不持久化全屏状态。双击不会同时触发单击的播放/暂停。
 - **动画**：尊重 `gtk-enable-animations=false`；不以动画表达唯一状态。
 - **字幕安全区**：OSD/控制栏不长期遮挡底部字幕。
 
@@ -123,6 +149,9 @@
 | `Ctrl+,` | 设置 | `F1` | 快捷键窗口 |
 | `Delete` | 移除选中项 | `Ctrl+Q` | 退出 |
 
+鼠标手势与等价按键见 [UI_INTERACTION.md](UI_INTERACTION.md) 第 1 节，`Gtk.ShortcutsWindow` 的
+“Mouse” 页同步列出。
+
 约束：
 - 快捷键冲突时以 GTK 默认行为为准，并在 ShortcutsWindow 中说明。
 - 文本输入框获得焦点时，单字母快捷键不劫持输入。
@@ -135,6 +164,7 @@
 - 整个窗口一个 `Gtk.DropTarget`（`Gdk.FileList`，`COPY`）。
 - 单文件：立即打开。
 - 多文件：首个播放，其余入列；播放中全部追加，OSD “已添加 N 项”。
+- 字幕文件：拖到窗口为当前媒体加载外挂字幕（一次一个）；无当前媒体时按非媒体拒绝。
 - 文件夹、非 `file://`、非媒体扩展名：拒绝并提示。
 - 拖入时加 CSS class + “松开以播放”；MVP 不做拖出或行间排序。
 
@@ -144,7 +174,7 @@
 
 使用 `Gio.Menu` + `Gtk.PopoverMenu` + `Gio.SimpleAction`（`win.*`/`app.*`），支持右键与键盘 Menu 键。
 
-- 视频区：播放/暂停、上一项/下一项、音轨、字幕、倍速、截图、媒体信息、全屏。
+- 视频区：播放/暂停、上一项/下一项、停止、后退/前进 5 秒、音轨、字幕（关闭/轨道/加载/清除/开关）、播放列表、全屏、截图、媒体信息、倍速、设置、快捷键。菜单项全部绑定 `win.*` 动作，标签随播放状态和实际轨道动态生成。
 - 列表行：播放、移除、上移、下移、在文件管理器中显示、复制路径。
 - 空视频区：打开、最近文件、显示列表、快捷键、关于。
 - 未实现项隐藏，不放“递归播放文件夹”等范围外功能。
@@ -206,13 +236,13 @@
 | 控制栏 | `src/ui/controls.vala` | 已有（请求信号，未接真实播放） |
 | 播放列表 | `src/ui/playlist-panel.vala` | 已有（`ListView` + `GListModel`） |
 | 设置窗口 | 未创建 | M2 |
-| 快捷键窗口 | 未创建，仅有少量 accel | M2 |
-| OSD/自动隐藏 | 未实现 | M2 |
-| 拖放 | 未实现 | M1/M2 |
+| 快捷键窗口 | `src/ui/shortcuts-window.vala`（含 Mouse 页） | 已有 |
+| OSD/自动隐藏 | `src/ui/main-window.vala` | 已有 |
+| 拖放 | `src/ui/main-window.vala`（媒体 + 字幕） | 已有 |
 | 真实视频 | 未实现 | M1 |
 
 ---
 
 ## English summary
 
-MediaL uses pure GTK4 (`HeaderBar`, `Overlay`, `Picture`, `Revealer`, `ListView`, `Popover`, `ShortcutsWindow`) and defers libadwaita. The main window is video-first: a black `Gtk.Picture` with overlaid controls, an optional right-side playlist revealer and a native header bar. Seven playback states (idle, opening, playing, paused, buffering, ended, error) have defined visuals and available actions. Controls auto-hide after 2.5 seconds but stay visible when focused, paused, buffering or in error; fullscreen hides the header bar. The shortcut table covers playback, seek, volume, tracks, subtitles, playlist, fullscreen, open and quit. Accessibility requires labels, keyboard reachability, visible focus, non-color-only state, high-contrast support and Orca checks. English source strings plus a complete `zh_CN` catalog, explicit translation coverage and layout checks at 100/125/200% are mandatory.
+MediaL uses pure GTK4 (`HeaderBar`, `Overlay`, `Picture`, `Revealer`, `ListView`, `Popover`, `ShortcutsWindow`) and defers libadwaita. The main window is video-first: a black `Gtk.Picture` with overlaid controls, an optional right-side playlist revealer and a native header bar. Seven playback states (idle, opening, playing, paused, buffering, ended, error) have defined visuals and available actions. Controls auto-hide after 2.5 seconds but stay visible when focused, paused, buffering or in error; fullscreen hides the header bar. The shortcut table covers playback, seek, volume, tracks, subtitles, playlist, fullscreen, open and quit. Mouse input mirrors every keyboard action: click to play/pause, double-click fullscreen, right-click context menu, middle-click mute, wheel seek (Shift fine, Ctrl volume), drag-and-drop media or subtitles, and playlist single-click select / double-click play. The seek slider previews during drag, emits exactly one seek on release, suppresses stale backend positions that would snap the thumb back, and keeps frame pacing smooth (see UI_INTERACTION.md for before/after measurements). Accessibility requires labels, keyboard reachability, visible focus, non-color-only state, high-contrast support and Orca checks. English source strings plus a complete `zh_CN` catalog, explicit translation coverage and layout checks at 100/125/200% are mandatory.
