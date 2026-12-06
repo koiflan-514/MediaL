@@ -180,6 +180,9 @@ GStreamer pipeline（解复用、解码、preroll、sink 呈现）决定，实�
 - 播放列表行增加可访问描述“双击或按 Enter 播放”，标题栏 tooltip 说明单击只选中。
 - 进度条仍是标准 `Gtk.Scale`：屏幕阅读器可读写，方向键步进 1 s，PageUp/PageDown 步进 5 s。
 - 自动隐藏只在 `PLAYING` 生效；暂停、缓冲、错误、结束、打开中保持可见。
+- 响应式：鼠标语义不随断点变化；窄屏下右键菜单按内容自适应并受窗口约束（目标上限
+  `min(360, 窗口宽-32)`），控制栏两行布局不影响滚轮/中键/双击。布局规则见
+  [UI_RESPONSIVE.md](UI_RESPONSIVE.md) §4.5。
 
 ---
 

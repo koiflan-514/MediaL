@@ -277,12 +277,22 @@ if required > available_width and level != compact:
 
 - 未知时长显示 `--:--`；超过 1 小时用 `H:MM:SS`。
 - 合并时间 label 使用 `numeric`，`max-width-chars` 按内容设置，不要两个固定 `width_chars(7)` 把宽度锁死；200% 下总宽度会翻倍。
-- seek 拖动预览只更新当前位置文字；释放才提交 seek（现有行为保留）。
+- seek 交互在任何断点下语义一致：拖动只更新预览（滑块、当前位置、OSD），释放提交一次 seek；
+  键盘/滚轮 120 ms 去抖；按住期间位置回调不改写滑块；提交后短暂抑制远离目标的陈旧位置。
+  验收阈值见 [UI_DESIGN.md](UI_DESIGN.md) §2.3 与 [TESTING.md](TESTING.md) §6.1。
 
 ### 4.5 触控/指针
 
 - 不引入移动端优先布局，但 Compact 下按钮最小点击区 32×32（100%）/ 40×40（200%）。
 - 控制栏的 10 px 上下 margin 在 Compact 改为 6 px；左右 12 px 改为 8 px。
+- 鼠标手势不受断点影响：视频区单击播放/暂停、双击全屏、右键菜单、中键静音、滚轮 seek/音量、
+  中键与拖放在 Expanded/Medium/Compact 行为相同；不得把鼠标-only 功能随布局收纳隐藏。
+- 单击等待双击间隔（系统 `gtk-double-click-time + 20 ms`，限制 120–400 ms）在所有宽度一致；
+  Compact 下双击全屏仍可用。
+- 视频区手势覆盖 `ContentFit.CONTAIN` 的实际区域（含黑边）；占位/spinner 等非交互覆盖层
+  `can-target=false`，EOS/错误页按钮优先获得点击。
+- 右键菜单与子菜单宽度不超过 `min(360, 窗口宽-32)`，过高时滚动；菜单打开或滚轮 seek 累积期间
+  控制栏保持可见；Compact 下菜单不得超出窗口或遮挡到无法关闭。
 
 ---
 
@@ -311,7 +321,8 @@ if required > available_width and level != compact:
 - 用 `Gtk.Overlay` 把播放列表覆盖在视频区右侧：`halign=END`，宽度 `min(320, content_width - 48)`；Compact 下宽度 `content_width`（全宽 sheet）。
 - 加半透明遮罩（scrim）和关闭按钮；点击遮罩、按 `Esc`、再次点列表按钮都关闭。
 - 覆盖层打开时，控制栏仍在视频下方，但被列表覆盖；列表关闭后焦点回到列表按钮。
-- Compact 下双击/Enter 播放列表项后自动关闭覆盖层；Expanded 下保持打开。
+- 所有断点下均为“单击仅选中、双击/Enter 播放”；Compact 下双击/Enter 播放列表项后自动关闭覆盖层，
+  Expanded 下保持打开。双击当前项是继续播放，不重新打开文件。
 - 覆盖层不能参与窗口最小宽度：`PlaylistPanel` 不能对外提供 300 px 的 minimum；用 `Gtk.ScrolledWindow` + 宽度约束，父容器设置 `set_size_request(-1, -1)`，由覆盖层分配宽度。
 - 切换断点时：侧栏 ↔ 覆盖层转换不丢选中项、滚动位置和当前播放标记。
 
@@ -347,7 +358,8 @@ if required > available_width and level != compact:
 ### 7.4 OSD
 
 - 位置：水平居中，底部偏移 = 控制栏实际高度 + 12 px（不是固定 96）；最大宽度 `min(480, content_width - 32)`，`wrap=true`。
-- 时长 1.5–2 s；seek 预览可以更短；位置更新不触发 OSD。
+- 时长 1.5–2 s；seek 预览可以更短；位置更新不触发 OSD。拖动时 OSD 按显示秒去重（不逐像素重排），
+  滚轮 seek 目标立即显示，待 80 ms 累积窗口结束后只提交一次 pipeline seek。
 - EOS 时中央已有“播放完毕”卡片，**不再显示同名 OSD**；错误/缓冲用状态页/overlay 表达，OSD 只做短提示。
 - 全屏下 OSD 不得与底部控制栏重叠；200% 下 OSD 文字变大，偏移按实际高度计算。
 - 无障碍：OSD 不是唯一状态表达；见 §13。
