@@ -13,6 +13,11 @@ namespace MediaL {
      * needed to avoid feeding a position update back into a seek, to keep the
      * seek preview separate from the committed seek, and to build the
      * rate/audio/subtitle menus from the backend-neutral track models.
+     *
+     * The bar has two layout rows. Expanded/Medium use a single row with all
+     * controls; Compact moves the seek slider to its own row and hides the
+     * secondary controls. Everything that is hidden stays reachable through
+     * the "More" popover, so no action becomes mouse-only.
      */
     public class Controls : Gtk.Box {
         public signal void play_requested ();
@@ -31,6 +36,9 @@ namespace MediaL {
         public signal void clear_subtitle_requested ();
         public signal void menu_active_changed ();
 
+        private Gtk.Box primary_row;
+        private Gtk.Box seek_row;
+        private Gtk.Label compact_time_label;
         private Gtk.Button play_button;
         private Gtk.Button previous_button;
         private Gtk.Button next_button;
@@ -38,14 +46,19 @@ namespace MediaL {
         private Gtk.Label position_label;
         private Gtk.Label duration_label;
         private Gtk.Scale volume_scale;
+        private Gtk.Scale compact_volume_scale;
         private Gtk.Button mute_button;
         private Gtk.Button playlist_button;
         private Gtk.Button fullscreen_button;
+        private Gtk.Separator tools_separator;
 
         private Gtk.MenuButton rate_button;
         private Gtk.MenuButton audio_button;
         private Gtk.MenuButton subtitle_button;
         private Gtk.MenuButton more_button;
+        private Gtk.MenuButton more_rate_button;
+        private Gtk.MenuButton more_audio_button;
+        private Gtk.MenuButton more_subtitle_button;
         private Gtk.Popover rate_popover;
         private Gtk.Popover audio_popover;
         private Gtk.Popover subtitle_popover;
@@ -54,6 +67,10 @@ namespace MediaL {
         private Gtk.Box audio_box;
         private Gtk.Box subtitle_box;
         private Gtk.Box more_box;
+        private Gtk.ScrolledWindow rate_scroll;
+        private Gtk.ScrolledWindow audio_scroll;
+        private Gtk.ScrolledWindow subtitle_scroll;
+        private Gtk.ScrolledWindow more_scroll;
         private Gtk.Button screenshot_button;
 
         private GLib.ListModel? audio_model;
@@ -65,8 +82,11 @@ namespace MediaL {
         private bool navigation_previous = false;
         private bool navigation_next = false;
         private bool has_open_menu = false;
+        private LayoutLevel level = LayoutLevel.EXPANDED;
+        private int available_height = 600;
 
         private bool updating = false;
+        private bool syncing_compact_volume = false;
         private bool interacting = false;
         private bool seek_pending = false;
         private int64 pending_seek_us = 0;
@@ -76,13 +96,19 @@ namespace MediaL {
         private PlayerState state = PlayerState.IDLE;
 
         public Controls () {
-            Object (orientation: Gtk.Orientation.HORIZONTAL, spacing: 8);
+            Object (orientation: Gtk.Orientation.VERTICAL, spacing: 4);
             set_margin_top (10);
             set_margin_bottom (10);
             set_margin_start (12);
             set_margin_end (12);
             add_css_class ("toolbar");
             add_css_class ("medial-controls");
+
+            primary_row = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 8);
+            primary_row.add_css_class ("medial-controls-row");
+            seek_row = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 8);
+            seek_row.add_css_class ("medial-seek-row");
+            seek_row.set_visible (false);
 
             previous_button = make_icon_button (
                 "media-skip-backward-symbolic", _("Previous"));
@@ -99,7 +125,8 @@ namespace MediaL {
 
             position_label = new Gtk.Label ("00:00");
             position_label.add_css_class ("numeric");
-            position_label.set_width_chars (7);
+            position_label.set_max_width_chars (12);
+            position_label.set_ellipsize (Pango.EllipsizeMode.END);
             position_label.set_xalign (1.0f);
             position_label.set_tooltip_text (_("Position"));
 
@@ -107,6 +134,7 @@ namespace MediaL {
                 Gtk.Orientation.HORIZONTAL, 0.0, 1.0, 0.1);
             seek_scale.set_draw_value (false);
             seek_scale.set_hexpand (true);
+            seek_scale.set_size_request (160, -1);
             seek_scale.set_sensitive (false);
             seek_scale.set_tooltip_text (_("Seek"));
             seek_scale.update_property (Gtk.AccessibleProperty.LABEL, _("Seek"), -1);
@@ -136,9 +164,18 @@ namespace MediaL {
 
             duration_label = new Gtk.Label ("--:--");
             duration_label.add_css_class ("numeric");
-            duration_label.set_width_chars (7);
+            duration_label.set_max_width_chars (12);
+            duration_label.set_ellipsize (Pango.EllipsizeMode.END);
             duration_label.set_xalign (0.0f);
             duration_label.set_tooltip_text (_("Duration"));
+
+            compact_time_label = new Gtk.Label ("00:00 / --:--");
+            compact_time_label.add_css_class ("numeric");
+            compact_time_label.add_css_class ("caption");
+            compact_time_label.set_max_width_chars (18);
+            compact_time_label.set_ellipsize (Pango.EllipsizeMode.END);
+            compact_time_label.set_xalign (0.0f);
+            compact_time_label.set_tooltip_text (_("Position"));
 
             mute_button = make_icon_button (
                 "audio-volume-high-symbolic", _("Mute"));
@@ -167,8 +204,8 @@ namespace MediaL {
             rate_box.set_margin_bottom (6);
             rate_box.set_margin_start (6);
             rate_box.set_margin_end (6);
-            rate_box.set_size_request (190, -1);
-            rate_popover.set_child (rate_box);
+            rate_scroll = wrap_popover_content (rate_box);
+            rate_popover.set_child (rate_scroll);
             rate_button.set_popover (rate_popover);
             rebuild_rate_menu ();
 
@@ -180,8 +217,8 @@ namespace MediaL {
             audio_box.set_margin_bottom (6);
             audio_box.set_margin_start (6);
             audio_box.set_margin_end (6);
-            audio_box.set_size_request (240, -1);
-            audio_popover.set_child (audio_box);
+            audio_scroll = wrap_popover_content (audio_box);
+            audio_popover.set_child (audio_scroll);
             audio_button.set_popover (audio_popover);
             rebuild_audio_menu ();
 
@@ -193,8 +230,8 @@ namespace MediaL {
             subtitle_box.set_margin_bottom (6);
             subtitle_box.set_margin_start (6);
             subtitle_box.set_margin_end (6);
-            subtitle_box.set_size_request (240, -1);
-            subtitle_popover.set_child (subtitle_box);
+            subtitle_scroll = wrap_popover_content (subtitle_box);
+            subtitle_popover.set_child (subtitle_scroll);
             subtitle_button.set_popover (subtitle_popover);
             rebuild_subtitle_menu ();
 
@@ -206,6 +243,8 @@ namespace MediaL {
                 "view-fullscreen-symbolic", _("Fullscreen"));
             fullscreen_button.clicked.connect (() => fullscreen_requested ());
 
+            tools_separator = new Gtk.Separator (Gtk.Orientation.VERTICAL);
+
             more_button = make_menu_button (_("More"));
             more_button.set_icon_name ("view-more-symbolic");
             more_popover = new Gtk.Popover ();
@@ -214,34 +253,50 @@ namespace MediaL {
             more_box.set_margin_bottom (6);
             more_box.set_margin_start (6);
             more_box.set_margin_end (6);
-            more_box.set_size_request (220, -1);
-            more_popover.set_child (more_box);
+            more_scroll = wrap_popover_content (more_box);
+            more_popover.set_child (more_scroll);
             more_button.set_popover (more_popover);
             build_more_menu ();
+            rebuild_more_menus ();
 
             watch_menu (rate_button);
             watch_menu (audio_button);
             watch_menu (subtitle_button);
             watch_menu (more_button);
 
-            append (previous_button);
-            append (play_button);
-            append (next_button);
-            append (position_label);
-            append (seek_scale);
-            append (duration_label);
-            append (mute_button);
-            append (volume_scale);
-            append (rate_button);
-            append (audio_button);
-            append (subtitle_button);
-            append (new Gtk.Separator (Gtk.Orientation.VERTICAL));
-            append (playlist_button);
-            append (fullscreen_button);
-            append (more_button);
+            primary_row.append (previous_button);
+            primary_row.append (play_button);
+            primary_row.append (next_button);
+            primary_row.append (position_label);
+            primary_row.append (seek_scale);
+            primary_row.append (duration_label);
+            primary_row.append (mute_button);
+            primary_row.append (volume_scale);
+            primary_row.append (rate_button);
+            primary_row.append (audio_button);
+            primary_row.append (subtitle_button);
+            primary_row.append (tools_separator);
+            primary_row.append (playlist_button);
+            primary_row.append (fullscreen_button);
+            primary_row.append (more_button);
+
+            seek_row.append (compact_time_label);
+
+            append (primary_row);
+            append (seek_row);
 
             set_navigation (false, false);
             set_state (PlayerState.IDLE, false);
+            set_level (LayoutLevel.EXPANDED);
+        }
+
+        private static Gtk.ScrolledWindow wrap_popover_content (Gtk.Widget child) {
+            var scrolled = new Gtk.ScrolledWindow ();
+            scrolled.set_policy (Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC);
+            scrolled.set_max_content_height (480);
+            scrolled.set_propagate_natural_height (true);
+            scrolled.set_child (child);
+            return scrolled;
         }
 
         private static Gtk.Button make_icon_button (string icon_name, string label) {
@@ -256,6 +311,18 @@ namespace MediaL {
             var button = new Gtk.MenuButton ();
             button.set_tooltip_text (label);
             button.add_css_class ("flat");
+            button.update_property (Gtk.AccessibleProperty.LABEL, label, -1);
+            return button;
+        }
+
+        private static Gtk.MenuButton make_submenu_button (string label,
+                                                           GLib.Menu menu) {
+            var button = new Gtk.MenuButton ();
+            button.set_label (label);
+            button.set_menu_model (menu);
+            button.set_halign (Gtk.Align.FILL);
+            button.add_css_class ("flat");
+            button.set_tooltip_text (label);
             button.update_property (Gtk.AccessibleProperty.LABEL, label, -1);
             return button;
         }
@@ -284,6 +351,15 @@ namespace MediaL {
             button.add_css_class ("flat");
             button.update_property (Gtk.AccessibleProperty.LABEL, label, -1);
             return button;
+        }
+
+        private static Gtk.Label section_label (string text) {
+            var label = new Gtk.Label (text);
+            label.set_xalign (0.0f);
+            label.add_css_class ("caption");
+            label.add_css_class ("dim-label");
+            label.set_margin_top (6);
+            return label;
         }
 
         private static void clear_box (Gtk.Box box) {
@@ -324,6 +400,155 @@ namespace MediaL {
             }
         }
 
+        /**
+         * Applies a layout level without rebuilding any child. Moving the
+         * seek slider between the primary row and the dedicated compact row
+         * preserves its value and pending seek state.
+         */
+        public void set_level (LayoutLevel new_level) {
+            level = new_level;
+            bool compact = level == LayoutLevel.COMPACT;
+            bool expanded = level == LayoutLevel.EXPANDED;
+
+            if (compact) {
+                var parent = seek_scale.get_parent ();
+                if (parent != seek_row) {
+                    var box = parent as Gtk.Box;
+                    if (box != null) {
+                        box.remove (seek_scale);
+                    }
+                    seek_row.append (seek_scale);
+                }
+            } else {
+                var parent = seek_scale.get_parent ();
+                if (parent != primary_row) {
+                    var box = parent as Gtk.Box;
+                    if (box != null) {
+                        box.remove (seek_scale);
+                    }
+                    primary_row.insert_child_after (seek_scale, position_label);
+                }
+            }
+
+            seek_row.set_visible (compact);
+            position_label.set_visible (!compact);
+            duration_label.set_visible (!compact);
+            compact_time_label.set_visible (compact);
+            volume_scale.set_visible (!compact);
+            compact_volume_scale.set_visible (compact);
+            rate_button.set_visible (expanded);
+            audio_button.set_visible (expanded);
+            subtitle_button.set_visible (expanded);
+            tools_separator.set_visible (expanded);
+            playlist_button.set_visible (!compact);
+            fullscreen_button.set_visible (!compact);
+            more_button.set_visible (true);
+            mute_button.set_visible (true);
+
+            if (compact) {
+                set_margin_top (6);
+                set_margin_bottom (6);
+                set_margin_start (8);
+                set_margin_end (8);
+                set_spacing (4);
+                seek_scale.set_size_request (120, -1);
+            } else if (level == LayoutLevel.MEDIUM) {
+                set_margin_top (8);
+                set_margin_bottom (8);
+                set_margin_start (10);
+                set_margin_end (10);
+                set_spacing (4);
+                seek_scale.set_size_request (120, -1);
+                volume_scale.set_size_request (80, -1);
+            } else {
+                set_margin_top (10);
+                set_margin_bottom (10);
+                set_margin_start (12);
+                set_margin_end (12);
+                set_spacing (4);
+                seek_scale.set_size_request (160, -1);
+                volume_scale.set_size_request (100, -1);
+            }
+            queue_resize ();
+        }
+
+        public LayoutLevel get_level () {
+            return level;
+        }
+
+        /**
+         * Keeps popovers inside the available video area. Their previous
+         * fixed widths (190/240/220) clipped translated labels at 200% text
+         * scale; the scroll wrappers additionally cap their height.
+         */
+        public void set_available_width (int width) {
+            int content_width = int.min (360, int.max (180, width - 32));
+            if (content_width <= 0) {
+                return;
+            }
+            if (rate_scroll != null) {
+                rate_scroll.set_size_request (content_width, -1);
+            }
+            if (audio_scroll != null) {
+                audio_scroll.set_size_request (content_width, -1);
+            }
+            if (subtitle_scroll != null) {
+                subtitle_scroll.set_size_request (content_width, -1);
+            }
+            if (more_scroll != null) {
+                more_scroll.set_size_request (content_width, -1);
+            }
+        }
+
+        /**
+         * Caps popover height to the window so a long overflow menu stays on
+         * screen in compact layouts and at 200% text scaling.
+         */
+        public void set_available_height (int height) {
+            if (height <= 0) {
+                return;
+            }
+            available_height = height;
+            int max_height = int.min (480, int.max (120, height - 96));
+            if (rate_scroll != null) {
+                rate_scroll.set_max_content_height (max_height);
+            }
+            if (audio_scroll != null) {
+                audio_scroll.set_max_content_height (max_height);
+            }
+            if (subtitle_scroll != null) {
+                subtitle_scroll.set_max_content_height (max_height);
+            }
+            if (more_scroll != null) {
+                more_scroll.set_max_content_height (max_height);
+            }
+        }
+
+        /**
+         * Natural minimum width of the current row layout. MainWindow uses it
+         * as a fallback when theme padding or longer translations make the
+         * declared breakpoint too optimistic.
+         */
+        public int minimum_width () {
+            int minimum, natural, minimum_baseline, natural_baseline;
+            measure (Gtk.Orientation.HORIZONTAL, -1,
+                out minimum, out natural,
+                out minimum_baseline, out natural_baseline);
+            return minimum;
+        }
+
+        public int preferred_height () {
+            int minimum, natural, minimum_baseline, natural_baseline;
+            measure (Gtk.Orientation.VERTICAL, -1,
+                out minimum, out natural,
+                out minimum_baseline, out natural_baseline);
+            return minimum;
+        }
+
+        public int seek_width () {
+            return seek_scale.get_width ();
+        }
+
         private void rebuild_rate_menu () {
             clear_box (rate_box);
             double[] rates = { 0.5, 0.75, 1.0, 1.25, 1.5, 2.0 };
@@ -338,6 +563,7 @@ namespace MediaL {
                 });
                 rate_box.append (row);
             }
+            rebuild_more_rate_menu ();
         }
 
         private void rebuild_audio_menu () {
@@ -379,6 +605,7 @@ namespace MediaL {
             }
 
             audio_button.set_sensitive (count > 0 && track_menu_usable ());
+            rebuild_more_audio_menu ();
         }
 
         private void rebuild_subtitle_menu () {
@@ -443,24 +670,145 @@ namespace MediaL {
             // The menu stays reachable even without embedded subtitles: the
             // user may load an external SRT file for the current media.
             subtitle_button.set_sensitive (track_menu_usable ());
+            rebuild_more_subtitle_menu ();
         }
 
         private void build_more_menu () {
             clear_box (more_box);
 
+            more_box.append (section_label (_("Playback")));
+            more_box.append (action_row (_("Play/Pause"), "win.toggle-playback"));
+            more_box.append (action_row (_("Previous"), "win.previous"));
+            more_box.append (action_row (_("Next"), "win.next"));
             more_box.append (action_row (_("Stop"), "win.stop"));
-            more_box.append (action_row (_("Media Information"), "win.media-info"));
+
             more_box.append (new Gtk.Separator (Gtk.Orientation.HORIZONTAL));
+            more_box.append (section_label (_("Volume")));
+            compact_volume_scale = new Gtk.Scale.with_range (
+                Gtk.Orientation.HORIZONTAL, 0.0, 1.0, 0.05);
+            compact_volume_scale.set_draw_value (false);
+            compact_volume_scale.set_hexpand (true);
+            compact_volume_scale.set_tooltip_text (_("Volume"));
+            compact_volume_scale.update_property (
+                Gtk.AccessibleProperty.LABEL, _("Volume"), -1);
+            compact_volume_scale.value_changed.connect (() => {
+                if (updating || syncing_compact_volume) {
+                    return;
+                }
+                volume_changed (compact_volume_scale.get_value ());
+            });
+            more_box.append (compact_volume_scale);
+
+            more_box.append (new Gtk.Separator (Gtk.Orientation.HORIZONTAL));
+            more_box.append (section_label (_("Tracks")));
+            more_rate_button = make_submenu_button (
+                _("Playback Speed"), new GLib.Menu ());
+            more_audio_button = make_submenu_button (
+                _("Audio Track"), new GLib.Menu ());
+            more_subtitle_button = make_submenu_button (
+                _("Subtitles"), new GLib.Menu ());
+            more_box.append (more_rate_button);
+            more_box.append (more_audio_button);
+            more_box.append (more_subtitle_button);
+
+            more_box.append (new Gtk.Separator (Gtk.Orientation.HORIZONTAL));
+            more_box.append (section_label (_("View")));
+            more_box.append (action_row (_("Playlist"), "win.toggle-playlist"));
             more_box.append (action_row (_("Fullscreen"), "win.fullscreen"));
+
+            more_box.append (new Gtk.Separator (Gtk.Orientation.HORIZONTAL));
+            more_box.append (action_row (_("Media Information"), "win.media-info"));
 
             screenshot_button = action_row (_("Take Screenshot"), "win.screenshot");
             screenshot_button.set_visible (false);
             more_box.append (screenshot_button);
 
-            more_box.append (new Gtk.Separator (Gtk.Orientation.HORIZONTAL));
             more_box.append (action_row (_("Settings"), "win.settings"));
             more_box.append (action_row (_("Keyboard Shortcuts"), "win.shortcuts"));
             more_box.append (action_row (_("About MediaL"), "win.about"));
+        }
+
+        private void rebuild_more_menus () {
+            rebuild_more_rate_menu ();
+            rebuild_more_audio_menu ();
+            rebuild_more_subtitle_menu ();
+        }
+
+        private void rebuild_more_rate_menu () {
+            if (more_rate_button == null) {
+                return;
+            }
+            var menu = new GLib.Menu ();
+            double[] rates = { 0.5, 0.75, 1.0, 1.25, 1.5, 2.0 };
+            foreach (var rate in rates) {
+                var item = new GLib.MenuItem (UiUtils.format_rate (rate), null);
+                item.set_action_and_target_value (
+                    "win.rate", new GLib.Variant.double (rate));
+                menu.append_item (item);
+            }
+            more_rate_button.set_menu_model (menu);
+        }
+
+        private void rebuild_more_audio_menu () {
+            if (more_audio_button == null) {
+                return;
+            }
+            var menu = new GLib.Menu ();
+            uint count = audio_model != null ? audio_model.get_n_items () : 0;
+
+            var automatic = new GLib.MenuItem (_("Automatic"), null);
+            automatic.set_action_and_target_value (
+                "win.audio-track", new GLib.Variant.string (""));
+            menu.append_item (automatic);
+
+            for (uint i = 0; i < count; i++) {
+                var track = audio_model.get_item (i) as TrackInfo;
+                if (track == null) {
+                    continue;
+                }
+                var item = new GLib.MenuItem (UiUtils.track_label (track), null);
+                item.set_action_and_target_value (
+                    "win.audio-track", new GLib.Variant.string (track.id));
+                menu.append_item (item);
+            }
+            if (count == 0) {
+                menu.append (_("No audio tracks were found."), null);
+            }
+            more_audio_button.set_menu_model (menu);
+            more_audio_button.set_sensitive (count > 0 && track_menu_usable ());
+        }
+
+        private void rebuild_more_subtitle_menu () {
+            if (more_subtitle_button == null) {
+                return;
+            }
+            var menu = new GLib.Menu ();
+            uint count = subtitle_model != null ? subtitle_model.get_n_items () : 0;
+
+            var off = new GLib.MenuItem (_("Off"), null);
+            off.set_action_and_target_value (
+                "win.subtitle-track", new GLib.Variant.string (""));
+            menu.append_item (off);
+
+            for (uint i = 0; i < count; i++) {
+                var track = subtitle_model.get_item (i) as TrackInfo;
+                if (track == null) {
+                    continue;
+                }
+                var item = new GLib.MenuItem (UiUtils.track_label (track), null);
+                item.set_action_and_target_value (
+                    "win.subtitle-track", new GLib.Variant.string (track.id));
+                menu.append_item (item);
+            }
+            if (count == 0) {
+                menu.append (_("No subtitle tracks were found."), null);
+            }
+            menu.append (_("Load Subtitle…"), "win.load-subtitle");
+            menu.append (_("Clear Subtitle"), "win.clear-subtitle");
+            menu.append (_("Toggle Subtitles"), "win.toggle-subtitles");
+
+            more_subtitle_button.set_menu_model (menu);
+            more_subtitle_button.set_sensitive (track_menu_usable ());
         }
 
         private static Gtk.Button action_row (string label, string action_name) {
@@ -522,10 +870,20 @@ namespace MediaL {
             audio_button.set_sensitive (menu_usable && audio_count > 0);
             subtitle_button.set_sensitive (menu_usable);
 
+            if (more_audio_button != null) {
+                more_audio_button.set_sensitive (menu_usable && audio_count > 0);
+            }
+            if (more_subtitle_button != null) {
+                more_subtitle_button.set_sensitive (menu_usable);
+            }
+
             // Volume and mute also set the default for the next media, so
             // they remain available in the empty state.
             volume_scale.set_sensitive (true);
             mute_button.set_sensitive (true);
+            if (compact_volume_scale != null) {
+                compact_volume_scale.set_sensitive (true);
+            }
         }
 
         private bool track_menu_usable () {
@@ -554,9 +912,41 @@ namespace MediaL {
 
             duration_label.set_text (
                 duration_us > 0 ? MediaInfo.format_duration (duration_us) : "--:--");
+            update_compact_time (
+                interacting || seek_pending ? pending_seek_us : position_us,
+                duration_us);
             updating = false;
 
             update_sensitivity ();
+        }
+
+        /**
+         * Compact time uses a shorter form (no leading zero on minutes) so
+         * "current / duration" and a 120 px seek slider both fit at 320 px
+         * and 200% text scaling. The full-width layout keeps the padded form.
+         */
+        private static string format_compact_duration (int64 duration_us) {
+            if (duration_us < 0) {
+                return "--:--";
+            }
+            int total_seconds = (int) (duration_us / 1000000);
+            int hours = total_seconds / 3600;
+            int minutes = (total_seconds % 3600) / 60;
+            int seconds = total_seconds % 60;
+            if (hours > 0) {
+                return "%d:%02d:%02d".printf (hours, minutes, seconds);
+            }
+            return "%d:%02d".printf (minutes, seconds);
+        }
+
+        private void update_compact_time (int64 position_us, int64 duration_us) {
+            var position_text = format_compact_duration (position_us);
+            var duration_text = duration_us > 0
+                ? format_compact_duration (duration_us)
+                : "--:--";
+            var text = "%s / %s".printf (position_text, duration_text);
+            compact_time_label.set_text (text);
+            compact_time_label.set_tooltip_text (text);
         }
 
         private void on_seek_value_changed () {
@@ -569,6 +959,7 @@ namespace MediaL {
 
             int64 target = (int64) (seek_scale.get_value () * 1000000.0);
             position_label.set_text (MediaInfo.format_duration (target));
+            update_compact_time (target, duration_us);
             pending_seek_us = target;
             seek_pending = true;
             seek_previewed (target);
@@ -601,6 +992,12 @@ namespace MediaL {
             updating = true;
             volume_scale.set_value (volume.clamp (0.0, 1.0));
             updating = false;
+
+            if (compact_volume_scale != null) {
+                syncing_compact_volume = true;
+                compact_volume_scale.set_value (volume.clamp (0.0, 1.0));
+                syncing_compact_volume = false;
+            }
 
             string icon;
             string label;

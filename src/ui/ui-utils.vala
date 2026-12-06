@@ -6,6 +6,18 @@
 namespace MediaL {
 
     /**
+     * Layout density used by the responsive main window. The thresholds are
+     * expressed in effective pixels (device pixels divided by the text scale)
+     * so that 200% text scaling collapses the layout instead of squeezing the
+     * seek bar to an unusable width.
+     */
+    public enum LayoutLevel {
+        COMPACT,
+        MEDIUM,
+        EXPANDED
+    }
+
+    /**
      * Small, presentation-only helpers shared by the GTK widgets.
      *
      * Everything here is deliberately backend-neutral: file suffixes, track
@@ -265,6 +277,53 @@ namespace MediaL {
             var file = GLib.File.new_for_uri (uri);
             var path = file.get_path ();
             return path != null ? path : uri;
+        }
+
+        /**
+         * Current text scaling factor from the desktop interface schema.
+         * Falls back to 1.0 when the schema or the key is unavailable, so the
+         * application also works in minimal test sessions.
+         */
+        public static double text_scale () {
+            var source = GLib.SettingsSchemaSource.get_default ();
+            if (source == null) {
+                return 1.0;
+            }
+            var schema = source.lookup ("org.gnome.desktop.interface", true);
+            if (schema == null) {
+                return 1.0;
+            }
+            var settings = new GLib.Settings.full (schema, null, null);
+            double scale = settings.get_double ("text-scaling-factor");
+            if (scale < 0.5 || scale > 4.0) {
+                return 1.0;
+            }
+            return scale;
+        }
+
+        /**
+         * Device pixels divided by the text scale. GTK has no CSS media
+         * queries, so the responsive containers use this value instead of the
+         * raw allocation width.
+         */
+        public static int effective_width (int width, double scale) {
+            if (width <= 0) {
+                return 0;
+            }
+            double factor = scale > 0.1 ? scale : 1.0;
+            return (int) (width / factor);
+        }
+
+        public static LayoutLevel layout_level_for_width (int width,
+                                                          double scale) {
+            int effective = effective_width (width, scale);
+            if (effective < 720) {
+                return LayoutLevel.COMPACT;
+            }
+            if (effective < 1000) {
+                return LayoutLevel.MEDIUM;
+            }
+            return LayoutLevel.EXPANDED;
         }
     }
 }

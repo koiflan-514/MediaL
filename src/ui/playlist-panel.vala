@@ -21,22 +21,28 @@ namespace MediaL {
         public signal void move_down_requested (uint position);
         public signal void show_in_folder_requested (uint position);
         public signal void copy_path_requested (uint position);
+        public signal void close_requested ();
 
         private PlaylistModel playlist;
         private Gtk.ListView list_view;
         private Gtk.SingleSelection selection;
         private Gtk.Stack stack;
+        private Gtk.Button add_button;
         private Gtk.Button remove_button;
         private Gtk.Button up_button;
         private Gtk.Button down_button;
+        private Gtk.MenuButton header_actions_button;
+        private Gtk.Button header_close_button;
         private GLib.List<Gtk.ListItem> bound_items;
+        private bool overlay_mode = false;
 
         private delegate void MenuCallback ();
 
         public PlaylistPanel (PlaylistModel playlist) {
             Object (orientation: Gtk.Orientation.VERTICAL, spacing: 0);
             this.playlist = playlist;
-            set_size_request (300, -1);
+            set_hexpand (true);
+            set_vexpand (true);
             add_css_class ("medial-playlist");
             bound_items = new GLib.List<Gtk.ListItem> ();
 
@@ -50,8 +56,9 @@ namespace MediaL {
             title.add_css_class ("title-4");
             title.set_xalign (0.0f);
             title.set_hexpand (true);
+            title.set_ellipsize (Pango.EllipsizeMode.END);
 
-            var add_button = new Gtk.Button.from_icon_name ("list-add-symbolic");
+            add_button = new Gtk.Button.from_icon_name ("list-add-symbolic");
             add_button.set_action_name ("win.open");
             add_button.set_tooltip_text (_("Add Media…"));
             add_button.add_css_class ("flat");
@@ -91,11 +98,36 @@ namespace MediaL {
                 }
             });
 
+            var actions_menu = new GLib.Menu ();
+            actions_menu.append (_("Add Media…"), "win.open");
+            actions_menu.append (_("Remove Selected Item"), "win.remove-selected");
+            actions_menu.append (_("Move Up"), "win.move-up");
+            actions_menu.append (_("Move Down"), "win.move-down");
+
+            header_actions_button = new Gtk.MenuButton ();
+            header_actions_button.set_icon_name ("view-more-symbolic");
+            header_actions_button.set_menu_model (actions_menu);
+            header_actions_button.set_tooltip_text (_("More"));
+            header_actions_button.add_css_class ("flat");
+            header_actions_button.update_property (
+                Gtk.AccessibleProperty.LABEL, _("More"), -1);
+
+            header_close_button = new Gtk.Button.from_icon_name (
+                "window-close-symbolic");
+            header_close_button.set_tooltip_text (_("Close"));
+            header_close_button.add_css_class ("flat");
+            header_close_button.update_property (
+                Gtk.AccessibleProperty.LABEL, _("Close"), -1);
+            header_close_button.clicked.connect (() => close_requested ());
+
             header.append (title);
             header.append (add_button);
             header.append (remove_button);
             header.append (up_button);
             header.append (down_button);
+            header.append (header_actions_button);
+            header.append (header_close_button);
+            set_overlay_mode (false);
 
             var factory = new Gtk.SignalListItemFactory ();
             factory.setup.connect ((object) => {
@@ -287,6 +319,33 @@ namespace MediaL {
             append (stack);
 
             update_header_buttons ();
+        }
+
+        /**
+         * Switches between the docked sidebar and the overlay sheet. In an
+         * overlay the per-item header buttons collapse into one menu button
+         * so the panel does not impose a wide minimum on narrow windows.
+         */
+        public void set_overlay_mode (bool overlay) {
+            overlay_mode = overlay;
+            if (overlay) {
+                add_css_class ("medial-playlist-overlay");
+            } else {
+                remove_css_class ("medial-playlist-overlay");
+            }
+            if (add_button == null) {
+                return;
+            }
+            add_button.set_visible (!overlay);
+            remove_button.set_visible (!overlay);
+            up_button.set_visible (!overlay);
+            down_button.set_visible (!overlay);
+            header_actions_button.set_visible (overlay);
+            header_close_button.set_visible (overlay);
+        }
+
+        public bool is_overlay_mode () {
+            return overlay_mode;
         }
 
         private bool list_contains (Gtk.ListItem item) {

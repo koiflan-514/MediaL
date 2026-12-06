@@ -41,6 +41,22 @@ namespace MediaL {
             .medial-playlist-current {
                 font-weight: bold;
             }
+
+            .medial-playlist-overlay {
+                background-color: @theme_bg_color;
+                border-left: 1px solid alpha(@theme_fg_color, 0.18);
+                box-shadow: -8px 0 18px alpha(#000000, 0.35);
+            }
+
+            .medial-scrim {
+                background-color: alpha(#000000, 0.36);
+            }
+
+            .medial-content.medial-paned-overlay > separator {
+                opacity: 0;
+                min-width: 0;
+                min-height: 0;
+            }
         """;
 
         private Settings settings;
@@ -50,16 +66,36 @@ namespace MediaL {
 
         private Gtk.HeaderBar header;
         private Gtk.Label title_label;
+        private Gtk.MenuButton header_menu_button;
+        private Gtk.ToggleButton header_playlist_button;
         private PlayerView player_view;
         private Controls controls;
         private PlaylistPanel playlist_panel;
         private Gtk.Overlay video_overlay;
+        private Gtk.Overlay root_overlay;
+        private Gtk.Box layout_root;
+        private Gtk.Paned content;
+        private Gtk.Box controls_overlay_host;
+        private Gtk.Box below_controls_host;
+        private Gtk.Box playlist_wrap;
+        private Gtk.Box scrim;
         private Gtk.Revealer playlist_revealer;
         private Gtk.Revealer controls_revealer;
         private Gtk.Revealer osd_revealer;
         private Gtk.Label osd_label;
         private Gtk.Revealer capability_revealer;
         private Gtk.Label capability_label;
+
+        private LayoutLevel controls_level = LayoutLevel.EXPANDED;
+        private bool playlist_docked = true;
+        private bool playlist_mode_initialized = false;
+        private bool controls_below = false;
+        private bool controls_below_initialized = false;
+        private bool syncing_playlist_button = false;
+        private bool layout_update_queued = false;
+        private bool insets_update_queued = false;
+        private int last_alloc_width = -1;
+        private int last_alloc_height = -1;
 
         private PositionStore positions;
         private int64 pending_resume_us = -1;
@@ -155,20 +191,27 @@ namespace MediaL {
             title_label.set_max_width_chars (56);
             header.set_title_widget (title_label);
 
-            var menu_button = new Gtk.MenuButton ();
-            menu_button.set_icon_name ("open-menu-symbolic");
-            menu_button.set_tooltip_text (_("Main Menu"));
-            menu_button.update_property (
+            header_menu_button = new Gtk.MenuButton ();
+            header_menu_button.set_icon_name ("open-menu-symbolic");
+            header_menu_button.set_tooltip_text (_("Main Menu"));
+            header_menu_button.update_property (
                 Gtk.AccessibleProperty.LABEL, _("Main Menu"), -1);
-            menu_button.set_menu_model (build_main_menu ());
-            header.pack_end (menu_button);
+            header_menu_button.set_menu_model (build_main_menu ());
+            header.pack_end (header_menu_button);
 
-            var playlist_button = new Gtk.Button.from_icon_name ("view-list-symbolic");
-            playlist_button.set_action_name ("win.toggle-playlist");
-            playlist_button.set_tooltip_text (_("Playlist"));
-            playlist_button.update_property (
+            header_playlist_button = new Gtk.ToggleButton ();
+            header_playlist_button.set_child (
+                new Gtk.Image.from_icon_name ("view-list-symbolic"));
+            header_playlist_button.set_tooltip_text (_("Playlist"));
+            header_playlist_button.update_property (
                 Gtk.AccessibleProperty.LABEL, _("Playlist"), -1);
-            header.pack_end (playlist_button);
+            header_playlist_button.toggled.connect (() => {
+                if (syncing_playlist_button) {
+                    return;
+                }
+                toggle_playlist ();
+            });
+            header.pack_end (header_playlist_button);
 
             set_titlebar (header);
 
@@ -185,6 +228,11 @@ namespace MediaL {
             video_overlay.set_vexpand (true);
             video_overlay.set_hexpand (true);
 
+            controls_overlay_host = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
+            controls_overlay_host.set_valign (Gtk.Align.END);
+            controls_overlay_host.set_halign (Gtk.Align.FILL);
+            video_overlay.add_overlay (controls_overlay_host);
+
             controls_revealer = new Gtk.Revealer ();
             controls_revealer.set_transition_type (Gtk.RevealerTransitionType.SLIDE_UP);
             controls_revealer.set_transition_duration (160);
@@ -192,13 +240,12 @@ namespace MediaL {
             controls_revealer.set_halign (Gtk.Align.FILL);
             controls_revealer.set_child (controls);
             controls_revealer.set_reveal_child (true);
-            video_overlay.add_overlay (controls_revealer);
+            controls_overlay_host.append (controls_revealer);
 
             osd_label = new Gtk.Label ("");
             osd_label.add_css_class ("medial-osd");
             osd_label.set_halign (Gtk.Align.CENTER);
             osd_label.set_valign (Gtk.Align.END);
-            osd_label.set_margin_bottom (96);
             osd_label.set_wrap (true);
             osd_label.set_justify (Gtk.Justification.CENTER);
 
@@ -207,24 +254,41 @@ namespace MediaL {
             osd_revealer.set_transition_duration (140);
             osd_revealer.set_halign (Gtk.Align.CENTER);
             osd_revealer.set_valign (Gtk.Align.END);
-            osd_revealer.set_margin_bottom (96);
+            osd_revealer.set_margin_bottom (24);
             osd_revealer.set_child (osd_label);
             osd_revealer.set_reveal_child (false);
             video_overlay.add_overlay (osd_revealer);
+
+            scrim = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
+            scrim.add_css_class ("medial-scrim");
+            scrim.set_halign (Gtk.Align.FILL);
+            scrim.set_valign (Gtk.Align.FILL);
+            scrim.set_hexpand (true);
+            scrim.set_vexpand (true);
+            scrim.set_visible (false);
+            var scrim_click = new Gtk.GestureClick ();
+            scrim_click.pressed.connect (() => close_playlist_overlay ());
+            scrim.add_controller (scrim_click);
 
             playlist_revealer = new Gtk.Revealer ();
             playlist_revealer.set_transition_type (Gtk.RevealerTransitionType.SLIDE_LEFT);
             playlist_revealer.set_transition_duration (180);
 
-            var playlist_wrap = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
+            playlist_wrap = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
             playlist_wrap.append (new Gtk.Separator (Gtk.Orientation.VERTICAL));
             playlist_wrap.append (playlist_panel);
             playlist_revealer.set_child (playlist_wrap);
             playlist_revealer.set_reveal_child (settings.playlist_visible);
 
-            var content = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
-            content.append (video_overlay);
-            content.append (playlist_revealer);
+            content = new Gtk.Paned (Gtk.Orientation.HORIZONTAL);
+            content.set_start_child (video_overlay);
+            content.set_end_child (null);
+            content.set_resize_start_child (true);
+            content.set_resize_end_child (false);
+            content.set_shrink_start_child (false);
+            content.set_shrink_end_child (true);
+            content.add_css_class ("medial-content");
+            content.add_css_class ("medial-paned-overlay");
             content.set_vexpand (true);
             content.set_hexpand (true);
 
@@ -245,16 +309,32 @@ namespace MediaL {
             capability_revealer.set_child (capability_box);
             capability_revealer.set_reveal_child (false);
 
-            var root = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
-            root.append (capability_revealer);
-            root.append (content);
-            set_child (root);
+            below_controls_host = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
+            below_controls_host.set_visible (false);
+
+            layout_root = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
+            layout_root.append (capability_revealer);
+            layout_root.append (content);
+            layout_root.append (below_controls_host);
+
+            root_overlay = new Gtk.Overlay ();
+            root_overlay.set_child (layout_root);
+            root_overlay.add_overlay (scrim);
+            set_child (root_overlay);
+
+            set_playlist_docked (true);
+            update_playlist_button_state ();
+
+            controls_revealer.notify["child-revealed"].connect (queue_insets_update);
 
             controls.set_volume (settings.volume, settings.mute);
             controls.set_rate (settings.rate);
             controls.set_position (0, -1);
             controls.set_state (PlayerState.IDLE, false);
             controls.set_screenshot_available (false);
+            player_view.set_compact (false);
+            player_view.set_bottom_inset (24);
+            queue_layout_update ();
 
             close_request.connect (() => {
                 save_current_position ();
@@ -333,13 +413,7 @@ namespace MediaL {
                 choose_subtitle_file.begin ();
             });
             controls.clear_subtitle_requested.connect (() => {
-                restore_tracks_pending = false;
-                player.clear_subtitle ();
-                settings.subtitle_track = -1;
-                settings.subtitles_visible = false;
-                settings.sync ();
-                show_osd (_("Subtitles off"));
-                show_controls ();
+                clear_subtitle ();
             });
             controls.menu_active_changed.connect (() => {
                 if (controls.has_open_popover ()) {
@@ -354,6 +428,7 @@ namespace MediaL {
         private void connect_playlist_panel () {
             playlist_panel.play_requested.connect ((position) => {
                 play_index ((int) position);
+                maybe_close_playlist_after_activation ();
             });
             playlist_panel.remove_requested.connect ((position) => {
                 remove_index ((int) position);
@@ -370,6 +445,7 @@ namespace MediaL {
             playlist_panel.copy_path_requested.connect ((position) => {
                 copy_path ((int) position);
             });
+            playlist_panel.close_requested.connect (close_playlist_overlay);
         }
 
         private void connect_player_view () {
@@ -543,6 +619,30 @@ namespace MediaL {
             });
             add_action (rate_action);
 
+            var audio_track_action = new GLib.SimpleAction (
+                "audio-track", new GLib.VariantType ("s"));
+            audio_track_action.activate.connect ((parameter) => {
+                var id = parameter.get_string ();
+                select_audio_track (id.length > 0 ? id : null);
+            });
+            add_action (audio_track_action);
+
+            var subtitle_track_action = new GLib.SimpleAction (
+                "subtitle-track", new GLib.VariantType ("s"));
+            subtitle_track_action.activate.connect ((parameter) => {
+                var id = parameter.get_string ();
+                select_subtitle_track (id.length > 0 ? id : null);
+            });
+            add_action (subtitle_track_action);
+
+            action = make_action ("load-subtitle", null);
+            action.activate.connect (() => {
+                choose_subtitle_file.begin ();
+            });
+
+            action = make_action ("clear-subtitle", null);
+            action.activate.connect (clear_subtitle);
+
             action = make_action ("media-info", null);
             action.activate.connect (open_media_info);
 
@@ -619,11 +719,46 @@ namespace MediaL {
             player_view.add_controller (double_click);
 
             var escape = new Gtk.EventControllerKey ();
+            // Focused header buttons and playlist rows can consume Escape
+            // before it reaches a bubble-phase handler. Handle it in the
+            // capture phase so Esc always closes the overlay and leaves
+            // fullscreen, while letting open popovers close themselves.
+            escape.set_propagation_phase (Gtk.PropagationPhase.CAPTURE);
             escape.key_pressed.connect ((keyval, keycode, state) => {
-                if (keyval == Gdk.Key.Escape && is_fullscreen ()) {
+                if (keyval != Gdk.Key.Escape) {
+                    return false;
+                }
+                if (GLib.Environment.get_variable ("MEDIAL_DEBUG_LAYOUT") != null) {
+                    stderr.printf ("escape: docked=%s revealed=%s fullscreen=%s\n",
+                        playlist_docked ? "yes" : "no",
+                        playlist_revealer != null
+                            && playlist_revealer.get_reveal_child ()
+                            ? "yes" : "no",
+                        is_fullscreen () ? "yes" : "no");
+                }
+                bool popup_open = controls.has_open_popover ()
+                    || context_popover != null
+                    || (header_menu_button != null
+                        && header_menu_button.get_active ());
+                if (popup_open) {
+                    return false;
+                }
+                if (!playlist_docked
+                    && playlist_revealer != null
+                    && playlist_revealer.get_reveal_child ()) {
+                    set_playlist_visible (false);
+                    return true;
+                }
+                if (is_fullscreen ()) {
                     unfullscreen ();
                     return true;
                 }
+                return false;
+            });
+            ((Gtk.Widget) this).add_controller (escape);
+
+            var menu_key = new Gtk.EventControllerKey ();
+            menu_key.key_pressed.connect ((keyval, keycode, state) => {
                 bool is_menu_key = keyval == Gdk.Key.Menu
                     || (keyval == Gdk.Key.F10
                         && (state & Gdk.ModifierType.SHIFT_MASK) != 0);
@@ -635,7 +770,7 @@ namespace MediaL {
                 }
                 return false;
             });
-            ((Gtk.Widget) this).add_controller (escape);
+            ((Gtk.Widget) this).add_controller (menu_key);
 
             var context_click = new Gtk.GestureClick ();
             context_click.set_button (3);
@@ -876,7 +1011,8 @@ namespace MediaL {
                 }
 
                 if (state == PlayerState.ENDED) {
-                    show_osd (_("Playback finished"));
+                    // The central EOS card already announces completion; a
+                    // second "Playback finished" OSD would duplicate it.
                     var info_ended = player.media_info;
                     if (info_ended != null) {
                         positions.remove_position (info_ended.uri);
@@ -927,7 +1063,6 @@ namespace MediaL {
                 step_playlist (1);
             } else {
                 player_view.set_has_next (false);
-                show_osd (_("Playback finished"));
                 reveal_controls ();
                 cancel_hide_timer ();
             }
@@ -1045,6 +1180,351 @@ namespace MediaL {
             }
         }
 
+        private static void detach_from_parent (Gtk.Widget widget) {
+            var parent = widget.get_parent ();
+            if (parent == null) {
+                return;
+            }
+            var box = parent as Gtk.Box;
+            if (box != null) {
+                box.remove (widget);
+                return;
+            }
+            var overlay = parent as Gtk.Overlay;
+            if (overlay != null) {
+                overlay.remove_overlay (widget);
+                return;
+            }
+            var paned = parent as Gtk.Paned;
+            if (paned != null) {
+                if (paned.get_start_child () == widget) {
+                    paned.set_start_child (null);
+                } else if (paned.get_end_child () == widget) {
+                    paned.set_end_child (null);
+                }
+            }
+        }
+
+        private void queue_layout_update () {
+            if (layout_update_queued || controls == null) {
+                return;
+            }
+            layout_update_queued = true;
+            GLib.Idle.add (() => {
+                layout_update_queued = false;
+                update_responsive_layout ();
+                return false;
+            });
+        }
+
+        private void queue_insets_update () {
+            if (insets_update_queued || controls == null) {
+                return;
+            }
+            insets_update_queued = true;
+            GLib.Idle.add (() => {
+                insets_update_queued = false;
+                update_controls_insets ();
+                return false;
+            });
+        }
+
+        private void update_responsive_layout () {
+            if (controls == null || video_overlay == null || header == null) {
+                return;
+            }
+
+            double text_scale = UiUtils.text_scale ();
+
+            int window_width = get_width ();
+            if (window_width <= 0) {
+                window_width = int.max (320, settings.window_width);
+            }
+            int window_height = get_height ();
+            if (window_height <= 0) {
+                window_height = int.max (240, settings.window_height);
+            }
+
+            int root_effective = UiUtils.effective_width (window_width, text_scale);
+            bool docked = !is_fullscreen () && root_effective >= 1000;
+            set_playlist_docked (docked);
+            update_docked_pane_position ();
+
+            int video_width = window_width
+                - (docked && playlist_revealer.get_reveal_child () ? 320 : 0);
+            if (video_width <= 0) {
+                video_width = window_width;
+            }
+
+            var level = UiUtils.layout_level_for_width (video_width, text_scale);
+            controls.set_level (level);
+            while (level != LayoutLevel.COMPACT
+                && controls.minimum_width () > video_width) {
+                level = level == LayoutLevel.EXPANDED
+                    ? LayoutLevel.MEDIUM
+                    : LayoutLevel.COMPACT;
+                controls.set_level (level);
+            }
+            controls_level = level;
+            if (GLib.Environment.get_variable ("MEDIAL_DEBUG_LAYOUT") != null) {
+                int pmin, pnat, wmin, wnat, cmin, cnat, vmin, vnat, dummy;
+                playlist_panel.measure (Gtk.Orientation.HORIZONTAL, -1,
+                    out pmin, out pnat, out dummy, out dummy);
+                playlist_wrap.measure (Gtk.Orientation.HORIZONTAL, -1,
+                    out wmin, out wnat, out dummy, out dummy);
+                content.measure (Gtk.Orientation.HORIZONTAL, -1,
+                    out cmin, out cnat, out dummy, out dummy);
+                video_overlay.measure (Gtk.Orientation.HORIZONTAL, -1,
+                    out vmin, out vnat, out dummy, out dummy);
+                stderr.printf (
+                    "layout: window=%dx%d video=%d scale=%.2f effective=%d level=%d min=%d seek=%d docked=%s playlist=%s overlay_w=%d pmin=%d wmin=%d cmin=%d vmin=%d\n",
+                    window_width, window_height, video_width, text_scale,
+                    UiUtils.effective_width (video_width, text_scale),
+                    (int) level, controls.minimum_width (),
+                    controls.seek_width (),
+                    docked ? "yes" : "no",
+                    playlist_revealer.get_reveal_child () ? "yes" : "no",
+                    video_overlay.get_width (),
+                    pmin, wmin, cmin, vmin);
+            }
+            controls.set_available_width (video_width);
+            controls.set_available_height (window_height);
+
+            if (layout_root != null) {
+                layout_root.remove_css_class ("medial-compact");
+                layout_root.remove_css_class ("medial-medium");
+                layout_root.remove_css_class ("medial-expanded");
+                if (level == LayoutLevel.COMPACT) {
+                    layout_root.add_css_class ("medial-compact");
+                } else if (level == LayoutLevel.MEDIUM) {
+                    layout_root.add_css_class ("medial-medium");
+                } else {
+                    layout_root.add_css_class ("medial-expanded");
+                }
+            }
+
+            update_playlist_overlay_width ();
+
+            int header_height = header.get_visible () ? header.get_height () : 0;
+            if (header_height <= 0) {
+                header_height = header.get_visible () ? 46 : 0;
+            }
+            int capability_height = capability_revealer != null
+                && capability_revealer.get_reveal_child ()
+                ? capability_revealer.get_height ()
+                : 0;
+            int content_height = window_height - header_height - capability_height;
+
+            bool below = !is_fullscreen ()
+                && level == LayoutLevel.COMPACT
+                && content_height < 420;
+            set_controls_below (below);
+
+            player_view.set_compact (level == LayoutLevel.COMPACT);
+            player_view.set_tight_height (below || content_height < 320);
+            player_view.set_very_tight (below && content_height < 260);
+            queue_insets_update ();
+        }
+
+        private void update_playlist_overlay_width () {
+            if (playlist_revealer == null || playlist_docked) {
+                return;
+            }
+            int width = get_width ();
+            if (width <= 0) {
+                width = settings.window_width;
+            }
+            if (width <= 0) {
+                return;
+            }
+            int target;
+            if (controls_level == LayoutLevel.COMPACT) {
+                // A full-width sheet must not request the current window
+                // width: doing so feeds the allocation back into the minimum
+                // size and prevents the window from shrinking (for example
+                // 1280 -> 480 with the playlist open stops at ~511 px).
+                playlist_revealer.set_halign (Gtk.Align.FILL);
+                playlist_wrap.set_size_request (-1, -1);
+                return;
+            } else {
+                target = int.min (320, int.max (240, width - 48));
+            }
+            playlist_revealer.set_halign (Gtk.Align.END);
+            playlist_wrap.set_size_request (target, -1);
+        }
+
+        private void set_playlist_docked (bool docked) {
+            if (playlist_revealer == null) {
+                return;
+            }
+            if (playlist_mode_initialized && playlist_docked == docked) {
+                return;
+            }
+            detach_from_parent (playlist_revealer);
+            playlist_docked = docked;
+            playlist_mode_initialized = true;
+
+            if (docked) {
+                playlist_revealer.set_halign (Gtk.Align.FILL);
+                playlist_revealer.set_valign (Gtk.Align.FILL);
+                playlist_revealer.set_size_request (-1, -1);
+                playlist_wrap.set_size_request (320, -1);
+                content.remove_css_class ("medial-paned-overlay");
+                content.set_end_child (playlist_revealer);
+                update_docked_pane_position ();
+                playlist_panel.set_overlay_mode (false);
+                if (scrim != null) {
+                    scrim.set_visible (false);
+                }
+            } else {
+                playlist_revealer.set_halign (Gtk.Align.END);
+                playlist_revealer.set_valign (Gtk.Align.FILL);
+                playlist_revealer.set_size_request (-1, -1);
+                content.set_end_child (null);
+                content.add_css_class ("medial-paned-overlay");
+                playlist_panel.set_overlay_mode (true);
+                root_overlay.add_overlay (playlist_revealer);
+                if (scrim != null) {
+                    scrim.set_visible (playlist_revealer.get_reveal_child ());
+                }
+                update_playlist_overlay_width ();
+            }
+        }
+
+        /**
+         * Gtk.Paned with shrink_end_child=true keeps the 320 px playlist from
+         * contributing to the window minimum. The position is only reserved
+         * while the playlist is actually visible; otherwise the video takes
+         * the whole width.
+         */
+        private void update_docked_pane_position () {
+            if (content == null || !playlist_docked) {
+                return;
+            }
+            int width = get_width ();
+            if (width <= 0) {
+                width = settings.window_width;
+            }
+            if (width <= 0) {
+                return;
+            }
+            if (playlist_revealer != null
+                && playlist_revealer.get_reveal_child ()) {
+                content.set_position (int.max (1, width - 320));
+            } else {
+                content.set_position (width);
+            }
+        }
+
+        private void set_controls_below (bool below) {
+            if (controls_revealer == null) {
+                return;
+            }
+            if (controls_below_initialized && controls_below == below) {
+                return;
+            }
+            detach_from_parent (controls_revealer);
+            controls_below = below;
+            controls_below_initialized = true;
+
+            if (below) {
+                controls_revealer.set_halign (Gtk.Align.FILL);
+                controls_revealer.set_valign (Gtk.Align.FILL);
+                below_controls_host.append (controls_revealer);
+                below_controls_host.set_visible (true);
+            } else {
+                controls_revealer.set_halign (Gtk.Align.FILL);
+                controls_revealer.set_valign (Gtk.Align.END);
+                controls_overlay_host.append (controls_revealer);
+                below_controls_host.set_visible (false);
+            }
+            queue_insets_update ();
+        }
+
+        private void update_controls_insets () {
+            if (controls == null || player_view == null
+                || controls_revealer == null || osd_revealer == null) {
+                return;
+            }
+
+            bool overlay = !controls_below;
+            bool visible = controls_revealer.get_reveal_child ();
+            int control_height = 0;
+            if (overlay && visible) {
+                control_height = controls.get_height ();
+                if (control_height <= 0) {
+                    control_height = controls.preferred_height ();
+                }
+            }
+
+            if (overlay && visible) {
+                player_view.set_bottom_inset (control_height + 12);
+            } else if (overlay) {
+                player_view.set_bottom_inset (12);
+            } else {
+                player_view.set_bottom_inset (0);
+            }
+
+            int osd_offset = overlay && visible && control_height > 0
+                ? control_height + 12
+                : 24;
+            osd_revealer.set_margin_bottom (osd_offset);
+        }
+
+        private void update_playlist_button_state () {
+            if (header_playlist_button == null || playlist_revealer == null) {
+                return;
+            }
+            syncing_playlist_button = true;
+            header_playlist_button.set_active (
+                playlist_revealer.get_reveal_child ());
+            syncing_playlist_button = false;
+        }
+
+        private bool focus_in_playlist () {
+            var focus = get_focus ();
+            if (focus == null || playlist_panel == null) {
+                return false;
+            }
+            return focus == playlist_panel || playlist_panel.is_ancestor (focus);
+        }
+
+        private void set_playlist_visible (bool visible) {
+            if (playlist_revealer == null) {
+                return;
+            }
+            playlist_revealer.set_reveal_child (visible);
+            settings.playlist_visible = visible;
+            update_playlist_button_state ();
+
+            if (!playlist_docked) {
+                update_playlist_overlay_width ();
+                if (scrim != null) {
+                    scrim.set_visible (visible);
+                }
+                if (!visible && focus_in_playlist ()) {
+                    header_playlist_button.grab_focus ();
+                }
+            } else {
+                update_docked_pane_position ();
+            }
+            queue_layout_update ();
+            show_controls ();
+        }
+
+        private void close_playlist_overlay () {
+            if (!playlist_docked && playlist_revealer != null
+                && playlist_revealer.get_reveal_child ()) {
+                set_playlist_visible (false);
+            }
+        }
+
+        private void maybe_close_playlist_after_activation () {
+            if (!playlist_docked && controls_level == LayoutLevel.COMPACT) {
+                set_playlist_visible (false);
+            }
+        }
+
         private void show_controls () {
             reveal_controls ();
             schedule_auto_hide ();
@@ -1105,6 +1585,7 @@ namespace MediaL {
             if (initializing || osd_label == null || text.length == 0) {
                 return;
             }
+            queue_insets_update ();
             osd_label.set_text (text);
             osd_revealer.set_reveal_child (true);
 
@@ -1128,6 +1609,7 @@ namespace MediaL {
             controls.set_fullscreen (is_fullscreen ());
             show_controls ();
             update_auto_hide ();
+            queue_layout_update ();
             show_osd (is_fullscreen () ? _("Fullscreen") : _("Exit Fullscreen"));
         }
 
@@ -1141,9 +1623,7 @@ namespace MediaL {
 
         private void toggle_playlist () {
             bool visible = !playlist_revealer.get_reveal_child ();
-            playlist_revealer.set_reveal_child (visible);
-            settings.playlist_visible = visible;
-            show_controls ();
+            set_playlist_visible (visible);
         }
 
         private void toggle_playback () {
@@ -1341,8 +1821,22 @@ namespace MediaL {
             player.rate = rate;
             settings.rate = rate;
             controls.set_rate (rate);
+            if (GLib.Environment.get_variable ("MEDIAL_DEBUG_LAYOUT") != null) {
+                stderr.printf ("rate: %.2f\n", rate);
+            }
             // TRANSLATORS: %s is a playback rate such as "1.5×".
             show_osd (_("Playback speed %s").printf (UiUtils.format_rate (rate)));
+            show_controls ();
+        }
+
+        private void clear_subtitle () {
+            restore_tracks_pending = false;
+            player.clear_subtitle ();
+            settings.subtitle_track = -1;
+            settings.subtitles_visible = false;
+            settings.sync ();
+            refresh_tracks ();
+            show_osd (_("Subtitles off"));
             show_controls ();
         }
 
@@ -1722,6 +2216,17 @@ namespace MediaL {
                 settings.window_height = get_height ();
             }
             settings.sync ();
+        }
+
+        protected override void size_allocate (int width,
+                                               int height,
+                                               int baseline) {
+            base.size_allocate (width, height, baseline);
+            if (width != last_alloc_width || height != last_alloc_height) {
+                last_alloc_width = width;
+                last_alloc_height = height;
+                queue_layout_update ();
+            }
         }
 
         private void check_runtime_capabilities () {
