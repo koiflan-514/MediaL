@@ -261,8 +261,12 @@ GST_PLUGIN_FEATURE_RANK=vah264dec:0 \
   倍速、切音轨、外挂字幕后仍保持 `gtk4paintablesink` 与 DMABuf 路径。
 - `get_config()` 默认值（实测）：
   `position-update-interval=100ms`、`accurate-seek=false`、
-  `pipeline-dump-error-in-details=false`。默认 seek 偏向快速（关键帧），
-  需要帧精确拖动时显式打开 `accurate-seek`（代价是更慢）。
+  `pipeline-dump-error-in-details=false`。默认 `play.seek()` 偏向快速
+  （关键帧）；需要帧精确时显式打开 `accurate-seek`（代价是更慢）。
+  注意：`accurate-seek` 只控制精度，**不控制 flush**。MediaL 不使用
+  `play.seek()` 的默认路径，而是对 playbin3 显式发
+  `FLUSH | ACCURATE` seek；非 flushing accurate seek 实测会先排空
+  0.57–0.94 s 旧 buffer（见 §9.5）。
 
 ---
 
@@ -449,12 +453,19 @@ adapter.media_info_updated.connect ((info) => { /* 刷新音轨/字幕菜单 */ 
 | 外挂字幕 | `set_subtitle_uri("file:///.../test.srt")` 后管线加入 `subparse`，media-info 出现字幕流 |
 | 音轨输出 | `autoaudiosink` → `pulsesink`；`pactl` 可见 PipeWire sink-input |
 
+> 上表是早期 `play.seek()` 的定性验证；seek 到帧的定量数据、flush 语义与
+> 复现命令见 §9.5。
+
 ### 8.2 设计建议
 
-- **seek**：普通拖动用 `play.seek()`；默认 `accurate-seek=false` 偏快速，
-  需要帧精确时通过 `gst_play_config_set_seek_accurate(config, true)` 打开，
-  但连续拖动会明显变慢。建议 UI 在拖动结束（release）时 seek，拖动过程只
-  更新预览时间。
+- **seek**：普通拖动用 pipeline 级 `FLUSH | ACCURATE` seek（MediaL 已采用），
+  不要对 PLAYING 中的 playbin3 使用非 flushing seek：实测它会先排空
+  0.57–0.94 s 旧 buffer，目标位置才生效，并且本次调用会阻塞主线程
+  4–25 ms（最大 122 ms）。关键帧目标约 1–5 ms 出帧；GOP 中间目标仍需
+  从上一关键帧解码（1080p 129–232 ms、4K 217–250 ms）。UI 在拖动结束
+  （release）时只提交一次，后端可按 30 ms 窗口合并连续请求。
+  `accurate-seek` 配置只影响精度，不改变 flush 语义。数据与复现命令见
+  [../PERFORMANCE.md](../PERFORMANCE.md) 与 §9.5。
 - **倍速**：`play.set_rate()` 可用；但 GstPlay 未暴露
   `INSTANT_RATE_CHANGE`（库中无相关字符串），变速时音频可能出现短暂停顿/
   变调。若 v2 需要“无级变速/保持音调”，在封装层改用 pipeline 级 seek +
@@ -537,6 +548,40 @@ adapter.media_info_updated.connect ((info) => { /* 刷新音轨/字幕菜单 */ 
   4K 30 fps HEVC 10-bit 可完整播放（91 帧无丢帧迹象）。
 - 首帧延迟主要为管线 preroll + GL context/DMABuf 初始化；建议在窗口显示后
   预热 sink，或接受首次播放的短暂黑屏。
+- 2026-12-07 已用 sink pad probe 做帧级 seek 统计，见 §9.5；仍未做高速摄像机
+  或长时间掉帧回归。
+
+### 9.5 2026-12-07 seek/实时播放复测（MediaL 后端）
+
+使用 `tests/bench-seek.vala`（真实 `GstPlayerController` + 真实
+`gtk4paintablesink` + sink pad probe）对 60 s 素材做 A/B；基线为
+`main @ 1643f74`，优化为 `perf/backend-seek`。计时口径是“seek 请求 →
+新 SEGMENT 后首个 PTS 达到目标的 buffer”，不是 `gst_element_seek()`
+返回值。
+
+| 素材 | 非 flushing accurate（基线） | flushing accurate（优化后） |
+| --- | --- | --- |
+| 1080p H.264 GOP 2 s | 中位 842 ms | 中位 1.4 ms（关键帧目标） |
+| 1080p H.264 GOP 10 s | 中位 842 ms，最差 944 ms | 中位 1.5 ms；GOP 中间目标 129–232 ms |
+| 1080p HEVC GOP 10 s | 中位 570 ms | 中位 1.5 ms；中间目标 118–199 ms |
+| 4K HEVC GOP 5 s | 中位 706 ms，最差 762 ms | 中位 217 ms，最差 250 ms；关键帧 2.6–5 ms |
+
+补充观测：
+
+- 基线的延迟与目标是否关键帧无关，说明主因是旧队列排空，不是解码成本；
+- `seek()` 同步阻塞：基线中位 3.9–9.5 ms、最大 25 ms（另一次 122.8 ms）；
+  优化后中位 0.5–1.0 ms、最大 1.5 ms；
+- 12 次、间隔 25 ms 的 seek 风暴：基线主线程累计阻塞 453–456 ms、
+  7 次过期位置；优化后 6.5–7.2 ms、0 次过期位置；
+- 1080p 稳定播放 CPU 基线/优化均约 8.5%，4K HEVC 约 31%，RSS 约
+  173/185 MB，5 s 内 `rendered=150`、`dropped=0`；sink caps 为
+  `memory:DMABuf/DMA_DRM/NV12`，零拷贝生效；
+- 独立的 Python + GI `GstPlay` + 实时 fakesink 探针（无 Vala 代码）
+  对 45 s 目标复现：非 flushing 850.7/850.1/921.6 ms，flushing 2.5 ms。
+
+结论：seek 延迟由 GStreamer seek 语义与 GOP 结构决定，不是 Vala/GTK
+绑定问题。完整方法、素材生成命令与阈值见
+[../PERFORMANCE.md](../PERFORMANCE.md) 和 [../TESTING.md](../TESTING.md) §8.1。
 
 ---
 

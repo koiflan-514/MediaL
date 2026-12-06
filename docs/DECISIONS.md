@@ -256,7 +256,7 @@
 **状态**：已接受
 **日期**：2026-12-07
 
-**背景**：进度条 seek 的用户感知延迟达 0.57–0.92 s，且松手后进度条会被旧位置回拉。基准（[PERFORMANCE.md](PERFORMANCE.md)）表明：playbin3 的非 flushing seek 会先排空已排队 buffer，再让目标位置生效；`GstPlay` 的 100 ms 位置更新在 seek 后仍可能描述旧位置；后端还在每次 `PAUSED/PLAYING` 状态变化时遍历 playbin3 子树刷新解码器。
+**背景**：进度条 seek 的用户感知延迟达 0.57–0.94 s，且松手后进度条会被旧位置回拉。基准（[PERFORMANCE.md](PERFORMANCE.md)）表明：playbin3 的非 flushing seek 会先排空已排队 buffer，再让目标位置生效；`GstPlay` 的 100 ms 位置更新在 seek 后仍可能描述旧位置；后端还在每次 `PAUSED/PLAYING` 状态变化时遍历 playbin3 子树刷新解码器。
 
 **决定**：
 - `seek_pipeline()` 统一使用 `Gst.SeekFlags.FLUSH | Gst.SeekFlags.ACCURATE`；解码在流线程完成，`gst_element_seek()` 立即返回。
@@ -266,8 +266,8 @@
 - `duration_changed`、视频尺寸变化只在值实际改变时发出。
 
 **后果**：
-- 1080p 长 GOP 的 seek 到目标帧中位延迟从 ~842 ms 降到 ~1.6 ms（关键帧目标），GOP 中间目标为 122–131 ms；4K 长 GOP 为 219–254 ms。
-- 主线程单次 `seek()` 阻塞 ≤2.1 ms；无过期位置上报；启动、RSS、掉帧无回退。
+- 1080p 长 GOP 的 seek 到目标帧中位延迟从 ~842 ms 降到 ~1.5 ms（关键帧目标），GOP 中间目标为 129–232 ms；4K 长 GOP 为 217–250 ms。
+- 主线程单次 `seek()` 阻塞 ≤1.5 ms；无过期位置上报；启动、RSS、掉帧无回退。
 - accurate seek 仍要解码到目标；若产品需要“拖动中即时预览”，应在 UI 层加 keyframe 预览 seek，松手后再 accurate 提交。
 
 **否决方案**：
@@ -298,4 +298,4 @@
 
 ## English summary
 
-The ADRs record the durable choices behind MediaL: GPL-3.0-or-later; GTK4 + Vala + Meson; GStreamer with GstPlay/playbin3 behind a backend-neutral `PlayerController`; mandatory `gtk4paintablesink` as a runtime plugin with no `autovideosink` fallback; automatic hardware decoding with profile/initialization fallback and one application-level software retry; pure GTK4 without libadwaita for MVP; a GTK-free core with settings/library/UI modules and a future `src/backend/gst`; a `GListModel` playlist; gettext with English source strings and `zh_CN`; development prefix `/usr/local` without installing during this phase; explicit MVP non-goals (plugins, media library, second backend, bundled codecs); minimum GTK 4.14/GStreamer 1.26; and a first-class, diagnostic error model that never silently exits.
+The ADRs record the durable choices behind MediaL: GPL-3.0-or-later; GTK4 + Vala + Meson; GStreamer with GstPlay/playbin3 behind a backend-neutral `PlayerController`; mandatory `gtk4paintablesink` as a runtime plugin with no `autovideosink` fallback; automatic hardware decoding with profile/initialization fallback and one application-level software retry; flushing accurate seeks with 30 ms coalescing, stale-position filtering and no synchronous waiting on the GTK main loop; pure GTK4 without libadwaita for MVP; a GTK-free core with settings/library/UI modules and a future `src/backend/gst`; a `GListModel` playlist; gettext with English source strings and `zh_CN`; development prefix `/usr/local` without installing during this phase; explicit MVP non-goals (plugins, media library, second backend, bundled codecs); minimum GTK 4.14/GStreamer 1.26; and a first-class, diagnostic error model that never silently exits.

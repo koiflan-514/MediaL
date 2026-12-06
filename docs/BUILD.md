@@ -116,6 +116,16 @@ timeout 3 ./build/src/medial; test $? -eq 124 && echo "process stayed alive"
 
 Wayland/X11 会话中应看到主窗口；`niri msg windows` 可确认 app ID 为 `io.github.medial.MediaL`。
 
+性能基准工具由同一 `meson compile` 构建，但不属于安装产物，也不进 `meson test`（需要显示器、`gtk4paintablesink` 与本地素材）：
+
+```sh
+./build/tests/medial-bench-seek /path/to/file.mp4 --targets 45,10,50,20 --trials 2 --settle 3000
+./build/tests/medial-bench-seek /path/to/file.mp4 --steady-only --settle 3000
+./tests/gstplay-seek-probe.py /path/to/file.mp4        # 可选：PyGObject GstPlay 对照
+```
+
+方法与阈值见 [PERFORMANCE.md](PERFORMANCE.md) 与 [TESTING.md](TESTING.md) §8.1。Python 对照探针需要系统 PyGObject 与 `GstPlay-1.0` typelib，不影响应用构建/安装。
+
 ---
 
 ## 5. 插件与能力检测
@@ -266,4 +276,4 @@ sudo gtk4-update-icon-cache -f -t /usr/local/share/icons/hicolor
 
 ## English summary
 
-MediaL builds with Meson/Ninja and Vala against GTK4 ≥ 4.14, GStreamer ≥ 1.26 and GStreamer Play ≥ 1.26. The clean-build gate is `rm -rf build && meson setup build --prefix=/usr/local && meson compile -C build`. `gtk4paintablesink` from `gst-plugin-gtk4` is a runtime dependency, not a compile-time link; packaging must declare it but Meson must not require it. Running from the build tree needs `GSETTINGS_SCHEMA_DIR=build/data` only when real GSettings behavior is desired. v0.1 does not install MediaL on the system, but the install rules are complete and were verified with a DESTDIR rehearsal: binary, translated desktop/AppStream files, schema, icon and en/zh_CN catalogs. `gnome.post_install` refreshes schema, desktop and icon caches on a real install. Flatpak must verify or bundle `gst-plugin-gtk4`, provide audio/Wayland/VA-API access, and leave patented codecs to the runtime or user.
+MediaL builds with Meson/Ninja and Vala against GTK4 ≥ 4.14, GStreamer ≥ 1.26 and GStreamer Play ≥ 1.26. The clean-build gate is `rm -rf build && meson setup build --prefix=/usr/local && meson compile -C build`. `gtk4paintablesink` from `gst-plugin-gtk4` is a runtime dependency, not a compile-time link; packaging must declare it but Meson must not require it. The same build also produces the non-installed `tests/medial-bench-seek` harness (display, sink and sample required) for the seek/CPU/RSS/dropped-frame procedure in TESTING §8.1; the optional Python GstPlay probe is not part of the app build. Running from the build tree needs `GSETTINGS_SCHEMA_DIR=build/data` only when real GSettings behavior is desired. v0.1 does not install MediaL on the system, but the install rules are complete and were verified with a DESTDIR rehearsal: binary, translated desktop/AppStream files, schema, icon and en/zh_CN catalogs. `gnome.post_install` refreshes schema, desktop and icon caches on a real install. Flatpak must verify or bundle `gst-plugin-gtk4`, provide audio/Wayland/VA-API access, and leave patented codecs to the runtime or user.

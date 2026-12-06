@@ -231,6 +231,31 @@ meson compile -C build
 
 输出 `TRIAL`（每次 seek 的 `sent_us`/`target_buf_us`/`pos_us`/`stale`）与 `SUMMARY`（首帧、CPU、RSS、rendered/dropped、解码器、sink caps）。该工具不注册进 `meson test`，因为它依赖窗口、`gtk4paintablesink` 和本地素材。门槛与历史数据见 [PERFORMANCE.md](PERFORMANCE.md)。
 
+#### 8.1.1 口径与流程
+
+1. 基线：在 `main` 的待比较提交上建立独立 worktree，用**同一** harness、素材和目标构建二进制；不得用不同版本工具对比。
+2. 素材至少包含：1080p H.264 GOP 2 s/GOP 10 s、1080p HEVC GOP 10 s、4K HEVC GOP 5 s；生成命令见 PERFORMANCE.md §3。
+3. 每次 seek 先播放 3 s，再发目标；每个素材 4 个目标 × 2 轮；`TRIAL` 的 `target_buf_us` 才是“到帧”延迟，`sent_us` 是主线程阻塞。
+4. 记录 `stale`（seek 后仍上报旧位置的次数）；优化目标应为 0。
+5. `--steady-only` 连续跑 3 次，记录首帧、CPU、RSS、`rendered/dropped` 与 sink caps；`--burst` 记录 12 次请求的主线程总耗时。
+6. 同一机器交替运行基线与优化，避免只跑一侧；CPU 受其他任务影响时报告范围而不是单次绝对值。
+
+#### 8.1.2 参考阈值（Intel VA-API + Wayland，1080p/4K）
+
+| 指标 | 门槛 |
+| --- | --- |
+| `seek()` 主线程阻塞 | 中位 ≤ 5 ms，最大 ≤ 20 ms |
+| 关键帧目标到帧 | ≤ 50 ms |
+| 1080p GOP 中间目标到帧 | ≤ 300 ms（记录实际值） |
+| 4K HEVC GOP 中间目标到帧 | ≤ 500 ms（记录实际值） |
+| seek 后过期位置上报 | 0 |
+| 12 次 seek 风暴主线程总阻塞 | ≤ 50 ms |
+| 5 s 稳定播放掉帧 | `dropped / rendered` ≤ 1%，理想为 0 |
+| 首帧（窗口 activate 起） | ≤ 500 ms（NFR-PERF-01 的 3 s 为窗口上限） |
+| CPU/RSS | 与基线同机对比不得回退 > 20%；4K 需记录是否 DMABuf |
+
+其他硬件/平台先记录实际值并注明环境，不得把参考阈值写成跨平台承诺。
+
 ---
 
 ## 9. 安装门禁（v1.0）
@@ -240,6 +265,7 @@ meson compile -C build
 - [ ] `DESTDIR` 暂存树文件列表正确；安装/卸载各跑一次。
 - [ ] desktop/metainfo/schema/图标/翻译被系统识别；`desktop-file-validate`、`appstreamcli validate`、`glib-compile-schemas --strict` 通过。
 - [ ] 至少一台 Intel VA-API + Wayland 真机通过播放/硬解/全屏/字幕冒烟。
+- [ ] 按 §8.1 在目标机跑一次 seek/CPU/RSS/掉帧基准，记录基线对比、sink caps 与解码器。
 - [ ] README/BUILD 与依赖表同步；已知限制（NVIDIA/AMD/V4L2 未验证、ASS/PGS、HDR）写明。
 - [ ] 回滚方案：保留旧二进制或可重装包；卸载不自动删用户数据。
 - [ ] 许可证/依赖清单完整；无复制上游代码。
@@ -278,12 +304,12 @@ Known limitations:
 
 - v0.1 MVP 主流程已实现（2026-12-06，本机验证）：干净构建、DESTDIR 暂存安装、desktop/AppStream/schema/图标/翻译校验通过。
 - zh_CN 与 en 界面经 AT-SPI 冒烟：播放/暂停、全屏、播放列表、媒体信息、错误页均可见；1080p H.264 实测硬解 `vah264dec`，强制降权后回退 `avdec_h264`。
-- `meson test` 当前未定义自动化用例（输出 “No tests defined”）；未把未运行的单元/无头测试写成通过。
-- 完整格式矩阵、性能门槛与 NVIDIA/AMD/V4L2 平台验证仍按本文件后续章节执行。
-- 下一里程碑（M1）开始前，应先把 TEST-* 单元/无头用例落地，避免播放实现后补测试。
+- `meson test` 当前 4/4 通过：`medial:unit`、`medial:settings-schema-fallback`、`ui - medial:ui-widgets`、`integration - medial:decoder-matrix`；GTK 测试在无显示时按约定跳过。
+- 2026-12-07 已按 §8.1 完成 seek/播放基准并修复主因（ADR-014、[PERFORMANCE.md](PERFORMANCE.md)）：1080p 长 GOP 到帧中位 842 → 1.5 ms，主线程 seek 最大 25 → 1.5 ms，过期位置 24–36 → 0；4K 长 GOP 217–250 ms。
+- 完整格式矩阵、NVIDIA/AMD/V4L2 平台验证与持续性能回归仍按本文件后续章节执行。
 
 ---
 
 ## English summary
 
-Testing is layered: clean build, unit tests for models/formatting/settings/error mapping, headless GStreamer `fakesink` tests for decoder selection and fallback, a real-media playback matrix, Wayland UI smoke checks, i18n verification, performance/leak checks, and an installation gate. The headless matrix asserts VA-API selection, rank demotion, invalid-driver fallback, High 10 profile fallback, HEVC/VP9/AV1 decode, missing sink behavior and EOS. Real playback covers H.264/HEVC/VP9/AV1, audio, multiple audio tracks, embedded/external subtitles and corrupted files. The install gate requires a DESTDIR rehearsal, validated desktop/AppStream/schema/icon/translation files, one real VA-API/Wayland run, documented limitations and a rollback plan. Every report must record environment, commands, decoder/sink, CPU/RSS/frames and the commit hash; unverified claims are not allowed.
+Testing is layered: clean build, unit tests for models/formatting/settings/error mapping, headless GStreamer `fakesink` tests for decoder selection and fallback, a real-media playback matrix, Wayland UI smoke checks, i18n verification, performance/leak checks, and an installation gate. The headless matrix asserts VA-API selection, rank demotion, invalid-driver fallback, High 10 profile fallback, HEVC/VP9/AV1 decode, missing sink behavior and EOS. Real playback covers H.264/HEVC/VP9/AV1, audio, multiple audio tracks, embedded/external subtitles and corrupted files. The performance section defines a reproducible A/B procedure with `tests/medial-bench-seek` (same harness on a baseline worktree, GOP-aligned and mid-GOP targets, steady CPU/RSS/rendered/dropped, 12-request seek storm) and reference thresholds: main-thread `seek()` ≤5 ms median/≤20 ms max, keyframe target ≤50 ms, 1080p mid-GOP ≤300 ms, 4K mid-GOP ≤500 ms, zero stale position updates, and ≤1% dropped frames. The install gate requires a DESTDIR rehearsal, validated desktop/AppStream/schema/icon/translation files, one real VA-API/Wayland run, one target-machine benchmark run, documented limitations and a rollback plan. Every report must record environment, commands, decoder/sink, CPU/RSS/frames and the commit hash; unverified claims are not allowed.

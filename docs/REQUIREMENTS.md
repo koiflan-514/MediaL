@@ -37,7 +37,7 @@
 | --- | --- | --- | --- |
 | FR-PLAY-01 | 播放/暂停/继续 | Must | 按钮与 `Space`/`K` 一致；状态与图标同步 |
 | FR-PLAY-02 | 停止 | Must | 位置归零、状态 `IDLE`；保留当前媒体标题/列表 |
-| FR-PLAY-03 | Seek | Must | 拖动结束触发 seek；位置更新不触发循环 seek；未知时长禁用 |
+| FR-PLAY-03 | Seek | Must | 拖动结束触发一次 seek；后端使用 flushing accurate seek 并合并 30 ms 内连续请求；seek 后进度条不得被旧位置回拉；未知时长禁用 |
 | FR-PLAY-04 | 音量与静音 | Must | 0–100%；静音保留原音量；重启后恢复（Should） |
 | FR-PLAY-05 | 倍速 | Must | 至少 0.5/0.75/1.0/1.25/1.5/2.0；菜单显示当前值 |
 | FR-PLAY-06 | 上一项/下一项 | Must | 列表为空时禁用；首尾行为明确（不循环或按设置，MVP 用不循环） |
@@ -114,9 +114,11 @@
 | NFR-PERF-01 | 启动时间 | 冷启动到窗口 ≤ 3 s（参考环境） |
 | NFR-PERF-02 | 空闲内存 | RSS < 100 MB（空状态） |
 | NFR-PERF-03 | 播放 CPU | 硬解明显低于同机软解；记录环境与数值 |
-| NFR-PERF-04 | 4K 解码 | 4K HEVC 10-bit 可播；零拷贝路径不严重掉帧 |
+| NFR-PERF-04 | 4K 解码 | 4K HEVC 10-bit 可播；确认 Wayland DMABuf；记录掉帧与 CPU |
 | NFR-PERF-05 | 长播内存 | 5 min 增长 < 20 MB；20 次开关后回落到基线 20% 内 |
 | NFR-PERF-06 | UI 响应 | 主循环不阻塞；seek/轨道切换有即时反馈 |
+| NFR-PERF-07 | Seek 延迟 | 参考 Intel VA-API + Wayland：`seek()` 主线程中位 ≤ 5 ms、最大 ≤ 20 ms；关键帧目标 ≤ 50 ms；1080p GOP 中间目标 ≤ 300 ms；4K ≤ 500 ms；seek 后旧位置回拉 0 次；其他平台记录实际值 |
+| NFR-PERF-08 | 播放流畅度 | 5 s 稳定播放掉帧 ≤ 1%（理想 0）；sink caps 记录是否为 DMABuf；CPU/RSS 相对基线不得回退 > 20% |
 | NFR-REL-01 | 稳定性 | 冒烟矩阵无崩溃；错误可恢复 |
 | NFR-REL-02 | 退出 | 无残留进程/线程；按“停止→释放 sink→释放 player→销毁窗口”顺序 |
 | NFR-PORT-01 | 平台 | Wayland 优先；X11 兼容；Intel/AMD/NVIDIA/V4L2 按可用性自动选择 |
@@ -128,6 +130,11 @@
 | NFR-MAINT-02 | 可测试性 | 模型/格式化/设置可无头测试；后端可注入 fake |
 | NFR-I18N-01 | 可翻译 | 所有用户可见字符串通过 gettext；无硬编码中文 |
 | NFR-DOC-01 | 文档 | 规划、构建、测试、i18n、决策文档与代码同步 |
+
+> NFR-PERF-07/08 的数值是 Intel VA-API + Wayland 参考环境的验收线，
+> 其他平台先记录实际值并注明环境；测量方法、基线与数据见
+> [PERFORMANCE.md](PERFORMANCE.md)，复测流程与阈值见
+> [TESTING.md](TESTING.md) §8.1。
 
 ---
 
@@ -186,7 +193,7 @@
 | 里程碑 | 覆盖需求 | 门禁 |
 | --- | --- | --- |
 | M0 骨架（已完成） | NFR-MAINT-01/02、NFR-DOC-01、构建门禁 | 干净构建；窗口可启动 |
-| M1 播放核心 | FR-OPEN-01/02/06、FR-PLAY-01–08、HD-01–03/05–07 | 真实 1080p 硬解/软解/回退 |
+| M1 播放核心 | FR-OPEN-01/02/06、FR-PLAY-01–08、HD-01–03/05–07、NFR-PERF-06–08 | 真实 1080p 硬解/软解/回退；seek 基准达标 |
 | M2 轨道与字幕 | FR-TRACK-01–04/06、FR-PLAY-09/10（Should） | 多音轨/MKV/SRT 冒烟 |
 | M3 硬解韧性 | HD-04/08–10、FR-ERR-01–07 | 错误注入与回退测试 |
 | M4 体验与网络 | FR-OPEN-07、FR-PL-07、FR-SET-02/05/07 | 网络/列表/设置回归 |
@@ -208,4 +215,4 @@
 
 ## English summary
 
-This document turns the product plan into numbered, testable requirements. Functional requirements cover opening media (dialog, command line, drag-and-drop, recents), playback (play/pause/stop/seek/volume/speed/fullscreen/EOS), playlist management, tracks/subtitles/media info, actionable errors and recovery, settings/desktop integration, keyboard, drag-and-drop and accessibility. Non-functional requirements set targets for startup, memory, CPU, 4K playback, stability, portability, security, licensing, module boundaries and i18n. Hardware-decoding requirements define automatic rank-based selection, profile/caps fallback, initialization failure fallback, one runtime software retry, user override, decoder visibility and missing-sink diagnostics. Bilingual acceptance requires English source strings, a complete `zh_CN` catalog, `msgfmt --check`, explicit POTFILES coverage and layout checks at multiple scales.
+This document turns the product plan into numbered, testable requirements. Functional requirements cover opening media (dialog, command line, drag-and-drop, recents), playback (play/pause/stop/seek/volume/speed/fullscreen/EOS), playlist management, tracks/subtitles/media info, actionable errors and recovery, settings/desktop integration, keyboard, drag-and-drop and accessibility. Seeks are committed once on drag release, use flushing accurate seeks with 30 ms coalescing, and must never snap the progress bar back to a stale position. Non-functional requirements set targets for startup, memory, CPU, 4K playback, stability, portability, security, licensing, module boundaries and i18n; NFR-PERF-07/08 additionally pin seek latency, main-thread blocking, stale-position count and dropped-frame limits for the reference Intel VA-API/Wayland environment, with other platforms required to record measured values. Hardware-decoding requirements define automatic rank-based selection, profile/caps fallback, initialization failure fallback, one runtime software retry, user override, decoder visibility and missing-sink diagnostics. Bilingual acceptance requires English source strings, a complete `zh_CN` catalog, `msgfmt --check`, explicit POTFILES coverage and layout checks at multiple scales.
