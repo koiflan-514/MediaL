@@ -33,7 +33,8 @@ MediaL 是一个面向 Linux 桌面的开源多媒体播放器，使用 GTK4 与
 | [docs/ROADMAP.md](docs/ROADMAP.md) | M0–v1.0 里程碑与并行工作流 |
 | [docs/CODING_STYLE.md](docs/CODING_STYLE.md) | Vala/GTK/GStreamer/Meson 规范 |
 | [docs/BUILD.md](docs/BUILD.md) | 依赖、构建、`gtk4paintablesink` 检测、安装 |
-| [docs/TESTING.md](docs/TESTING.md) | 单元、无头 fakesink、真实播放矩阵、安装门禁 |
+| [docs/TESTING.md](docs/TESTING.md) | 单元、无头 fakesink、真实播放矩阵、seek/CPU/掉帧基准、安装门禁 |
+| [docs/PERFORMANCE.md](docs/PERFORMANCE.md) | seek/播放性能基准方法、修改前后数据、热路径与语言评估 |
 | [docs/I18N.md](docs/I18N.md) | gettext 流程、`zh_CN` 术语表、locale 测试 |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | 架构决策记录（ADR） |
 
@@ -97,6 +98,7 @@ GSETTINGS_SCHEMA_DIR="$PWD/build/data" ./build/src/medial
 - [x] `core`/`ui`/`library`/`settings`/`backend` 模块化组织与 Meson 构建
 - [x] `GstPlayerController`：GstPlay/playbin3、`gtk4paintablesink`、默认硬件解码与软件回退
 - [x] 播放控制、播放列表、音轨/字幕、媒体信息、截图、错误页与诊断
+- [x] 进度条 seek 改为 flushing accurate + 30 ms 合并 + 过期位置过滤；1080p 长 GOP 到帧中位约 1.5 ms，4K 长 GOP 约 217–250 ms（见 [docs/PERFORMANCE.md](docs/PERFORMANCE.md)）
 - [x] `PlaylistModel`（`GListModel`）、`Recents`、`Settings`、单实例文件转交
 - [x] 响应式两行 Compact 控制栏、播放列表覆盖抽屉、设置/媒体信息/快捷键窗口适配；320/480/720/960 与 125%/200% 文本缩放实测
 - [x] gettext 初始化、英文源字符串、`POTFILES.in` 覆盖全部含 `_()` 的源文件
@@ -114,6 +116,7 @@ GSETTINGS_SCHEMA_DIR="$PWD/build/data" ./build/src/medial
 - 真实播放覆盖 1080p H.264、1080p HEVC 10-bit 与 4K HEVC；VP9/AV1 由解码矩阵覆盖。ASS/PGS 特效字幕与 HDR 未专门验证，最终效果由系统 GStreamer 插件决定。
 - 切换内嵌字幕轨道后，当前已显示的字幕缓冲要到下一条字幕事件（或手动 seek）才刷新；轨道选择本身立即生效，这是既有 GStreamer/GstPlay 行为，尚未在 UI 层强制重绘。
 - 截图把当前视频帧保存为 PNG 到用户图片目录（Pictures）；纯音频媒体不提供截图。
+- 进度条使用 accurate seek：关键帧目标约 1–5 ms 出帧，但 4K 长 GOP 的 GOP 中间目标仍需约 217–250 ms（从上一关键帧解码）；拖动中的 keyframe 预览尚未实现，属于 UI 交互层后续项。
 - 自动化测试位于 `tests/**`（纯逻辑单元测试、GTK 组件回归、无 schema 降级、无头解码矩阵），`meson test` 全部通过；显示不可用时 GTK 测试以 77 跳过。
 
 ## 许可证
@@ -140,7 +143,7 @@ MediaL is an open-source multimedia player for the Linux desktop, written in GTK
 
 ## Documentation
 
-Start at [`docs/README.md`](docs/README.md). The set covers the product plan, numbered requirements, architecture and thread model, UI specification, roadmap, coding style, build/packaging, testing, i18n and ADRs.
+Start at [`docs/README.md`](docs/README.md). The set covers the product plan, numbered requirements, architecture and thread model, UI specification, roadmap, coding style, build/packaging, testing, performance benchmarks, i18n and ADRs.
 
 ## Stack
 
@@ -161,13 +164,14 @@ MediaL 0.1.0 is installed in `/usr/local` from the integrated `main`. The instal
 
 ## Status
 
-The repository contains the research and planning documents, a `core`/`ui`/`library`/`settings`/`backend` implementation, real local playback through GstPlay/playbin3 with `gtk4paintablesink`, hardware decoding with software fallback, playlist and track/subtitle controls, media information, diagnostics and PNG screenshots, a responsive two-row compact control bar with an overlay playlist drawer, responsive dialogs, a `GListModel` playlist, recents, a GSettings wrapper, complete gettext catalogs, and clean-build/DESTDIR/i18n validation.
+The repository contains the research and planning documents, a `core`/`ui`/`library`/`settings`/`backend` implementation, real local playback through GstPlay/playbin3 with `gtk4paintablesink`, hardware decoding with software fallback, playlist and track/subtitle controls, media information, diagnostics and PNG screenshots, a responsive two-row compact control bar with an overlay playlist drawer, responsive dialogs, a `GListModel` playlist, recents, a GSettings wrapper, complete gettext catalogs, and clean-build/DESTDIR/i18n validation. Progress-bar seeks now use flushing accurate seeks with 30 ms coalescing and stale-position filtering: median seek-to-frame is about 1.5 ms on 1080p long-GOP media and 217–250 ms on 4K long-GOP media (see [docs/PERFORMANCE.md](docs/PERFORMANCE.md)).
 
 ## Known limitations
 
 - v0.1 was verified only on Intel UHD Graphics (VA-API) with Wayland (niri); NVIDIA NVDEC, AMD, V4L2/ARM and X11 paths were not verified on this machine, and hardware decoding depends on the system drivers and GStreamer plugins.
 - Real playback verification covers 1080p 8-bit H.264. ASS/PGS styled subtitles and HDR were not specifically validated; the result depends on the system GStreamer plugins.
 - Screenshots save the current video frame as a PNG in the user's Pictures directory; audio-only media has no screenshot.
+- Progress-bar seeks are accurate: keyframe targets reach the screen in about 1–5 ms, but a 4K long-GOP mid-GOP target still needs about 217–250 ms to decode from the previous keyframe. A keyframe preview while dragging is not implemented yet and belongs to a follow-up UI change.
 - Automated tests live under `tests/**` (pure-logic unit tests, GTK widget regressions, no-schema fallback and a headless decoder matrix) and pass via `meson test`; GTK tests skip with 77 when no display is available.
 
 ## License

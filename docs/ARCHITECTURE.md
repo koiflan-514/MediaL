@@ -1,7 +1,7 @@
 # MediaL 架构设计
 
 > 状态：基线（骨架 + M1 目标架构）
-> 日期：2026-12-06
+> 日期：2026-12-06（2026-12-07 更新 seek/位置更新策略，ADR-014）
 > 关联：[DECISIONS.md](DECISIONS.md)、[REQUIREMENTS.md](REQUIREMENTS.md)、[research/gstreamer.md](research/gstreamer.md)
 
 ---
@@ -136,6 +136,10 @@ Gtk.Application (MediaL.Application)
 - **字幕**：文本字幕由 `subtitleoverlay` 烧录到视频帧；GTK 原生字幕叠加是 v0.2+ 的独立课题，不在 MVP。
 - **音频**：使用 `autoaudiosink`，不要硬编码 `pipewiresink`（rank 0，不自动选中）。
 - **HDR**：v1 明确 SDR 优先；HDR tone-mapping 与色彩管理作为后续专项。
+- **DMABuf 零拷贝**：Wayland + Intel VA-API 实测 sink caps 为
+  `video/x-raw(memory:DMABuf), format=DMA_DRM, drm-format=NV12`；不要在
+  decoder 与 sink 之间插入 `videoconvert` 等回落系统内存的元素。
+  `gtk4paintablesink` 的 `stats` 结构提供 `rendered`/`dropped`，用于验收。
 
 ### 4.2 初始化与退出顺序
 
@@ -159,6 +163,50 @@ Gtk.Application (MediaL.Application)
 
 ---
 
+### 4.3 Seek、位置更新与主循环约束
+
+提交的 seek 统一对 playbin3 pipeline 使用
+`Gst.SeekFlags.FLUSH | Gst.SeekFlags.ACCURATE`：
+
+- 非 flushing accurate seek 会先排空 sink/队列里约 **0.57–0.94 s** 的旧
+  buffer，目标位置才生效（1080p/4K 实测）；这是进度条“延迟很大”的主因。
+- flushing seek 丢弃旧队列并立即返回，解码在 GStreamer 流线程执行：
+  关键帧目标 **1–5 ms** 出帧；GOP 中间目标需从上一关键帧解码，
+  1080p 约 **129–232 ms**、4K 约 **217–316 ms**（集成复测最差 315.8 ms）。
+- PAUSED 下 seek 后立即重新断言 PAUSED，避免 playbin3 短暂回到 PLAYING；
+  preroll 完成前到达的 seek 记入 `_pending_seek_us`，在 PAUSED/PLAYING
+  后补发。
+
+交互层只在拖动 release 时提交一次 seek；后端再做一层保护：
+
+- 30 ms 合并窗口内只保留最后一个绝对目标；
+- 250 ms 内相同目标不重复发送；
+- seek 后 2 s 内丢弃明显偏离目标的旧 `position_updated`，到达目标即解除；
+  相同位置值去重。
+
+因此进度条不会在 seek 后先被旧位置回拉，也不需要 UI 轮询管线。
+
+主循环约束：
+
+- `seek()` 的同步部分只做参数检查与 `gst_element_seek()`（实测 ≤1.5 ms），
+  不得 join 线程或阻塞等待 preroll；
+- 不在 `PAUSED/PLAYING` 状态回调里遍历 playbin3 子树；解码器刷新只在
+  `media_info_updated` 或显式诊断请求时执行；
+- `duration_changed`/视频尺寸只在值变化时发信号；
+- `position_updated` 由 GstPlay 每 100 ms 提供；后端已做去重与过期过滤，
+  UI 可再按 100–250 ms 节流。
+
+验收时必须把两个口径分开：**后端 seek 调用耗时**（`seek()` 进入到返回，
+含主线程阻塞）与 **seek 到首帧/目标帧**（含 GStreamer seek、解码器与
+GOP 解码）。后者不是 Vala/代码延迟；1080p GOP 中间目标约 129–232 ms、
+4K 约 217–316 ms 是解码成本。独立语言评估见 `docs/lang-eval` @
+`f8880d6`（`docs/LANGUAGE_EVALUATION.md`）：不建议迁移，继续 Vala。
+
+基准方法、修改前后数据与语言评估见 [PERFORMANCE.md](PERFORMANCE.md)；
+验收阈值见 [TESTING.md](TESTING.md) §8.1；决策记录见 ADR-014。
+
+---
+
 ## 5. 线程与主循环模型
 
 ### 5.1 硬规则
@@ -166,7 +214,7 @@ Gtk.Application (MediaL.Application)
 1. **所有 GTK 调用只在主上下文**（创建、属性修改、信号、销毁）。
 2. **GStreamer bus/流线程不直接发 UI 信号**；使用 `GstPlay.SignalAdapter`（其信号在主上下文派发）或 `GLib.Idle.add()` 编组。
 3. `PlayerController` 的公开方法只做“命令投递/状态变更”，**不做同步等待**（不 join 线程、不阻塞等待 preroll）。
-4. 进度/时长更新在 UI 侧节流（例如 100–250 ms），不因 `position-updated` 每帧重绘整个窗口。
+4. 进度/时长更新由后端过滤与去重（seek 后 2 s 过期窗口、相同值去重），UI 侧可再按 100–250 ms 节流；不得因 `position-updated` 每帧重绘整个窗口。
 5. 列表模型变更只在主上下文；`GListModel` 的 `items_changed` 必须与真实增删一致。
 6. 退出时先停播放再销毁对象，禁止在回调中直接 `destroy()` 窗口。
 
@@ -343,4 +391,4 @@ GstSinkProbe.probe()
 
 ## English summary
 
-MediaL separates a GTK-free core (state, media info, errors, hardware-decoding policy, sink probe), a settings module, a library module (`GListModel` playlist and recents) and a GTK4 UI module. The application object is the composition root. In M1 the backend wraps `GstPlay`/playbin3, explicitly sets `gtk4paintablesink` as `video-sink`, and forwards its `GdkPaintable` to `Gtk.Picture`. All GStreamer callbacks are marshalled to the GLib main context through `GstPlay.SignalAdapter` or `GLib.Idle`; UI code never calls GStreamer directly. Hardware decoding defaults to automatic rank/caps negotiation, falls back through decodebin3 and then through one application-level software retry that only demotes the failing element, preserves the position and surfaces a recoverable error. The error model is backend-neutral and diagnostic-first, and the shutdown order is stop → disconnect → release sink → release player → destroy window.
+MediaL separates a GTK-free core (state, media info, errors, hardware-decoding policy, sink probe), a settings module, a library module (`GListModel` playlist and recents) and a GTK4 UI module. The application object is the composition root. In M1 the backend wraps `GstPlay`/playbin3, explicitly sets `gtk4paintablesink` as `video-sink`, and forwards its `GdkPaintable` to `Gtk.Picture`. All GStreamer callbacks are marshalled to the GLib main context through `GstPlay.SignalAdapter` or `GLib.Idle`; UI code never calls GStreamer directly. Committed seeks use `FLUSH | ACCURATE` on the playbin3 pipeline, coalesce requests within 30 ms, suppress stale position updates for up to 2 s after a seek, and keep the synchronous part of `seek()` at about a millisecond, so the GTK main loop is never blocked by queue draining or decoder-tree walks. Hardware decoding defaults to automatic rank/caps negotiation, falls back through decodebin3 and then through one application-level software retry that only demotes the failing element, preserves the position and surfaces a recoverable error. The error model is backend-neutral and diagnostic-first, and the shutdown order is stop → disconnect → release sink → release player → destroy window.

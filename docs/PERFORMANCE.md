@@ -10,10 +10,10 @@
 
 ## 1. 结论
 
-进度条 seek 的“很大延迟”主要不是 GTK/Vala 渲染慢，而是 **playbin3 的非 flushing seek 会先把已排队的约 0.57–0.92 s 数据播完/排空，才真正跳到目标位置**。旧实现还把这个阻塞调用放在 GTK 主线程上，并在 seek 后继续把旧位置上报给 UI，导致：
+进度条 seek 的“很大延迟”主要不是 GTK/Vala 渲染慢，而是 **playbin3 的非 flushing seek 会先把已排队的约 0.57–0.94 s 数据播完/排空，才真正跳到目标位置**。旧实现还把这个阻塞调用放在 GTK 主线程上，并在 seek 后继续把旧位置上报给 UI，导致：
 
-- 用户松手后 0.57–0.92 s 才看到目标画面；
-- 主线程单次 `seek()` 最长阻塞约 122 ms（1080p）或约 33 ms（4K 实测中位数口径），期间界面不能重绘；
+- 用户松手后 0.57–0.94 s 才看到目标画面；
+- 主线程单次 `seek()` 中位 3.9–25.1 ms、最大 122.8 ms（1080p 另一次运行），期间界面不能重绘；
 - seek 后进度条先被旧位置回拉（每次 seek 约 3–9 次过期 `position_changed`），再跳到目标。
 
 改为 **flushing + accurate seek**，加上 seek 合并、过期位置过滤和去除每次状态变化时的解码器树遍历后：
@@ -77,6 +77,7 @@ width=1920, height=1080, framerate=30/1
 4. 每个目标先播放 3 s 再 seek，避免把首次 preroll 混进数据；连续目标之间等待 500 ms。
 5. 稳定播放阶段读取 `/proc/self/stat`、`/proc/self/status` 和 sink 的 `stats` 结构，得到 CPU、RSS、rendered/dropped。
 6. 基线二进制用 `main` @ `1643f74` 在独立 worktree 中构建，测试 harness 与优化分支完全相同。
+7. 所有 `TRIAL` 同时记录两个口径：`sent_us`（后端 `seek()` 调用耗时，含主线程阻塞）与 `target_buf_us`（seek 到目标帧，含 GStreamer/GOP 解码）；报告和阈值必须分列，不能把后者当作代码延迟。UI 的 250 ms 去抖属于前端，不计入后端指标。
 
 素材（本地生成，不进入仓库）：
 
@@ -200,13 +201,13 @@ flushing seek 的 `gst_element_seek()` 立即返回，解码在流线程完成�
 ## 5. 热路径分析
 
 1. **非 flushing seek 的队列排空（最大头）**
-   - `pipeline.seek(..., ACCURATE)` 不带 `FLUSH` 时，sink/队列里已有的约 0.57–0.92 s buffer 会先被消费，目标位置才生效。
+   - `pipeline.seek(..., ACCURATE)` 不带 `FLUSH` 时，sink/队列里已有的约 0.57–0.94 s buffer 会先被消费，目标位置才生效。
    - 基线数据：所有目标（关键帧/非关键帧、向前/向后）都约 0.84 s，说明不是解码成本，而是队列深度。
    - 修复：`FLUSH | ACCURATE`。flush 丢弃旧队列，decoder 只从目标前的关键帧解到目标。
 
 2. **主线程同步调用**
-   - 旧 `seek()` 在主线程调用 `pipeline.seek()`；实测单次 4–122 ms，期间 GTK 不能处理输入/重绘。
-   - 修复后 < 2.1 ms；剩余解码在 GStreamer 流线程。
+   - 旧 `seek()` 在主线程调用 `pipeline.seek()`；实测单次中位 3.9–25.1 ms、最大 122.8 ms，期间 GTK 不能处理输入/重绘。
+   - 修复后 ≤1.5 ms；剩余解码在 GStreamer 流线程。
 
 3. **seek 后的位置回拉**
    - `GstPlay` 的 `position_updated` 默认 100 ms 一次，seek 后的消息可能仍描述旧位置；UI 会把进度条拉回旧值。
@@ -226,21 +227,46 @@ flushing seek 的 `gst_element_seek()` 立即返回，解码在流线程完成�
 
 ## 6. Vala/GTK 是否是瓶颈？是否需要 C23/Rust？
 
-结论：**不是；不建议为此迁移。**
+结论与独立语言评估一致（`docs/lang-eval` 分支 `f8880d6`，
+`docs/LANGUAGE_EVALUATION.md`）：**不建议迁移，继续 Vala**。本分支只做
+后端可测量部分的优化，不重写语言/架构评估。
+
+先把两个口径分开：
+
+| 口径 | 含义 | 本分支数据 |
+| --- | --- | --- |
+| 后端 seek 调用耗时（`sent_us`） | `GtkPlayerController.seek()` 进入到返回；代码路径 + 主线程 | 优化后中位 **0.5–1.0 ms**、最大 **1.5 ms** |
+| seek 到首帧/目标帧（`target_buf_us`） | 请求 → 新 SEGMENT 后目标 PTS buffer 到达 sink；包含 GStreamer seek、解码器与 GOP 解码 | 关键帧 **1–5 ms**；1080p GOP 中间 **129–232 ms**；4K **217–250 ms** |
+
+后者包含从上一关键帧解码到目标的时间，**不是 Vala 代码延迟**；不应把
+GOP 解码成本算作后端实现开销。
 
 证据：
 
-- 每一帧的数据路径是 GStreamer → `vah264dec`/`vah265dec` → `gtk4paintablesink`（DMABuf）→ GTK 合成，**没有逐帧 Vala 代码**。实测 sink caps 为 `memory:DMABuf`，零拷贝生效。
-- 用 **Python + GI** 写了一个独立的 `GstPlay` 探针（`tests/gstplay-seek-probe.py`，`GstPlay` + 实时 `fakesink`，完全不经过 Vala 代码），同一素材、同一 `pipeline.seek()` 调用：
-  - 非 flushing accurate seek 到 45 s：3 次实测 **850.7 / 850.1 / 921.6 ms**；
-  - flushing accurate seek 到 45 s：**2.5 / 2.5 / 2.5 ms**；
-  - `seek()` 调用本身：非 flushing 11.9–17.2 ms，flushing 0.32–0.39 ms。
-  这与 Vala 基准的基线 ~842 ms、优化后 ~1.6 ms（关键帧目标）量级一致，说明延迟来自 GStreamer seek 语义，而不是 Vala 绑定或 GTK 主循环语言实现。
-- 4K 稳定播放 CPU 31–48% 与 1080p 的 2% 差距来自分辨率/解码/缩放，换成 C23/Rust 不会改变 VA-API 解码或 GTK 合成成本。
-- 本次实际热路径（seek flags、主线程阻塞、过期位置、管线树遍历）都是 GStreamer/GTK API 使用方式问题；C23/Rust 重写仍要面对同样的 API 语义。
-- Vala 侧唯一值得继续观察的是 GTK 主循环中的同步 GStreamer 调用；本次已把单次阻塞降到 < 2 ms。若未来出现逐帧 UI 计算瓶颈，应先用 `perf`/sysprof 定位，再考虑把**局部**热函数（如字幕解析）用 C/Rust 实现，而不是整体重写。
+- 独立语言评估（`docs/lang-eval` @ `f8880d6`）用无 GTK 的 fakesink
+  测量：`gst_element_seek()` 调用本身 **0.49–3.19 ms**；seek 到首帧
+  在 GOP 2 s / 10 s、硬解/软解下为 **3 / 14 / 119 / 188 ms**。调用耗时
+  与首帧耗时明显是两回事。
+- 本分支用 **Python + GI** 的独立 `GstPlay` 探针
+  （`tests/gstplay-seek-probe.py`，完全不经过 Vala 代码）复现：
+  非 flushing 到 45 s 为 **850.7 / 850.1 / 921.6 ms**，flushing 为
+  **2.5 / 2.5 / 2.5 ms**；调用本身非 flushing 11.9–17.2 ms、
+  flushing 0.32–0.39 ms。说明耗时由 GStreamer seek 语义与队列/解码
+  决定，而不是 Vala 绑定。
+- 每一帧的数据路径是 GStreamer → `vah264dec`/`vah265dec` →
+  `gtk4paintablesink`（DMABuf）→ GTK 合成，**没有逐帧 Vala 代码**；
+  sink caps 实测为 `memory:DMABuf`，零拷贝生效。
+- 4K 稳定播放 CPU 约 **30–33%**（1080p 约 8.5%）的差距来自分辨率、
+  解码与缩放；换成 C23/Rust 不会改变 VA-API 解码或 GTK 合成成本。
+- 250 ms 级 UI 去抖属于前端交互（`gui/ui-interaction` 分支），不是
+  后端延迟；本分支只做 30 ms seek 合并与主线程阻塞消除。
+- 本次实际热路径（seek flags、主线程阻塞、过期位置、管线树遍历）都是
+  GStreamer/GTK API 使用方式问题；C23/Rust 重写仍要面对同样的 API 语义。
 
-建议：保持 Vala + GTK4 + GStreamer。迁移只应在有逐帧 CPU 采样证据、且瓶颈位于 Vala 生成的 C 代码时考虑；目前没有这种证据。
+建议：保持 Vala + GTK4 + GStreamer。迁移只应在有逐帧 CPU 采样证据、
+且瓶颈位于 Vala 生成的 C 代码时考虑；目前没有这种证据。若未来出现
+逐帧 UI 计算瓶颈，应先用 `perf`/sysprof 定位，再局部用 C/Rust 实现，
+而不是整体重写。
 
 ---
 
@@ -256,7 +282,7 @@ flushing seek 的 `gst_element_seek()` 立即返回，解码在流线程完成�
   - `open/stop/shutdown` 清理合并计时器与 seek 保护状态。
 - `tests/bench-seek.vala`、`tests/gstplay-seek-probe.py`、`tests/meson.build`
   - 新增真实后端 seek/播放基准工具（需显示器与素材，不注册进 `meson test`）。
-- `docs/PERFORMANCE.md`、`docs/DECISIONS.md`（ADR-014）、`docs/README.md`、`docs/TESTING.md`。
+- `docs/PERFORMANCE.md`（本文）、`docs/DECISIONS.md`（ADR-014）、`docs/ARCHITECTURE.md`（§4.3/§5.1）、`docs/REQUIREMENTS.md`（FR-PLAY-03、NFR-PERF-04/07/08）、`docs/TESTING.md`（§8.1、§9、§11）、`docs/research/gstreamer.md`（§5.2/§8.2/§9.5）、`docs/BUILD.md`（§4）、`docs/README.md`、`README.md`。
 
 未修改：`src/ui/` 的拖动/提交逻辑、播放列表、设置、字幕/轨道、硬件解码策略。
 
@@ -264,13 +290,28 @@ flushing seek 的 `gst_element_seek()` 立即返回，解码在流线程完成�
 
 ## 8. 剩余限制与后续
 
-- 4K 长 GOP 的 accurate seek 仍需 217–316 ms（从上一关键帧解码；集成复测最差 315.8 ms）。如果产品要求“拖动时立刻有画面”，可在 UI 的 `seek_previewed` 上增加 keyframe/flushing 预览 seek，松手后再 accurate 提交；这属于 UI 交互层改动，本次范围外。
+- 4K 长 GOP 的 accurate seek 仍需 217–316 ms（从上一关键帧解码；集成复测最差 315.8 ms，与 backend-perf 的 217–250 ms 基线一致）。如果产品要求“拖动时立刻有画面”，可在 UI 的 `seek_previewed` 上增加 keyframe/flushing 预览 seek，松手后再 accurate 提交；这属于 UI 交互层改动，本次范围外。
 - 倍速切换沿用原有 `apply_rate()` 的 flushing seek 路径；本次没有改变其语义，也没有把倍速纳入基准（基线本身在同一探针下位置增量也不稳定，属于既有问题）。
 - 基准依赖显示器、`gtk4paintablesink` 和本地素材，不能作为 CI gate；CI 仍以 `meson test` 的 unit/ui/decoder-matrix 为准。
 - CPU 数据受同机其他任务影响，表中给出的是 3 次运行范围；比较时看基线/优化是否重叠，而不是单次绝对值。
 
 ---
 
+## 9. 规范文档对应关系
+
+| 规范文档 | 同步内容 | 本文数据 |
+| --- | --- | --- |
+| [ARCHITECTURE.md](ARCHITECTURE.md) §4.3/§5.1 | seek flags/flush、位置过滤、主循环约束、DMABuf 路径 | §4.1–4.5 |
+| [REQUIREMENTS.md](REQUIREMENTS.md) FR-PLAY-03、NFR-PERF-04/07/08 | seek/播放验收阈值与参考环境说明 | §4.1–4.5 |
+| [TESTING.md](TESTING.md) §8.1/§9/§11 | 可复现流程、参考阈值、安装前基准门禁 | §3、§4 |
+| [research/gstreamer.md](research/gstreamer.md) §5.2/§8.2/§9.5 | GStreamer seek 语义、flush 与 accurate 的区别、复测数据 | §4.1、§6 |
+| [BUILD.md](BUILD.md) §4 | 基准工具/Python 探针的构建与运行 | §3 |
+| [README.md](../README.md) | 当前状态、4K 长 GOP 已知限制 | §1、§8 |
+| [DECISIONS.md](DECISIONS.md) ADR-014 | 决策、后果与否决方案 | §5、§6 |
+| 语言评估 `docs/lang-eval` @ `f8880d6`（`docs/LANGUAGE_EVALUATION.md`） | 不建议迁移 Vala；seek 调用 0.49–3.19 ms 与首帧 3/14/119/188 ms 分列 | §6 |
+
+---
+
 ## English summary
 
-The large seek delay came from GStreamer, not from Vala or GTK: a non-flushing accurate seek first drains roughly 0.57–0.94 s of already queued buffers before the target position takes effect, and the old backend also ran that blocking call on the GTK main thread and forwarded stale positions to the UI. Switching to `FLUSH | ACCURATE` seeks, coalescing rapid absolute seeks, filtering stale position updates, and removing a per-state decoder-tree walk reduced median seek-to-frame latency from ~842 ms to ~1.5 ms on long-GOP 1080p H.264 (worst accurate case 944 → 129–232 ms across runs), from ~570 ms to ~1.5 ms on 1080p HEVC, and from ~706 ms to ~217 ms on long-GOP 4K HEVC. Main-thread `seek()` time fell to ≤1.5 ms (median 0.5–1.0 ms), a 12-seek storm's total main-thread blocking fell from ~455 ms to ~7 ms, and stale position emissions dropped from 24–36 per 8 seeks to zero. Startup, RSS and frame-drop numbers did not regress, and hardware decode plus DMABuf zero-copy were confirmed. An independent Python + GI `GstPlay` probe (no Vala code at all) reproduced the same split: 839–944 ms for non-flushing seeks versus 2.5–2.6 ms for flushing seeks to 45 s, so a C23/Rust rewrite is not justified by this evidence.
+The large seek delay came from GStreamer, not from Vala or GTK: a non-flushing accurate seek first drains roughly 0.57–0.94 s of already queued buffers before the target position takes effect, and the old backend also ran that blocking call on the GTK main thread and forwarded stale positions to the UI. The report keeps two metrics separate: the backend `seek()` call (`sent_us`, median 0.5–1.0 ms, max 1.5 ms after the change) and seek-to-frame (`target_buf_us`, 1–5 ms for keyframe targets but 129–232 ms for 1080p mid-GOP and 217–250 ms for 4K mid-GOP because the decoder replays from the previous keyframe). The latter is GStreamer/GOP decode time, not Vala code latency. This matches the independent language evaluation on `docs/lang-eval` @ `f8880d6` (seek call 0.49–3.19 ms; first frame 3/14/119/188 ms for GOP2/GOP10 hardware/software), which is cited here rather than rewritten. Switching to `FLUSH | ACCURATE` seeks, coalescing rapid absolute seeks, filtering stale position updates, and removing a per-state decoder-tree walk reduced median seek-to-frame latency from ~842 ms to ~1.5 ms on long-GOP 1080p H.264 (worst accurate case 944 → 129–232 ms across runs), from ~570 ms to ~1.5 ms on 1080p HEVC, and from ~706 ms to ~217 ms on long-GOP 4K HEVC. A 12-seek storm's total main-thread blocking fell from ~455 ms to ~7 ms, and stale position emissions dropped from 24–36 per 8 seeks to zero. Startup, RSS and frame-drop numbers did not regress, and hardware decode plus DMABuf zero-copy were confirmed. An independent Python + GI `GstPlay` probe (no Vala code at all) reproduced the same split: 850–922 ms for non-flushing seeks versus 2.5 ms for flushing seeks to 45 s, so a C23/Rust rewrite is not justified by this evidence.
