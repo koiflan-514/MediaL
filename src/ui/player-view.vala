@@ -32,15 +32,36 @@ namespace MediaL {
         private Gtk.Stack state_stack;
         private Gtk.Label opening_label;
         private Gtk.Label buffering_label;
+        private Gtk.Box ended_buttons;
         private Gtk.Button ended_next_button;
+        private Gtk.Button ended_replay_button;
+        private Gtk.ScrolledWindow ended_scroll;
+        private Gtk.Box ended_box;
+        private Gtk.Image ended_icon;
+        private Gtk.Label ended_label;
 
+        private Gtk.ScrolledWindow empty_scroll;
+        private Gtk.Box empty_box;
+        private Gtk.Image empty_icon;
+        private Gtk.Label empty_title;
+        private Gtk.Label empty_hint;
+        private Gtk.Box empty_buttons;
+        private Gtk.ScrolledWindow error_scroll;
+        private Gtk.Box error_box;
+        private Gtk.Image error_icon;
         private Gtk.Label error_heading;
         private Gtk.Label error_message;
         private Gtk.Expander error_details_expander;
         private Gtk.Label error_details_label;
+        private Gtk.Box error_actions;
         private Gtk.Button software_decode_button;
+        private Gtk.Button retry_button;
 
         private bool has_paintable = false;
+        private bool compact = false;
+        private bool tight_height = false;
+        private bool very_tight = false;
+        private int bottom_inset = 0;
 
         public PlayerView () {
             Object (orientation: Gtk.Orientation.VERTICAL, spacing: 0);
@@ -63,22 +84,23 @@ namespace MediaL {
         }
 
         private Gtk.Widget build_empty_page () {
-            var box = new Gtk.Box (Gtk.Orientation.VERTICAL, 12);
-            box.set_halign (Gtk.Align.CENTER);
-            box.set_valign (Gtk.Align.CENTER);
-            box.set_margin_top (24);
-            box.set_margin_bottom (24);
-            box.set_margin_start (24);
-            box.set_margin_end (24);
+            empty_box = new Gtk.Box (Gtk.Orientation.VERTICAL, 12);
+            empty_box.set_halign (Gtk.Align.CENTER);
+            empty_box.set_valign (Gtk.Align.CENTER);
+            empty_box.set_margin_top (24);
+            empty_box.set_margin_bottom (24);
+            empty_box.set_margin_start (24);
+            empty_box.set_margin_end (24);
 
-            var icon = new Gtk.Image.from_icon_name ("folder-open-symbolic");
-            icon.set_pixel_size (72);
-            icon.add_css_class ("dim-label");
+            empty_icon = new Gtk.Image.from_icon_name ("folder-open-symbolic");
+            empty_icon.set_pixel_size (72);
+            empty_icon.add_css_class ("dim-label");
 
             var title = new Gtk.Label (_("Open a media file to start"));
             title.add_css_class ("title-2");
             title.set_wrap (true);
             title.set_justify (Gtk.Justification.CENTER);
+            empty_title = title;
 
             var hint = new Gtk.Label (
                 _("Drag and drop files here, or press Ctrl+O to open them."));
@@ -86,6 +108,7 @@ namespace MediaL {
             hint.set_wrap (true);
             hint.set_justify (Gtk.Justification.CENTER);
             hint.set_max_width_chars (48);
+            empty_hint = hint;
 
             var open_button = new Gtk.Button.with_label (_("Open Media…"));
             open_button.set_action_name ("win.open");
@@ -98,12 +121,26 @@ namespace MediaL {
             shortcuts_button.add_css_class ("flat");
             shortcuts_button.set_halign (Gtk.Align.CENTER);
 
-            box.append (icon);
-            box.append (title);
-            box.append (hint);
-            box.append (open_button);
-            box.append (shortcuts_button);
-            return box;
+            empty_buttons = new Gtk.Box (Gtk.Orientation.VERTICAL, 8);
+            empty_buttons.set_halign (Gtk.Align.CENTER);
+            empty_buttons.append (open_button);
+            empty_buttons.append (shortcuts_button);
+
+            empty_box.append (empty_icon);
+            empty_box.append (title);
+            empty_box.append (hint);
+            empty_box.append (empty_buttons);
+
+            // The empty state must stay reachable at 320x240 and at 200% text
+            // scale. A scrolled window keeps the buttons reachable instead of
+            // letting the controls bar cover them.
+            empty_scroll = new Gtk.ScrolledWindow ();
+            empty_scroll.set_policy (
+                Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC);
+            empty_scroll.set_vexpand (true);
+            empty_scroll.set_hexpand (true);
+            empty_scroll.set_child (empty_box);
+            return empty_scroll;
         }
 
         private Gtk.Widget build_media_page () {
@@ -146,8 +183,8 @@ namespace MediaL {
             state_stack = new Gtk.Stack ();
             state_stack.set_transition_type (Gtk.StackTransitionType.CROSSFADE);
             state_stack.set_transition_duration (120);
-            state_stack.set_halign (Gtk.Align.CENTER);
-            state_stack.set_valign (Gtk.Align.CENTER);
+            state_stack.set_halign (Gtk.Align.FILL);
+            state_stack.set_valign (Gtk.Align.FILL);
 
             var none = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
             state_stack.add_named (none, "none");
@@ -200,39 +237,52 @@ namespace MediaL {
         }
 
         private Gtk.Widget build_ended_overlay () {
-            var box = new Gtk.Box (Gtk.Orientation.VERTICAL, 10);
-            box.set_halign (Gtk.Align.CENTER);
-            box.set_valign (Gtk.Align.CENTER);
-            box.set_margin_top (18);
-            box.set_margin_bottom (18);
-            box.set_margin_start (18);
-            box.set_margin_end (18);
-            box.add_css_class ("medial-state-overlay");
+            ended_box = new Gtk.Box (Gtk.Orientation.VERTICAL, 10);
+            ended_box.set_halign (Gtk.Align.CENTER);
+            ended_box.set_valign (Gtk.Align.CENTER);
+            ended_box.set_margin_top (18);
+            ended_box.set_margin_bottom (18);
+            ended_box.set_margin_start (18);
+            ended_box.set_margin_end (18);
+            ended_box.add_css_class ("medial-state-overlay");
 
-            var icon = new Gtk.Image.from_icon_name ("media-playback-stop-symbolic");
-            icon.set_pixel_size (40);
-            icon.add_css_class ("dim-label");
+            ended_icon = new Gtk.Image.from_icon_name ("media-playback-stop-symbolic");
+            ended_icon.set_pixel_size (40);
+            ended_icon.add_css_class ("dim-label");
 
             var label = new Gtk.Label (_("Playback finished"));
             label.add_css_class ("title-2");
+            label.set_wrap (true);
+            label.set_justify (Gtk.Justification.CENTER);
+            ended_label = label;
 
-            var buttons = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 8);
-            buttons.set_halign (Gtk.Align.CENTER);
+            ended_buttons = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 8);
+            ended_buttons.set_halign (Gtk.Align.CENTER);
 
             var replay_button = new Gtk.Button.with_label (_("Replay"));
             replay_button.add_css_class ("suggested-action");
             replay_button.clicked.connect (() => replay_requested ());
+            ended_replay_button = replay_button;
 
             ended_next_button = new Gtk.Button.with_label (_("Next"));
             ended_next_button.clicked.connect (() => next_requested ());
 
-            buttons.append (replay_button);
-            buttons.append (ended_next_button);
+            ended_buttons.append (replay_button);
+            ended_buttons.append (ended_next_button);
 
-            box.append (icon);
-            box.append (label);
-            box.append (buttons);
-            return box;
+            ended_box.append (ended_icon);
+            ended_box.append (label);
+            ended_box.append (ended_buttons);
+
+            // Very short windows (320x240 with the controls below the video)
+            // cannot fit the EOS card. Scroll it so Replay stays reachable.
+            ended_scroll = new Gtk.ScrolledWindow ();
+            ended_scroll.set_policy (
+                Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC);
+            ended_scroll.set_vexpand (true);
+            ended_scroll.set_hexpand (true);
+            ended_scroll.set_child (ended_box);
+            return ended_scroll;
         }
 
         private Gtk.Widget build_error_page () {
@@ -245,18 +295,20 @@ namespace MediaL {
             var scroll = new Gtk.ScrolledWindow ();
             scroll.set_policy (Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC);
             scroll.set_vexpand (true);
+            error_scroll = scroll;
 
-            var box = new Gtk.Box (Gtk.Orientation.VERTICAL, 12);
-            box.set_halign (Gtk.Align.CENTER);
-            box.set_valign (Gtk.Align.CENTER);
-            box.set_margin_top (28);
-            box.set_margin_bottom (28);
-            box.set_margin_start (28);
-            box.set_margin_end (28);
+            error_box = new Gtk.Box (Gtk.Orientation.VERTICAL, 12);
+            error_box.set_halign (Gtk.Align.CENTER);
+            error_box.set_valign (Gtk.Align.CENTER);
+            error_box.set_margin_top (28);
+            error_box.set_margin_bottom (28);
+            error_box.set_margin_start (28);
+            error_box.set_margin_end (28);
 
             var icon = new Gtk.Image.from_icon_name ("dialog-error-symbolic");
             icon.set_pixel_size (56);
             icon.add_css_class ("dim-label");
+            error_icon = icon;
 
             error_heading = new Gtk.Label (_("Playback failed"));
             error_heading.add_css_class ("title-2");
@@ -279,7 +331,7 @@ namespace MediaL {
             error_details_expander.set_child (error_details_label);
             error_details_expander.set_visible (false);
 
-            var retry_button = new Gtk.Button.with_label (_("Retry"));
+            retry_button = new Gtk.Button.with_label (_("Retry"));
             retry_button.add_css_class ("suggested-action");
             retry_button.clicked.connect (() => retry_requested ());
 
@@ -303,14 +355,15 @@ namespace MediaL {
             buttons.append (software_decode_button);
             buttons.append (open_other_button);
             buttons.append (diagnostics_button);
+            error_actions = buttons;
 
-            box.append (icon);
-            box.append (error_heading);
-            box.append (error_message);
-            box.append (error_details_expander);
-            box.append (buttons);
+            error_box.append (icon);
+            error_box.append (error_heading);
+            error_box.append (error_message);
+            error_box.append (error_details_expander);
+            error_box.append (buttons);
 
-            scroll.set_child (box);
+            scroll.set_child (error_box);
             outer.append (scroll);
             return outer;
         }
@@ -380,6 +433,17 @@ namespace MediaL {
                     break;
                 case PlayerState.ENDED:
                     state_stack.set_visible_child_name ("ended");
+                    if (ended_scroll != null) {
+                        ended_scroll.get_vadjustment ().set_value (0);
+                    }
+                    if (ended_replay_button != null) {
+                        GLib.Timeout.add (60, () => {
+                            if (ended_replay_button.get_visible ()) {
+                                ended_replay_button.grab_focus ();
+                            }
+                            return false;
+                        });
+                    }
                     break;
                 case PlayerState.IDLE:
                     state_stack.set_visible_child_name ("none");
@@ -409,6 +473,232 @@ namespace MediaL {
             ended_next_button.set_visible (has_next);
         }
 
+        /**
+         * Compact mode shrinks decoration around the state pages and stacks
+         * the EOS actions so they remain usable in narrow windows.
+         */
+        public void set_compact (bool compact) {
+            if (this.compact == compact) {
+                return;
+            }
+            this.compact = compact;
+            if (empty_icon != null) {
+                empty_icon.set_pixel_size (compact ? 48 : 72);
+            }
+            if (empty_box != null) {
+                empty_box.set_spacing (compact ? 8 : 12);
+            }
+            if (ended_box != null) {
+                ended_box.set_spacing (compact ? 8 : 10);
+            }
+            if (ended_icon != null) {
+                ended_icon.set_pixel_size (compact ? 32 : 40);
+            }
+            update_ended_heading_style ();
+            update_empty_heading_style ();
+            if (error_box != null) {
+                error_box.set_spacing (compact ? 8 : 12);
+            }
+            update_error_heading_style ();
+            update_error_action_order ();
+            if (ended_buttons != null) {
+                ended_buttons.set_orientation (compact
+                    ? Gtk.Orientation.VERTICAL
+                    : Gtk.Orientation.HORIZONTAL);
+            }
+            apply_page_insets ();
+        }
+
+        /**
+         * Hides decoration that does not fit in a very short viewport. The
+         * actionable controls stay in the scrolled content and remain
+         * reachable; the icons and hint are purely supplementary.
+         */
+        public void set_tight_height (bool tight) {
+            if (tight_height == tight) {
+                return;
+            }
+            tight_height = tight;
+            if (empty_icon != null) {
+                empty_icon.set_visible (!tight);
+            }
+            if (empty_hint != null) {
+                empty_hint.set_visible (!tight);
+            }
+            if (ended_icon != null) {
+                ended_icon.set_visible (!tight);
+            }
+            if (error_icon != null) {
+                error_icon.set_visible (!tight);
+            }
+            if (error_box != null) {
+                error_box.set_spacing (tight ? 6 : (compact ? 8 : 12));
+            }
+            if (ended_box != null) {
+                ended_box.set_spacing (tight ? 6 : (compact ? 8 : 10));
+            }
+            update_heading_layout (empty_title);
+            update_heading_layout (error_heading);
+            update_ended_heading_style ();
+            update_empty_heading_style ();
+            update_error_heading_style ();
+            update_error_action_order ();
+            apply_page_insets ();
+        }
+
+        /**
+         * In a very short window the retry action must be visible before the
+         * explanatory message, so it is moved directly under the heading.
+         */
+        private void update_error_action_order () {
+            if (error_actions == null || error_box == null) {
+                return;
+            }
+            if (tight_height) {
+                error_box.reorder_child_after (error_actions, error_heading);
+            } else if (compact) {
+                error_box.reorder_child_after (error_actions, error_message);
+            } else {
+                error_box.reorder_child_after (
+                    error_actions, error_details_expander);
+            }
+        }
+
+        private void update_heading_layout (Gtk.Label label) {
+            if (label == null) {
+                return;
+            }
+            if (tight_height) {
+                label.set_wrap (false);
+                label.set_ellipsize (Pango.EllipsizeMode.END);
+                label.set_max_width_chars (24);
+            } else {
+                label.set_wrap (true);
+                label.set_ellipsize (Pango.EllipsizeMode.NONE);
+                label.set_max_width_chars (-1);
+            }
+        }
+
+        /**
+         * 320x240 at 200% leaves roughly one control-bar height for the
+         * state page. Drop the decorative heading and put the empty-state
+         * actions side by side so the primary button is visible without
+         * scrolling; secondary content remains reachable.
+         */
+        public void set_very_tight (bool very_tight) {
+            if (this.very_tight == very_tight) {
+                return;
+            }
+            this.very_tight = very_tight;
+            if (empty_title != null) {
+                empty_title.set_visible (!very_tight);
+            }
+            if (error_heading != null) {
+                error_heading.set_visible (!very_tight);
+            }
+            if (empty_buttons != null) {
+                empty_buttons.set_orientation (Gtk.Orientation.VERTICAL);
+            }
+            if (empty_box != null) {
+                empty_box.set_spacing (very_tight ? 4 : (compact ? 8 : 12));
+            }
+            if (error_box != null) {
+                error_box.set_spacing (very_tight
+                    ? 2
+                    : (tight_height ? 6 : (compact ? 8 : 12)));
+            }
+            apply_page_insets ();
+        }
+
+        private void update_ended_heading_style () {
+            if (ended_label == null) {
+                return;
+            }
+            ended_label.remove_css_class ("title-2");
+            ended_label.remove_css_class ("title-3");
+            ended_label.remove_css_class ("title-4");
+            if (tight_height) {
+                ended_label.add_css_class ("title-4");
+            } else if (compact) {
+                ended_label.add_css_class ("title-3");
+            } else {
+                ended_label.add_css_class ("title-2");
+            }
+        }
+
+        private void update_empty_heading_style () {
+            if (empty_title != null) {
+                update_heading_class (empty_title);
+            }
+        }
+
+        private void update_error_heading_style () {
+            if (error_heading != null) {
+                update_heading_class (error_heading);
+            }
+        }
+
+        private void update_heading_class (Gtk.Label label) {
+            label.remove_css_class ("title-2");
+            label.remove_css_class ("title-3");
+            label.remove_css_class ("title-4");
+            if (tight_height) {
+                label.add_css_class ("title-4");
+            } else if (compact) {
+                label.add_css_class ("title-3");
+            } else {
+                label.add_css_class ("title-2");
+            }
+        }
+
+        /**
+         * Reserves room for the overlaid controls bar so state pages and
+         * their buttons are not covered. The value is recalculated whenever
+         * the controls height changes.
+         */
+        public void set_bottom_inset (int inset) {
+            if (bottom_inset == inset) {
+                return;
+            }
+            bottom_inset = inset;
+            apply_page_insets ();
+        }
+
+        private void apply_page_insets () {
+            int page_margin = very_tight ? 2
+                : (tight_height ? 8 : (compact ? 12 : 24));
+            int error_margin = very_tight ? 2
+                : (tight_height ? 8 : (compact ? 16 : 28));
+            int ended_margin = very_tight ? 4
+                : (tight_height ? 8 : (compact ? 12 : 18));
+            int reserve = bottom_inset;
+
+            if (ended_box != null) {
+                ended_box.set_margin_top (ended_margin);
+                ended_box.set_margin_start (ended_margin);
+                ended_box.set_margin_end (ended_margin);
+                ended_box.set_margin_bottom (ended_margin + reserve);
+            }
+            if (empty_box != null) {
+                empty_box.set_margin_top (page_margin);
+                empty_box.set_margin_start (page_margin);
+                empty_box.set_margin_end (page_margin);
+                empty_box.set_margin_bottom (page_margin + reserve);
+            }
+            if (error_box != null) {
+                error_box.set_margin_top (error_margin);
+                error_box.set_margin_start (error_margin);
+                error_box.set_margin_end (error_margin);
+                error_box.set_margin_bottom (error_margin + reserve);
+            }
+        }
+
+        public void focus_error () {
+            if (retry_button != null && retry_button.get_visible ()) {
+                retry_button.grab_focus ();
+            }
+        }
+
         public void show_error (PlayerErrorInfo error) {
             if (error == null) {
                 return;
@@ -428,6 +718,17 @@ namespace MediaL {
 
             state_stack.set_visible_child_name ("none");
             pages.set_visible_child_name ("error");
+            if (error_scroll != null) {
+                error_scroll.get_vadjustment ().set_value (0);
+            }
+            if (retry_button != null) {
+                GLib.Timeout.add (60, () => {
+                    if (retry_button.get_visible ()) {
+                        retry_button.grab_focus ();
+                    }
+                    return false;
+                });
+            }
         }
 
         /**
