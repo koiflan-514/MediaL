@@ -42,11 +42,13 @@ has_element() {
     gst-inspect-1.0 "$1" >/dev/null 2>&1
 }
 
-# extract_video_decoder LOG -> prints element instance name (e.g. vah264dec0)
+# extract_video_decoder LOG -> prints video decoder element instance name
+# (e.g. vah264dec0). Audio decoders such as avdec_aac0 are deliberately
+# excluded: decodebin3 logs both, and the matrix only asserts video selection.
 extract_video_decoder() {
     grep -oE 'created decoder <[^>]+>' "$1" 2>/dev/null \
         | sed -e 's/^created decoder <//' -e 's/>$//' \
-        | grep -E '^(va|avdec_|vp9dec|av1dec|dav1d|libde265|openh264|nv|v4l2)' \
+        | grep -E '^(va[a-z0-9]+dec|avdec_h26[45]|avdec_vp[89]|avdec_av1|vp9dec|av1dec|dav1d|libde265|openh264|nv[a-z0-9]+dec|v4l2[a-z0-9]+dec)' \
         | head -1
 }
 
