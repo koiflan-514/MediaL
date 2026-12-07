@@ -1,7 +1,7 @@
 # MediaL 构建与打包
 
 > 状态：v0.1 MVP（构建、i18n、`meson test`、DESTDIR 与 `/usr/local` 安装验证通过）
-> 日期：2026-12-06
+> 日期：2026-12-06（2026-12-07 更新安装状态）
 > 实测环境：CachyOS / Linux 7.3.7 / GTK 4.24.2 / GStreamer 1.28.9 / Vala 0.56.19 / Meson 1.12.1 / Wayland + niri
 > 关联：[TESTING.md](TESTING.md)、[research/gstreamer.md](research/gstreamer.md)、[research/ux-packaging.md](research/ux-packaging.md)
 
@@ -149,7 +149,7 @@ gst-inspect-1.0 v4l2h264dec                # ARM/V4L2（如适用）
 - Debian/Ubuntu：包名/可用性需按版本核实，可能需自行构建 `gst-plugins-rs`
 - Flatpak：确认 runtime 自带；否则随应用打包
 
-> 本仓库当前**不安装任何系统包**；以上命令仅用于环境准备/诊断。
+> 以上命令只用于准备/诊断系统依赖，不代表仓库执行安装；MediaL 自身的 `/usr/local` 安装见第 6 节（ADR-016）。
 
 ---
 

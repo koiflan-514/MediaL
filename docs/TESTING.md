@@ -1,7 +1,7 @@
 # MediaL 测试策略
 
-> 状态：基线（骨架阶段）
-> 日期：2026-12-06
+> 状态：v0.1 MVP（2026-12-07 复测；原骨架阶段内容保留为基线）
+> 日期：2026-12-06（2026-12-07 更新复测与安装结果）
 > 关联：[REQUIREMENTS.md](REQUIREMENTS.md)、[BUILD.md](BUILD.md)、[research/gstreamer.md](research/gstreamer.md)、[research/ux-packaging.md](research/ux-packaging.md)
 
 ---
@@ -39,7 +39,7 @@ meson test -C build --print-errorlogs
 - `meson test` 全绿（无测试时返回 0，但不得伪装有测试）。
 - 构建日志保存到测试报告；记录提交哈希。
 
-当前骨架的额外冒烟：
+构建后的额外冒烟：
 
 ```sh
 GSETTINGS_SCHEMA_DIR="$PWD/build/data" timeout 3 ./build/src/medial
@@ -54,7 +54,7 @@ niri msg windows | grep -A4 'io.github.medial.MediaL'
 
 ---
 
-## 3. 单元测试（计划/骨架可扩展）
+## 3. 单元测试
 
 使用 `GLib.Test`；测试进程设 `GSETTINGS_BACKEND=memory`，避免污染用户配置。纯函数/模型不依赖 GTK。
 
@@ -362,4 +362,4 @@ Known limitations:
 
 ## English summary
 
-Testing is layered: clean build, unit tests for models/formatting/settings/error mapping, headless GStreamer `fakesink` tests for decoder selection and fallback, a real-media playback matrix, Wayland UI smoke checks, i18n verification, performance/leak checks, and an installation gate. The headless matrix asserts VA-API selection, rank demotion, invalid-driver fallback, High 10 profile fallback, HEVC/VP9/AV1 decode, missing sink behavior and EOS. Real playback covers H.264/HEVC/VP9/AV1, audio, multiple audio tracks, embedded/external subtitles and corrupted files. The performance section defines a reproducible A/B procedure with `tests/medial-bench-seek` (same harness on a baseline worktree, GOP-aligned and mid-GOP targets, steady CPU/RSS/rendered/dropped, 12-request seek storm) and reference thresholds: main-thread `seek()` ≤5 ms median/≤20 ms max, keyframe target ≤50 ms, 1080p mid-GOP ≤300 ms, 4K mid-GOP ≤500 ms, zero stale position updates, and ≤1% dropped frames. It reports the backend `seek()` call and seek-to-frame separately, because seek-to-frame includes GStreamer/GOP decode time rather than code latency; the 250 ms UI debounce belongs to the UI layer and is excluded from backend metrics. The language evaluation on `docs/lang-eval` @ `f8880d6` concluded against a Vala migration and is cited, not rewritten. The install gate requires a DESTDIR rehearsal, validated desktop/AppStream/schema/icon/translation files, one real VA-API/Wayland run, one target-machine benchmark run, documented limitations and a rollback plan. Every report must record environment, commands, decoder/sink, CPU/RSS/frames and the commit hash; unverified claims are not allowed.
+Testing is layered: clean build, unit tests for models/formatting/settings/error mapping, headless GStreamer `fakesink` tests for decoder selection and fallback, a real-media playback matrix, Wayland UI smoke checks, i18n verification, performance/leak checks, and an installation gate. The headless matrix asserts VA-API selection, rank demotion, invalid-driver fallback, High 10 profile fallback, HEVC/VP9/AV1 decode, missing sink behavior and EOS. The real playback matrix covers H.264/HEVC/VP9/AV1, audio, multiple audio tracks, embedded/external subtitles and corrupted files; the current v0.1 run verified 1080p H.264, 1080p HEVC 10-bit and 4K HEVC, while VP9/AV1 are exercised by the decoder matrix. The performance section defines a reproducible A/B procedure with `tests/medial-bench-seek` (same harness on a baseline worktree, GOP-aligned and mid-GOP targets, steady CPU/RSS/rendered/dropped, 12-request seek storm) and reference thresholds: main-thread `seek()` ≤5 ms median/≤20 ms max, keyframe target ≤50 ms, 1080p mid-GOP ≤300 ms, 4K mid-GOP ≤500 ms, zero stale position updates, and ≤1% dropped frames. It reports the backend `seek()` call and seek-to-frame separately, because seek-to-frame includes GStreamer/GOP decode time rather than code latency; the 250 ms UI debounce belongs to the UI layer and is excluded from backend metrics. The language evaluation on `docs/lang-eval` @ `f8880d6` concluded against a Vala migration and is cited, not rewritten. The install gate requires a DESTDIR rehearsal, validated desktop/AppStream/schema/icon/translation files, one real VA-API/Wayland run, one target-machine benchmark run, documented limitations and a rollback plan. Every report must record environment, commands, decoder/sink, CPU/RSS/frames and the commit hash; unverified claims are not allowed.

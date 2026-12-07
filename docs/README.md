@@ -1,8 +1,8 @@
 # MediaL 文档索引
 
-> 状态：规划与规范基线（v0.1 骨架阶段）
-> 日期：2026-12-06
-> 适用范围：产品、架构、UI、构建、测试、国际化与决策记录
+> 状态：规划与规范基线（v0.1 MVP 已实现并安装；2026-12-07 更新）
+> 日期：2026-12-06（2026-12-07 更新当前状态与索引）
+> 适用范围：产品、架构、UI、构建、测试、性能、国际化与决策记录
 > 许可证：GPL-3.0-or-later
 
 本目录是 MediaL 的单一规划入口。代码回答“现在怎么做”，这里回答“为什么这样做、做到什么程度、如何验收”。所有实现提交都应以本目录中的需求、架构和测试门槛为依据；如果实现与文档冲突，先更新文档并记录决策，再改代码。
@@ -46,24 +46,25 @@
 
 1. **第一次接触项目**：PROJECT_PLAN → UI_DESIGN → ROADMAP。
 2. **准备写播放后端**：ARCHITECTURE → REQUIREMENTS 的 HD-* 条目 → research/gstreamer.md → TESTING。
-3. **准备写 UI**：UI_DESIGN → ARCHITECTURE 的线程约束 → CODING_STYLE。
+3. **准备写 UI**：UI_DESIGN → UI_INTERACTION → UI_RESPONSIVE → ARCHITECTURE 的线程约束 → CODING_STYLE。
 4. **准备打包/安装**：BUILD → TESTING 的安装门禁 → research/ux-packaging.md。
 5. **准备翻译**：I18N → UI_DESIGN 的字符串与无障碍要求。
-6. **做架构取舍**：DECISIONS；新增决策必须追加 ADR，不覆盖历史。
+6. **做性能或语言取舍**：PERFORMANCE → LANGUAGE_EVALUATION → DECISIONS（ADR-014/015）。
+7. **做架构取舍**：DECISIONS；新增决策必须追加 ADR，不覆盖历史。
 
 ---
 
 ## 3. 当前仓库状态
 
-- Git `main` 上是 v0.1 MVP，可构建、可真实播放本地音视频：
-  - `src/core/`：`PlayerController` 接口、`PlayerState`、`MediaInfo`、`PlayerErrorInfo`、硬解偏好、sink 探测、占位控制器。
-  - `src/ui/`：`MainWindow`、`PlayerView`、`Controls`、`PlaylistPanel`、媒体信息/设置/快捷键窗口。
+- Git `main` 上是 v0.1 MVP，可构建、可真实播放本地音视频，并已安装到 `/usr/local`（MediaL 0.1.0）：
+  - `src/core/`：`PlayerController` 接口、`PlayerState`、`MediaInfo`、`TrackInfo`、`PlayerErrorInfo`、硬解偏好、sink 探测、占位控制器。
+  - `src/ui/`：`MainWindow`、`PlayerView`、`Controls`、`PlaylistPanel`、媒体信息/设置/快捷键窗口与共享 UI 工具。
   - `src/backend/gst/`：`GstPlayerController`（GstPlay/playbin3 + `gtk4paintablesink`）、硬解策略、媒体探测与软件回退。
   - `src/library/`：`PlaylistModel`（`GListModel`）、`Recents`。
-  - `src/settings/`：`Settings`（GSettings 封装，schema 缺失时安全降级）。
+  - `src/settings/`：`Settings`（GSettings 封装，schema 缺失时安全降级）、`PositionStore`（按 URI 保存续播位置）。
 - 构建依赖已声明 GTK4 ≥ 4.14、GStreamer ≥ 1.26、GStreamer Play ≥ 1.26。
 - `gtk4paintablesink` 是**运行时**依赖，不进入编译期链接；缺失时由探测结果和错误模型提示安装。
-- 2026-12-07 在集成分支（CachyOS/Wayland/Intel VA-API）通过干净构建、`meson test` 4/4（unit、settings schema fallback、ui-widgets、decoder-matrix 13/13）、真机鼠标/seek/播放列表/字幕/音轨/EOS、320–1280 与 100/125/200% 响应式、DESTDIR 与 `/usr/local` 安装验证；已知限制见根 README。
+- 2026-12-07 在 `main`（`9c6d9aa`）通过干净构建、`meson test` 4/4（unit、settings schema fallback、ui-widgets、decoder-matrix 13/13）、真机鼠标/seek/播放列表/字幕/音轨/EOS、320–1280 与 100/125/200% 响应式、DESTDIR 与 `/usr/local` 安装验证；已知限制见根 README。
 
 ---
 
@@ -75,6 +76,7 @@
 - 所有用户可见字符串以英文为源语言，通过 gettext 提供 `zh_CN`；文档中的中文术语与 I18N 术语表保持一致。
 - 所有源文件使用 `SPDX-License-Identifier: GPL-3.0-or-later`。
 - 不复制上游播放器实现代码；参考架构、交互与公开文档时必须保留来源说明。
+- 第三方依赖（GTK4、GStreamer、`gst-plugin-gtk4`、gettext、Meson/Ninja 等）由系统提供，许可证与致谢说明见根 README 的“第三方依赖与致谢”。
 
 ---
 
@@ -90,4 +92,4 @@
 
 ## English summary
 
-This directory is the single planning entry point for MediaL. It contains the product plan, numbered requirements, architecture and thread model, GTK4 UI specification, roadmap, coding style, build/packaging guide, test strategy, i18n guide and architecture decision records. The `research/` documents are read-only background, not specifications. The repository currently ships a buildable modular skeleton; real playback is intentionally deferred to milestone M1. English source strings plus a complete `zh_CN` catalog are the localization baseline.
+This directory is the single planning entry point for MediaL. It contains the product plan, numbered requirements, architecture and thread model, GTK4 UI specification, mouse/seek interaction rules, responsive layout rules, roadmap, coding style, build/packaging guide, test strategy, performance measurements, language evaluation, i18n guide and architecture decision records. The `research/` documents and `benchmarks/` data are read-only evidence, not specifications; the research files describe the 2026-12-06 environment, and current install/dependency status is defined by BUILD and the root README. The repository ships the v0.1 MVP: real local playback through GstPlay/playbin3 and `gtk4paintablesink`, hardware decoding with software fallback, playlist/tracks/subtitles, media information, mouse gestures, snap-back-free seeking, a responsive UI, complete English/`zh_CN` catalogs, passing build/tests/DESTDIR checks, and an installation in `/usr/local` (MediaL 0.1.0). English source strings plus a complete `zh_CN` catalog remain the localization baseline. Third-party dependencies and acknowledgements are summarized in the root README.

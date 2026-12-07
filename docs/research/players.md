@@ -4,6 +4,7 @@
 > 日期：2026-12-06
 > 调研范围：Clapper、Showtime、GNOME Videos (Totem)、Celluloid、Haruna、Amberol、Parole、mpv、VLC，以及 Dragon Player、`gst-play-1.0` 等辅助参考
 > 约束：只做调研；未安装任何软件包；未复制任何上游代码；结论基于官方文档、上游源码快照与本机只读检查
+> 时效性：安装/构建状态以 2026-12-06 调研时为准；当前实现与依赖见根 README 和 [BUILD.md](../BUILD.md)。
 
 ---
 

@@ -2,6 +2,7 @@
 
 > 状态：调研完成（只读环境验证，未安装任何软件包）
 > 日期：2026-12-06
+> 时效性：本文的“当前/未安装”指 2026-12-06 调研时状态；`gtk4paintablesink` 已在 v0.1 安装门禁中作为运行时依赖安装，当前依赖与安装状态见 [BUILD.md](../BUILD.md) 与根 README。
 > 范围：MediaL 播放内核选型、硬解/回退策略、GTK4 视频嵌入、播放控制、性能与风险
 > 验证环境：CachyOS / Linux 7.3.7 / GTK 4.24.2 / GStreamer 1.28.9 / Intel Raptor Lake-P iGPU / Wayland + niri
 
@@ -642,8 +643,9 @@ Vala 编译参数：
   `gst-libav`/FFmpeg 的许可证按发行版构建而定，MediaL 的 GPL-3.0 不构成
   冲突，但分发时仍需保留相应许可证与源码获取说明。
 
-**本任务未修改 Meson 依赖**；以上供“架构骨架/构建文档”阶段落地。当前
-skeleton 仍只依赖 GTK4，`meson setup build && meson compile -C build` 不受影响。
+**本任务未修改 Meson 依赖**；以上供“架构骨架/构建文档”阶段落地。调研时
+skeleton 仍只依赖 GTK4，`meson setup build && meson compile -C build` 不受影响；实现后
+`src/backend/gst/` 与 Meson 依赖已按本调研接入，见 [BUILD.md](../BUILD.md)。
 
 ---
 

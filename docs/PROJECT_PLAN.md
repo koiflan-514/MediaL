@@ -1,7 +1,7 @@
 # MediaL 项目规划
 
-> 状态：基线（v0.1 骨架）
-> 日期：2026-12-06
+> 状态：基线（v0.1 MVP；2026-12-07 更新实现与安装状态）
+> 日期：2026-12-06（2026-12-07 更新）
 > 关联：[REQUIREMENTS.md](REQUIREMENTS.md)、[ARCHITECTURE.md](ARCHITECTURE.md)、[ROADMAP.md](ROADMAP.md)、[DECISIONS.md](DECISIONS.md)
 
 ---
@@ -134,6 +134,8 @@ MVP 的定义是“可日常播放本地文件的最小完整体验”，不是�
 7. desktop/metainfo/schema/图标安装后生效；`DESTDIR` 安装与卸载演练通过。
 8. 20 次打开/关闭、20 次切文件无崩溃/明显泄漏；SPDX 合规。
 
+> 以上 v0.1 门槛已于 2026-12-07 通过；具体命令、结果与剩余限制见 [TESTING.md](TESTING.md) §6.2/§11 和根 README。
+
 ### 6.2 质量指标（目标值）
 
 | 指标 | 目标 | 说明 |
@@ -158,14 +160,14 @@ MVP 的定义是“可日常播放本地文件的最小完整体验”，不是�
 - **编解码器**：由系统 GStreamer 插件提供；MediaL 不捆绑，不承诺“所有格式开箱即播”。
 - **Wayland 优先**：X11 下 GTK4 不使用 EGL，DMABuf 零拷贝不可用；接受 GL/拷贝路径。
 - **许可证**：GPL-3.0-or-later；依赖需兼容；不复制 GPL-2.0-only 或专有代码。
-- **当前安装范围**：本阶段只构建，不安装到系统；安装属于后续任务/发布门禁。
+- **当前安装范围**：门禁通过后已安装到 `/usr/local`（MediaL 0.1.0，ADR-016）；发行版打包、Flatpak 与系统级回滚仍属后续发布工作。
 
 ---
 
 ## 8. 交付物与分支策略
 
 - 每个任务在独立 worktree/分支完成，提交信息遵循 CODING_STYLE。
-- 规划/骨架任务交付：文档集、可构建模块骨架、README 更新、干净构建日志、提交哈希。
+- 规划/骨架任务（M0，已完成）交付：文档集、可构建模块骨架、README 更新、干净构建日志、提交哈希。
 - 播放实现按 ROADMAP 的 M1–M4 拆分，UI、后端、库/设置、测试可并行；共享文件（`meson.build`、schema、POTFILES）由集成者统一修改。
 - 合并前必须通过构建与相关测试；不得把大体积测试素材提交到仓库。
 
@@ -190,4 +192,4 @@ MVP 的定义是“可日常播放本地文件的最小完整体验”，不是�
 
 ## English summary
 
-MediaL aims to be a lightweight, efficient and smooth GTK4 media player for Linux. The product principles are: stay small (GTK4 + GStreamer only), prefer hardware decoding and zero-copy rendering, keep the main loop responsive, look native, make failures diagnosable and recoverable, and remain GPL-3.0-or-later. MVP v0.1 covers local playback, playlist, seek/volume/speed/fullscreen, tracks and subtitles, automatic hardware decoding with one software fallback, actionable errors, `zh_CN`/English UI, GSettings and desktop integration. It explicitly excludes media-library indexing, streaming services, DVD/Blu-ray menus, filters, plugins, transcoding, DRM bypass, bundled codecs and alternative backends. Success is measured by a clean build, a 3-second window startup, real VA-API/Wayland playback, a passing test matrix, complete translations and a reproducible install/uninstall rehearsal.
+MediaL aims to be a lightweight, efficient and smooth GTK4 media player for Linux. The product principles are: stay small (GTK4 + GStreamer only), prefer hardware decoding and zero-copy rendering, keep the main loop responsive, look native, make failures diagnosable and recoverable, and remain GPL-3.0-or-later. MVP v0.1 covers local playback, playlist, seek/volume/speed/fullscreen, tracks and subtitles, automatic hardware decoding with one software fallback, actionable errors, `zh_CN`/English UI, GSettings and desktop integration. It explicitly excludes media-library indexing, streaming services, DVD/Blu-ray menus, filters, plugins, transcoding, DRM bypass, bundled codecs and alternative backends. Success is measured by a clean build, a 3-second window startup, real VA-API/Wayland playback, a passing test matrix, complete translations and a reproducible install/uninstall rehearsal. As of 2026-12-07 those v0.1 gates passed and MediaL 0.1.0 is installed in `/usr/local`.
