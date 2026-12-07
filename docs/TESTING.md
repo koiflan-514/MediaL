@@ -26,7 +26,7 @@
 ## 2. 构建门禁
 
 ```sh
-cd /home/kokoro/GTK/MediaL
+cd "$(git rev-parse --show-toplevel)"   # MediaL 仓库根目录
 rm -rf build
 meson setup build --prefix=/usr/local
 meson compile -C build

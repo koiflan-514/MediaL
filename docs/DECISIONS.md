@@ -318,7 +318,7 @@
 
 **决定**：
 - 先完成干净构建、`meson test`（含解码矩阵与 UI 回归）、真机交互/seek 复测与响应式检查，任何一项失败都不推送、不安装。
-- 用本机 SSH 身份将 `main` 快进推送到 `git@github.com:koiflan-514/MediaL.git`，不使用 force；推送后比对本地与 `origin/main` 哈希。
+- 用本机 SSH 身份将 `main` 快进推送到已配置的 `origin`（GitHub 远端），不使用 force；推送后比对本地与 `origin/main` 哈希。
 - 安装前先用 `DESTDIR=/tmp/opencode/medial-stage meson install -C build` 校验文件树、desktop/AppStream/schema 与翻译；再用 `sudo meson install -C build` 安装到 `/usr/local`。
 - 只写应用自身文件（二进制、desktop、metainfo、schema、图标、en/zh_CN 翻译），不改其他系统配置；卸载使用 `sudo ninja -C build uninstall`。
 

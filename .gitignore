@@ -1,8 +1,10 @@
 # Meson / Ninja build directories
 build/
 _build/
-build-*/
+build*/
 subprojects/packagecache/
+.ninja_log
+.ninja_deps
 
 # Build artifacts
 *.o
@@ -10,19 +12,95 @@ subprojects/packagecache/
 *.a
 *.lo
 *.la
+*.dylib
+*.dll
+*.exe
+*.out
+*.gcda
+*.gcno
 compile_commands.json
 compile_commands.json.*
 meson-logs/
 meson-info/
 meson-private/
 
+# Test artifacts and coverage
+test-results/
+testlogs/
+testlog.txt
+*.testlog
+*.trs
+coverage/
+coverage.info
+lcov-report/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.tox/
+.nox/
+
 # Flatpak
 .flatpak-builder/
 .flatpak/
 flatpak-build-dir/
 
-# Caches
+# Caches and local tool state
 .cache/
+.opencode/
+.local/
+.config/
+
+# Local user data and databases
+user-data/
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+
+# Logs, crash dumps and traces
+logs/
+*.log
+*.log.*
+/core
+core.[0-9]*
+*.trace
+perf.data
+perf.data.*
+
+# Screenshots, recordings and screen casts
+screenshots/
+recordings/
+captures/
+*.cast
+*.flv
+
+# Local media samples (never commit test media)
+media/
+samples/
+testdata/
+tests/media/
+tests/samples/
+*.mp4
+*.m4v
+*.mkv
+*.webm
+*.avi
+*.mov
+*.wmv
+*.mpg
+*.mpeg
+*.ts
+*.m2ts
+*.flac
+*.mp3
+*.m4a
+*.aac
+*.wav
+*.ogg
+*.opus
+*.srt
+*.ass
+*.vtt
 
 # Editor and IDE files
 .vscode/
@@ -36,5 +114,7 @@ flatpak-build-dir/
 .settings/
 *.kate-swp
 
-# Generated gettext template
+# Generated gettext template and build output
 po/*.pot
+*.mo
+

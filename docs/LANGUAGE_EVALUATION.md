@@ -361,8 +361,8 @@ Vala 生成代码中的一些已知成本：
 以下命令均不修改产品代码；基准产物在 `/tmp`。
 
 ```sh
-# 1) 当前提交的干净构建与测试
-SRC=/home/kokoro/.local/share/opencode/worktree/723c72/team-617c3c4275af-lang-eval
+# 1) 当前提交的干净构建与测试（在 MediaL 仓库根目录执行）
+SRC=$(git rev-parse --show-toplevel)
 meson setup /tmp/opencode/lang-eval/build-vala "$SRC" --prefix=/usr/local
 meson compile -C /tmp/opencode/lang-eval/build-vala
 meson test -C /tmp/opencode/lang-eval/build-vala --print-errorlogs
