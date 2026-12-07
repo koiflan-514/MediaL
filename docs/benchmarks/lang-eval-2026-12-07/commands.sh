@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Reproduction sketch for docs/LANGUAGE_EVALUATION.md (not part of the build).
 set -eu
-SRC=${SRC:-/home/kokoro/.local/share/opencode/worktree/723c72/team-617c3c4275af-lang-eval}
+REPO_ROOT=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
+SRC=${SRC:-$REPO_ROOT}
 OUT=${OUT:-/tmp/opencode/lang-eval}
 
 # 1. Clean Vala build and tests
