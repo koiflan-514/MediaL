@@ -44,6 +44,8 @@ MediaL 是一个面向 Linux 桌面的开源多媒体播放器，使用 GTK4 与
 
 安全与隐私：[SECURITY.md](SECURITY.md)（漏洞报告与支持范围）、[PRIVACY.md](PRIVACY.md)（数据收集声明与本地数据清理）。
 
+贡献与仓库约定：[CONTRIBUTING.md](CONTRIBUTING.md)（贡献流程）、[docs/GIT_WORKFLOW.md](docs/GIT_WORKFLOW.md)（分支、提交、评审、标签与发布）、[CHANGELOG.md](CHANGELOG.md)（版本变化）。
+
 ## 技术栈
 
 | 组件 | 用途 |

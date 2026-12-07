@@ -71,8 +71,22 @@ perf.data.*
 screenshots/
 recordings/
 captures/
+MediaL_*.png
 *.cast
 *.flv
+
+# Secrets and local credentials (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+id_ecdsa*
+.netrc
+.npmrc
+.pypirc
 
 # Local media samples (never commit test media)
 media/
@@ -117,4 +131,3 @@ tests/samples/
 # Generated gettext template and build output
 po/*.pot
 *.mo
-

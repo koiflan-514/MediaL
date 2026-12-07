@@ -21,6 +21,7 @@
 | [UI_RESPONSIVE.md](UI_RESPONSIVE.md) | 响应式断点、控制栏收纳、播放列表覆盖/侧栏、对话框/全屏/状态页规则、无障碍与缩放验收、实现清单与截图 | UI、开发、测试 |
 | [ROADMAP.md](ROADMAP.md) | 里程碑、并行工作流、退出标准、风险门禁 | 负责人、所有人 |
 | [CODING_STYLE.md](CODING_STYLE.md) | Vala/GTK/GStreamer/Meson 风格、提交规范、评审清单 | 开发 |
+| [GIT_WORKFLOW.md](GIT_WORKFLOW.md) | 分支模型、Conventional Commits、评审/合并、标签与发布、不重写已发布历史 | 所有贡献者、维护者 |
 | [BUILD.md](BUILD.md) | 构建/运行依赖、干净构建、插件检测、安装与打包 | 开发、打包、测试 |
 | [TESTING.md](TESTING.md) | 单元、无头 fakesink、真实播放矩阵、安装门禁、性能基准 | 测试、开发 |
 | [PERFORMANCE.md](PERFORMANCE.md) | seek/播放性能基准方法、修改前后数据、热路径与语言评估 | 开发、评审、测试 |
@@ -38,7 +39,7 @@
 
 语言评估的原始记录（只读证据，不进入构建）：[benchmarks/lang-eval-2026-12-07](benchmarks/lang-eval-2026-12-07/README.md)。
 
-安全与隐私：[SECURITY.md](../SECURITY.md)（漏洞报告与支持范围）、[PRIVACY.md](../PRIVACY.md)（本机数据存储位置与清除方式）。
+安全与隐私：[SECURITY.md](../SECURITY.md)（漏洞报告与支持范围）、[PRIVACY.md](../PRIVACY.md)（本机数据存储位置与清除方式）。贡献流程与仓库约定见 [CONTRIBUTING.md](../CONTRIBUTING.md)、[GIT_WORKFLOW.md](GIT_WORKFLOW.md)，版本变化见 [CHANGELOG.md](../CHANGELOG.md)。
 
 > 调研文档记录的是 2026-12-06 的本机实测与上游资料。规范文档可以引用其结论，但不要把调研中的临时路径、临时包解压方式当成产品依赖。
 
@@ -94,4 +95,4 @@
 
 ## English summary
 
-This directory is the single planning entry point for MediaL. It contains the product plan, numbered requirements, architecture and thread model, GTK4 UI specification, mouse/seek interaction rules, responsive layout rules, roadmap, coding style, build/packaging guide, test strategy, performance measurements, language evaluation, i18n guide and architecture decision records. The `research/` documents and `benchmarks/` data are read-only evidence, not specifications; the research files describe the 2026-12-06 environment, and current install/dependency status is defined by BUILD and the root README. The repository ships the v0.1 MVP: real local playback through GstPlay/playbin3 and `gtk4paintablesink`, hardware decoding with software fallback, playlist/tracks/subtitles, media information, mouse gestures, snap-back-free seeking, a responsive UI, complete English/`zh_CN` catalogs, passing build/tests/DESTDIR checks, and an installation in `/usr/local` (MediaL 0.1.0). English source strings plus a complete `zh_CN` catalog remain the localization baseline. Third-party dependencies and acknowledgements are summarized in the root README.
+This directory is the single planning entry point for MediaL. It contains the product plan, numbered requirements, architecture and thread model, GTK4 UI specification, mouse/seek interaction rules, responsive layout rules, roadmap, coding style, build/packaging guide, test strategy, performance measurements, language evaluation, i18n guide and architecture decision records. The `research/` documents and `benchmarks/` data are read-only evidence, not specifications; the research files describe the 2026-12-06 environment, and current install/dependency status is defined by BUILD and the root README. The repository ships the v0.1 MVP: real local playback through GstPlay/playbin3 and `gtk4paintablesink`, hardware decoding with software fallback, playlist/tracks/subtitles, media information, mouse gestures, snap-back-free seeking, a responsive UI, complete English/`zh_CN` catalogs, passing build/tests/DESTDIR checks, and an installation in `/usr/local` (MediaL 0.1.0). English source strings plus a complete `zh_CN` catalog remain the localization baseline. Third-party dependencies and acknowledgements are summarized in the root README. Contribution rules live in `CONTRIBUTING.md` and `GIT_WORKFLOW.md`; security and privacy policies live in `SECURITY.md` and `PRIVACY.md`.

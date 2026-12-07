@@ -7,7 +7,7 @@
 
 本文是 MediaL 的 Git 单一约定，补充 [CODING_STYLE.md](CODING_STYLE.md) §12 的提交规范。所有贡献者、自动化代理和维护者使用同一套规则；如果本文与旧提交的历史实践不一致，以本文为准，**但不重写已发布历史**。
 
-仓库：`git@github.com:koiflan-514/MediaL.git`，默认分支 `main`。`main` 必须始终可构建、可测试。
+仓库使用已配置的 `origin`（GitHub）远端，默认分支 `main`。`main` 必须始终可构建、可测试。
 
 ---
 
@@ -229,11 +229,11 @@ git config --local commit.template .gitmessage
 | 标签 | 无任何标签，`meson.build` 版本为 `0.1.0` | 首次发布时创建 `v0.1.0`（§4） |
 | 仓库属性 | 本提交前无 `.gitattributes` | 本分支新增 |
 | 贡献/变更文档 | 本提交前无 `CONTRIBUTING.md`、`CHANGELOG.md` | 本分支新增 |
-| `.gitignore` 缺口 | 未覆盖 `.opencode/`、`builddir/`、`*.log`、`*.pid`、本地测试媒体（如 `*.mp4`） | 移交隐私/忽略规则任务；本任务不修改 `.gitignore` |
-| 本机路径/隐私 | `docs/BUILD.md`、`docs/TESTING.md`、`docs/LANGUAGE_EVALUATION.md` 与 `docs/benchmarks/lang-eval-2026-12-07/commands.sh` 含 `/home/<user>` 形式的真实主目录路径；未发现密钥、令牌、SSH 私钥或真实邮箱 | 当前树由隐私任务清理（历史不重写）；新提交禁止引入本机路径 |
+| `.gitignore` 缺口 | 未覆盖 `.opencode/`、`builddir/`、`*.log`、`*.pid`、本地测试媒体（如 `*.mp4`） | 已在隐私/worktree 清理提交中补齐；本文件只记录审计结论 |
+| 本机路径/隐私 | `docs/BUILD.md`、`docs/TESTING.md`、`docs/LANGUAGE_EVALUATION.md` 与 `docs/benchmarks/lang-eval-2026-12-07/commands.sh` 含 `/home/<user>` 形式的真实主目录路径；未发现密钥、令牌、SSH 私钥或真实邮箱 | 当前树已由隐私提交清理（历史不重写）；新提交禁止引入本机路径 |
 
 ---
 
 ## English summary
 
-MediaL uses a trunk-based Git workflow: short-lived `<type>/<kebab-topic>` branches from `main`, Conventional Commits with English imperative subjects (72 characters max), and a documented body covering motivation, change and verification. `perf`, `i18n` and `merge` are supported; `merge` is reserved for true integration commits. Feature and fix commits carry a module scope from the table above. Merges are fast-forward after rebasing; a real merge commit uses `merge: <topic>`. Force-pushing or rewriting published `main` history and moving published tags are prohibited. Releases use Semantic Versioning and annotated `vX.Y.Z` tags created on gated `main` commits after updating `meson.build` and `CHANGELOG.md`. `.gitattributes` normalizes text to UTF-8/LF, marks binary assets and applies GitHub Linguist documentation/catalog rules. Never change global Git configuration; use the local `MediaL Dev <dev@medial.invalid>` identity or a noreply address. The 2026-12-07 audit of 33 commits records the one non-conventional initial commit, three over-long subjects and fourteen empty bodies without rewriting them; `.gitignore` gaps belong to the privacy/ignore task.
+MediaL uses a trunk-based Git workflow: short-lived `<type>/<kebab-topic>` branches from `main`, Conventional Commits with English imperative subjects (72 characters max), and a documented body covering motivation, change and verification. `perf`, `i18n` and `merge` are supported; `merge` is reserved for true integration commits. Feature and fix commits carry a module scope from the table above. Merges are fast-forward after rebasing; a real merge commit uses `merge: <topic>`. Force-pushing or rewriting published `main` history and moving published tags are prohibited. Releases use Semantic Versioning and annotated `vX.Y.Z` tags created on gated `main` commits after updating `meson.build` and `CHANGELOG.md`. `.gitattributes` normalizes text to UTF-8/LF, marks binary assets and applies GitHub Linguist documentation/catalog rules. Never change global Git configuration; use the local `MediaL Dev <dev@medial.invalid>` identity or a noreply address. The 2026-12-07 audit of 33 commits records the one non-conventional initial commit, three over-long subjects and fourteen empty bodies without rewriting them; the `.gitignore` gaps and local paths it found were fixed in a separate privacy commit, and no published history was rewritten.
