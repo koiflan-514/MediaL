@@ -23,6 +23,7 @@ compile_commands.json.*
 meson-logs/
 meson-info/
 meson-private/
+/build.time
 
 # Test artifacts and coverage
 test-results/
