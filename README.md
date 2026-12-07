@@ -161,6 +161,10 @@ MediaL is an open-source multimedia player for the Linux desktop, written in GTK
 
 Start at [`docs/README.md`](docs/README.md). The set covers the product plan, numbered requirements, architecture and thread model, UI design, mouse/seek interaction, responsive layout, roadmap, coding style, build/packaging, testing, performance benchmarks, language evaluation, i18n and ADRs. Read-only evidence lives in `docs/research/` and `docs/benchmarks/`.
 
+Security and privacy: [SECURITY.md](SECURITY.md) (vulnerability reporting and supported versions), [PRIVACY.md](PRIVACY.md) (data collection and local data cleanup).
+
+Contributing and repository conventions: [CONTRIBUTING.md](CONTRIBUTING.md), [docs/GIT_WORKFLOW.md](docs/GIT_WORKFLOW.md) (branches, commits, review, tags and releases), [CHANGELOG.md](CHANGELOG.md).
+
 ## Stack
 
 GTK4 ≥ 4.14, Vala, GStreamer ≥ 1.26, GstPlay/playbin3, `gtk4paintablesink` (runtime plugin), Meson/Ninja, gettext.
