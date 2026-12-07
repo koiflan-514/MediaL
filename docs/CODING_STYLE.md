@@ -173,8 +173,10 @@ public class PlaylistModel : GLib.Object, GLib.ListModel {
 Refs: #issue
 ```
 
-类型：`feat`、`fix`、`docs`、`build`、`refactor`、`test`、`chore`、`i18n`。
-范围：`core`、`ui`、`library`、`settings`、`backend`、`build`、`docs`、`po`。
+类型：`feat`、`fix`、`perf`、`docs`、`build`、`test`、`refactor`、`chore`、`ci`、`revert`、`i18n`、`merge`。
+范围：`core`、`ui`、`library`、`settings`、`backend`、`data`、`po`、`build`、`tests`、`docs`、`repo`、`release`。
+
+完整的分支命名、评审/合并、标签发布、仓库属性与历史审计规则见 [GIT_WORKFLOW.md](GIT_WORKFLOW.md)。
 
 要求：
 - 一个提交只做一件事；不混入无关格式化/重命名。
@@ -203,4 +205,4 @@ Refs: #issue
 
 ## English summary
 
-MediaL uses 4-space Vala with `snake_case` members and `PascalCase` types, SPDX GPL-3.0-or-later headers, and Valadoc for public APIs. The public contract exposes only MediaL/GLib types; GStreamer and GTK stay behind module boundaries. Errors use the backend-neutral `PlayerErrorInfo` model. Memory follows Vala/GObject ownership with explicit `owned get` where needed. All GTK work stays on the main context and GStreamer callbacks are marshalled. GTK code uses standard widgets/classes, actions and `Gtk.ShortcutController`; GStreamer code defaults to automatic hardware decoding, explicit `gtk4paintablesink`, one demote-and-retry fallback and a safe shutdown order. Meson sources/dependencies are centralized per module. Commits follow Conventional Commits, add only task files, and include verification evidence. Copying upstream implementation code is prohibited.
+MediaL uses 4-space Vala with `snake_case` members and `PascalCase` types, SPDX GPL-3.0-or-later headers, and Valadoc for public APIs. The public contract exposes only MediaL/GLib types; GStreamer and GTK stay behind module boundaries. Errors use the backend-neutral `PlayerErrorInfo` model. Memory follows Vala/GObject ownership with explicit `owned get` where needed. All GTK work stays on the main context and GStreamer callbacks are marshalled. GTK code uses standard widgets/classes, actions and `Gtk.ShortcutController`; GStreamer code defaults to automatic hardware decoding, explicit `gtk4paintablesink`, one demote-and-retry fallback and a safe shutdown order. Meson sources/dependencies are centralized per module. Commits follow Conventional Commits, add only task files, and include verification evidence; the full branch, review, tag and release rules are in GIT_WORKFLOW.md. Copying upstream implementation code is prohibited.
