@@ -1,7 +1,7 @@
 # MediaL UI 设计规范
 
-> 状态：基线（v0.1）
-> 日期：2026-12-06
+> 状态：v0.1 MVP（已实现）
+> 日期：2026-12-06（2026-12-07 更新实现映射）
 > 关联：[REQUIREMENTS.md](REQUIREMENTS.md)、[ARCHITECTURE.md](ARCHITECTURE.md)、[I18N.md](I18N.md)
 
 ---
@@ -227,19 +227,22 @@
 
 ---
 
-## 12. 当前骨架映射
+## 12. 实现映射（v0.1）
 
 | 设计元素 | 当前代码 | 状态 |
 | --- | --- | --- |
-| 主窗口/HeaderBar | `src/ui/main-window.vala` | 已有 |
-| 空状态/视频占位 | `src/ui/player-view.vala` | 已有（`Gtk.Stack` + `Gtk.Picture`） |
-| 控制栏 | `src/ui/controls.vala` | 已有（请求信号，未接真实播放） |
-| 播放列表 | `src/ui/playlist-panel.vala` | 已有（`ListView` + `GListModel`） |
-| 设置窗口 | 未创建 | M2 |
-| 快捷键窗口 | `src/ui/shortcuts-window.vala`（含 Mouse 页） | 已有 |
-| OSD/自动隐藏 | `src/ui/main-window.vala` | 已有 |
-| 拖放 | `src/ui/main-window.vala`（媒体 + 字幕） | 已有 |
-| 真实视频 | 未实现 | M1 |
+| 主窗口/HeaderBar | `src/ui/main-window.vala` | 已实现 |
+| 空状态/视频画面 | `src/ui/player-view.vala` | 已实现（`Gtk.Stack` + `Gtk.Picture` + 状态页） |
+| 控制栏 | `src/ui/controls.vala` | 已实现（真实播放、Compact 两行与收纳） |
+| 播放列表 | `src/ui/playlist-panel.vala`、`main-window.vala` | 已实现（`ListView` + `GListModel`，侧栏/覆盖层） |
+| 设置窗口 | `src/ui/settings-window.vala` | 已实现 |
+| 媒体信息窗口 | `src/ui/media-info-window.vala` | 已实现 |
+| 快捷键窗口 | `src/ui/shortcuts-window.vala`（含 Mouse 页） | 已实现 |
+| OSD/自动隐藏 | `src/ui/main-window.vala` | 已实现 |
+| 拖放 | `src/ui/main-window.vala`（媒体 + 字幕） | 已实现 |
+| 真实视频 | `src/backend/gst/` + `Gtk.Picture` | 已实现（GstPlay/playbin3 + `gtk4paintablesink`） |
+
+> 响应式布局的改造前证据、实现规则与剩余验收项见 [UI_RESPONSIVE.md](UI_RESPONSIVE.md)。
 
 ---
 

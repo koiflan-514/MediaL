@@ -1,6 +1,6 @@
 # MediaL 鼠标交互与进度条流畅度规范
 
-> 状态：v0.1 实现与实测（分支 `gui/ui-interaction`）
+> 状态：v0.1 实现与实测（分支 `gui/ui-interaction`，已合入 `main`）
 > 日期：2026-12-07
 > 关联：[UI_DESIGN.md](UI_DESIGN.md)、[REQUIREMENTS.md](REQUIREMENTS.md)、[TESTING.md](TESTING.md)
 
@@ -240,12 +240,17 @@ seek、9 次左右的位置回写和 3–8 次回跳；用户感知到的“延�
 
 ## 6. 已知限制与后续
 
-- 从 seek 请求到目标画面呈现仍受后端 pipeline 影响（本机 250–600 ms 量级）。UI 已做到不阻塞、
-  不回跳；进一步降低需要 backend-perf 评估解码器/贴紧 sink/预滚策略。
+- 从 seek 请求到目标画面呈现仍受后端 pipeline 影响：1080p GOP 中间目标约 122–232 ms、4K 约 217–316 ms（见 [PERFORMANCE.md](PERFORMANCE.md)）。UI 已做到不阻塞、不回跳；进一步降低需要后端评估解码器/贴紧 sink/预滚策略。
 - 单击播放/暂停必须等待双击间隔；若未来提供“单击立即播放、双击仅全屏”的偏好项，可作为设置项
   加入，不改变默认桌面惯例。
 - 触控板双指滚动被 GTK 归入同一滚轮事件；当前按 ±5 s 处理。精细定位使用 `Shift`。
 - 切换内嵌字幕轨道后，已显示的当前字幕缓冲要等到下一条字幕事件或手动 seek 才刷新（轨道选择本身
   立即生效）。这是既有 GstPlay 行为，本次未在 UI 层强制重绘。
-- GOP 中间目标的 flushing accurate seek 仍有 122–232 ms（1080p）到 217–315 ms（4K）的解码成本；
+- GOP 中间目标的 flushing accurate seek 仍有 122–232 ms（1080p）到 217–316 ms（4K）的解码成本；
   若要“拖动中即时出画面”，需要额外的 keyframe 预览 seek，属于下一步交互增强。
+
+---
+
+## English summary
+
+MediaL maps every mouse gesture to a keyboard action: single click toggles play/pause, double click toggles fullscreen, right click opens the context menu, middle click mutes, the wheel seeks ±5 s (Shift ±1 s, Ctrl adjusts volume), and drag-and-drop opens media or subtitles. The progress bar previews during drag, emits exactly one seek on release, ignores stale backend positions that would snap the thumb back, and coalesces keyboard/wheel seeks within 120 ms. The old 250 ms mid-drag debounce was removed; measured on the reference Wayland/Intel VA-API machine, mid-drag seeks fell from 3.3 to 0 per drag, slider overwrites from 9.3 to 0, and backward snaps from 3–4 to 0, while release-to-commit stayed at 0.4–0.5 ms. Release-to-first-new-frame is now 111–212 ms for mid-GOP targets and is bounded by GStreamer/decode cost (1080p 122–232 ms, 4K 217–316 ms), not by the UI. All gestures reuse the existing `win.*` actions, the shortcut window has a Mouse page, and keyboard/accessibility behavior is unchanged. Remaining limits: the click/double-click disambiguation delay, touchpad two-finger scrolling mapped to wheel seek, the existing GstPlay subtitle-buffer refresh behavior, and the lack of a keyframe preview while dragging.

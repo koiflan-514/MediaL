@@ -2,17 +2,19 @@
 
 > 状态：已实现并合入 main（v0.1 基线之上）
 > 更新（2026-12-07）：Compact 两行控制栏与 More 收纳、播放列表覆盖抽屉/真实最小宽度、设置/媒体信息/快捷键窗口、125%/200% 文本缩放已实现；主窗口 320/480/720/960、200% 下 320/960 实测通过。错误/空状态页低高度滚动与完整 Orca 验收仍待后续。
-> 日期：2026-12-06
+> 日期：2026-12-06（2026-12-07 更新实现状态）
 > 适用范围：`src/ui/**` 的主窗口、控制栏、播放列表、视频状态页、设置/媒体信息/快捷键窗口
 > 关联：[UI_DESIGN.md](UI_DESIGN.md)、[REQUIREMENTS.md](REQUIREMENTS.md)、[I18N.md](I18N.md)、[TESTING.md](TESTING.md)
 
-本文把“增强 GUI 布局和响应式”拆成可实现的规则、验收口径和按优先级排列的代码清单。它只描述设计与实现要求，不修改 `src/**`、`data/**`、`po/**`。
+> **阅读提示**：§0–§1、§8 中标为“现状/改造前”的描述、§10.2、§14–§16 的差距表/清单/截图，记录的是 2026-12-06 改造前的基线，用于对照和回归；P0/P1 项已在 `main` 实现，当前验收结果以本节和根 README 为准。仍待补的主要是低高度错误/空状态页滚动、完整 Orca/AT-SPI 验收、高对比度复测与截图重拍。
+
+本文把“增强 GUI 布局和响应式”拆成可实现的规则、验收口径和按优先级排列的代码清单。具体实现位于 `src/ui/**`，本文保留设计与回归口径，不重复维护代码。
 
 ---
 
 ## 0. 结论摘要
 
-当前 v0.1 的主窗口只有一套固定布局：HeaderBar + 视频区 + 底部控制栏 + 右侧 300 px 播放列表。它在 960×600、100% 文本缩放下可用，但在窄窗口、125%/200% 文本缩放、小屏对话框和错误页上会出现**不可恢复的裁切**，而不是“收纳/换行/滚动”。
+改造前（2026-12-06 基线）的 v0.1 主窗口只有一套固定布局：HeaderBar + 视频区 + 底部控制栏 + 右侧 300 px 播放列表。它在 960×600、100% 文本缩放下可用，但在窄窗口、125%/200% 文本缩放、小屏对话框和错误页上会出现**不可恢复的裁切**，而不是“收纳/换行/滚动”。
 
 实测确认的 Top 问题：
 
@@ -40,7 +42,7 @@
 | 主题 | `adw-gtk3-dark`，`prefer-dark`；桌面启用了暖色/护眼滤镜 |
 | 语言 | `zh_CN.UTF-8`（截图中的中文即真实翻译） |
 | 文本缩放 | 通过独立 `XDG_CONFIG_HOME` + `GSETTINGS_BACKEND=keyfile` 设置 `org.gnome.desktop.interface text-scaling-factor` 为 1.0/1.25/2.0 |
-| 二进制 | 复制 `build/src/medial` 为 `medial-responsive` 运行，避免干扰并行 QA 的 `pkill -x medial`；未安装 MediaL |
+| 二进制 | 复制 `build/src/medial` 为 `medial-responsive` 运行，避免干扰并行 QA 的 `pkill -x medial`；当时未安装 MediaL（当前安装状态见根 README） |
 | 隔离 | 每个场景使用独立 `dbus-run-session`，避免 GApplication 单实例把文件转交给 QA 实例 |
 | 截图 | `grim` 按窗口实际尺寸裁切；窗口放在输出可用区左上角（y=44，niri 顶栏下方） |
 
@@ -70,7 +72,7 @@ niri msg action set-window-height --id <ID> 360
 grim -g "0,44 480x360" shot.png
 ```
 
-### 1.3 实测尺寸矩阵
+### 1.3 改造前实测尺寸矩阵
 
 请求尺寸 → 实际尺寸（宽度×高度，niri 报告值；未列出的组合为刚好等于请求值）：
 
@@ -82,7 +84,7 @@ grim -g "0,44 480x360" shot.png
 | 960×600 | 960×600 | 960×600 | 960×600 | 960×600 | 960×600 |
 | 1280×800 | 1280×800 | 1280×800 | — | — | — |
 
-\* 125%/200% 的 480 组合未逐项截图；由 320 和 720 两端结果及控制栏自然宽度可推断其最小宽度仍由控制栏决定，实现时必须用本文 §15 的验收矩阵重新测量。
+\* 125%/200% 的 480 组合未逐项截图；由 320 和 720 两端结果及控制栏自然宽度可推断其最小宽度仍由控制栏决定；实现后已按本文 §15/§16 的验收矩阵复测。
 
 结论：
 
@@ -90,7 +92,7 @@ grim -g "0,44 480x360" shot.png
 - 播放列表可见时，100% 最小宽度从 320 提高到 569，正好是“300 px 侧栏 + 视频区里控制栏的最小宽度”叠加的结果；侧栏参与窗口最小尺寸是设计缺陷。
 - 200% 下最小宽度 566，对应单行控制栏的自然宽度；说明缩放后必须换行或收纳，而不是继续单行。
 
-### 1.4 控制栏可见性（100%）
+### 1.4 改造前控制栏可见性（100%）
 
 | 窗口宽 | 可见到 | 被裁掉 |
 | --- | --- | --- |
@@ -386,7 +388,7 @@ if required > available_width and level != compact:
 
 ### 8.2 设置窗口
 
-现状：`src/ui/settings-window.vala` 只有 `default_width: 540`，没有 `default_height`，实测 540×93/103。
+现状（改造前）：`src/ui/settings-window.vala` 只有 `default_width: 540`，没有 `default_height`，实测 540×93/103。
 
 目标：
 
@@ -405,7 +407,7 @@ if required > available_width and level != compact:
 
 ### 8.3 媒体信息窗口
 
-现状：540×520，ScrolledWindow；200% 下首屏只能看到“视频编码器”，音频/解码器信息在下方滚动。
+现状（改造前）：540×520，ScrolledWindow；200% 下首屏只能看到“视频编码器”，音频/解码器信息在下方滚动。
 
 目标：
 
@@ -419,7 +421,7 @@ if required > available_width and level != compact:
 
 ### 8.4 快捷键窗口
 
-现状：`Gtk.ShortcutsWindow` 默认 700×760，实测最小也是 700×760，无法缩到 400/500 高。
+现状（改造前）：`Gtk.ShortcutsWindow` 默认 700×760，实测最小也是 700×760，无法缩到 400/500 高。
 
 目标（二选一，推荐 A）：
 
@@ -456,7 +458,7 @@ if required > available_width and level != compact:
 
 - 结构：图标（72/48）、`title-2` 标题、`dim-label` 提示（`max_width_chars=48`，wrap）、主按钮“打开媒体…”、次按钮“键盘快捷键”。
 - Compact/低高度：图标 48 或隐藏；间距 12→8；两个按钮垂直排列；整个内容放 `Gtk.ScrolledWindow`，底部留出控制栏高度。
-- 当前实测 480×360 下“键盘快捷键”只露出半截，320×343 完全不可见；必须修复。
+- 改造前实测 480×360 下“键盘快捷键”只露出半截，320×343 完全不可见；窄窗可见性已随 P0/P1 改善，低高度完整滚动仍按顶部状态待补。
 
 ### 9.2 错误页
 
@@ -482,7 +484,7 @@ if required > available_width and level != compact:
 - 长中文文件名在 320/200% 下会省略为“这是一个非常长的中文视频…”，HeaderBar 按钮保留；说明 `ellipsize` 方向正确。实现时不要改成固定宽度或 `wrap` 标题。
 - 时间、时长、音量等使用 `numeric`；100% 下 960 宽度可完整显示。
 
-### 10.2 必须修复
+### 10.2 改造前必须修复（P0/P1 已处理）
 
 - 控制栏在 200% 下把 seek 压到 10 px；这不是“文案变长”，而是单行布局不允许换行。用两行 + 收纳解决。
 - 设置窗口 200% 下默认 540×103；语言说明/硬件说明会换行，必须给足默认高度和滚动。
@@ -526,7 +528,7 @@ if required > available_width and level != compact:
 ### 12.3 建议的响应式容器伪代码
 
 ```vala
-// 只示意，不在本票据实现
+// 只示意；实际实现见 src/ui/main-window.vala 的断点更新逻辑
 private void update_layout () {
     int w = (int) (content_width / text_scale);
     string klass = w < 720 ? "medial-compact"
@@ -550,7 +552,9 @@ private void update_layout () {
 
 ### 13.1 无障碍
 
-| 要求 | 现状/证据 | 验收 |
+> 下表记录 2026-12-06 改造前的审计结果；重复关闭按钮、Esc/焦点返回等 P1 项已修复，状态 announce 与完整 Orca/AT-SPI 朗读仍按本表验收。
+
+| 要求 | 改造前证据 | 验收 |
 | --- | --- | --- |
 | 图标按钮有可访问名称 | `controls.vala` 的 `make_icon_button`/`make_menu_button` 设置 tooltip + `Gtk.AccessibleProperty.LABEL`；HeaderBar/播放列表按钮也有 | 用 AT-SPI 检查每个按钮 name 非空、唯一 |
 | 播放/暂停状态可朗读 | 图标和 label 会切换（Play/Pause/Replay） | 状态变化时 name 同步；不要只换图标 |
@@ -586,7 +590,9 @@ private void update_layout () {
 
 ---
 
-## 14. 与现有代码的差距
+## 14. 改造前与代码的差距（历史记录）
+
+> 下表记录 2026-12-06 改造前的差距，用于回归对照；P0/P1 项已在 `main` 实现。
 
 | 位置 | 现状 | 差距/风险 | 优先级 |
 | --- | --- | --- | --- |
@@ -608,7 +614,9 @@ private void update_layout () {
 
 ---
 
-## 15. 实施清单（按优先级）
+## 15. 实施清单（历史；P0/P1 已实现）
+
+> 以下清单是 2026-12-06 的立项记录；P0/P1 已在 `main` 实现并通过 320–1280/100–200% 复测，P2 中的无障碍/低高度滚动等仍按 §13 与顶部状态待补。
 
 ### P0 — 先让窄窗/缩放不裁切
 
@@ -703,9 +711,11 @@ private void update_layout () {
 | 全屏 | 1920×1200 | 无 HeaderBar；控制栏/OSD 不重叠；黑边正常 | `11-fullscreen-1920x1200.webp` |
 | 长中文标题 | 320×240 @200% | 标题省略、按钮保留 | `12-long-title-200-title-ellipsis.webp` |
 
-> 截图是**现状证据**，不是目标效果；09/10 展示的是需要修复的塌陷/固定尺寸。实现后用同名场景重拍。
+> 截图是**改造前证据**，不是目标效果；09/10 展示的是需要修复的塌陷/固定尺寸。P0/P1 已实现并按 320/480/720/960 与 125%/200% 复测，截图重拍仍待补。
 
 ### 16.2 逐项通过条件
+
+> 以下保留为完整验收矩阵；主窗口尺寸/缩放/对话框项已复测通过，AT-SPI/Orca、高对比度与截图重拍仍待补。
 
 - [ ] 320×240（100%）空/媒体/错误三态均无水平裁切；所有动作可达。
 - [ ] 480×360 控制栏不裁切；空/错误按钮完整或可滚动到。
@@ -723,4 +733,4 @@ private void update_layout () {
 
 ## English summary
 
-MediaL v0.1 has a single fixed layout that works at 960×600/100% but clips control-bar buttons and collapses minimum sizes at narrow widths and at 125%/200% text scaling. Measurements show a requested 320×240 becomes 320×343 at 100%, 372×362 at 125% and 566×434 at 200%; showing the 300 px playlist forces 569×364 at 100%; a 960×600 window with the playlist leaves only 660 px for video and clips “fullscreen/more”; at 200% the seek slider shrinks to about 10 px. The Settings window opens at 540×93 because no default height is set; the shortcuts window cannot shrink below 700×760; Settings and Media Info show two close buttons; the empty/error pages are covered by the overlaid control bar. This document defines effective-width breakpoints (`effective_px = content_width / text_scale`, compact <720, medium 720–999, expanded ≥1000), a two-row compact control bar with a functional overflow menu, playlist docking versus overlay, responsive dialog defaults/minima/scroll rules, fullscreen and state-page rules, CSS/GTK4 constraints, accessibility and text-scale acceptance, a gap table and a P0/P1/P2 implementation checklist with file/widget/expected outcome plus current-state screenshots. The specification keeps pure GTK4, changes no source code in this ticket, and preserves the existing long-Chinese-title ellipsis behavior.
+At the 2026-12-06 baseline, MediaL v0.1 had a single fixed layout that worked at 960×600/100% but clipped control-bar buttons and collapsed minimum sizes at narrow widths and at 125%/200% text scaling. Measurements showed a requested 320×240 became 320×343 at 100%, 372×362 at 125% and 566×434 at 200%; showing the 300 px playlist forced 569×364 at 100%; a 960×600 window with the playlist left only 660 px for video and clipped “fullscreen/more”; at 200% the seek slider shrank to about 10 px. The Settings window opened at 540×93 because no default height was set; the shortcuts window could not shrink below 700×760; Settings and Media Info showed two close buttons; the empty/error pages were covered by the overlaid control bar. This document defines effective-width breakpoints (`effective_px = content_width / text_scale`, compact <720, medium 720–999, expanded ≥1000), a two-row compact control bar with a functional overflow menu, playlist docking versus overlay, responsive dialog defaults/minima/scroll rules, fullscreen and state-page rules, CSS/GTK4 constraints, accessibility and text-scale acceptance, a gap table and a P0/P1/P2 implementation checklist with file/widget/expected outcome plus baseline screenshots. The P0/P1 items have since been implemented on `main` and retested at 320/480/720/960 and 200% scaling; low-height error/empty-page scrolling, full Orca/AT-SPI acceptance, high-contrast retesting and screenshot refresh remain. The specification keeps pure GTK4 and preserves the existing long-Chinese-title ellipsis behavior.

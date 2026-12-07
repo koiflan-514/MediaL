@@ -1,7 +1,7 @@
 # MediaL 路线图
 
-> 状态：基线（M0 完成，M1 待开始）
-> 日期：2026-12-06
+> 状态：M0 完成；M1（v0.1）完成并安装；M2 已随 v0.1 提前交付；M3 进行中；M4 计划
+> 日期：2026-12-06（2026-12-07 更新里程碑状态）
 > 关联：[PROJECT_PLAN.md](PROJECT_PLAN.md)、[REQUIREMENTS.md](REQUIREMENTS.md)、[TESTING.md](TESTING.md)
 
 ---
@@ -11,9 +11,9 @@
 | 版本 | 主题 | 核心结果 | 状态 |
 | --- | --- | --- | --- |
 | **M0 / v0.0.x** | 规划与骨架 | 调研完成、规范文档、可构建模块骨架 | ✅ 完成 |
-| **M1 / v0.1** | 播放核心 | 本地文件、GstPlay + gtk4paintablesink、基本控制、列表、硬解默认 | 待开始 |
-| **M2 / v0.2** | 轨道与体验 | 字幕/音轨、设置、快捷键窗口、OSD、续播、截图 | 计划 |
-| **M3 / v0.3** | 硬解韧性 | 运行中失败回退、诊断页、性能回归、平台矩阵 | 计划 |
+| **M1 / v0.1** | 播放核心 | 本地文件、GstPlay + gtk4paintablesink、基本控制、列表、硬解默认 | ✅ 完成（已安装） |
+| **M2 / v0.2** | 轨道与体验 | 字幕/音轨、设置、快捷键窗口、OSD、续播、截图 | ✅ 已随 v0.1 交付（Orca 验收待补） |
+| **M3 / v0.3** | 硬解韧性 | 运行中失败回退、诊断页、性能回归、平台矩阵 | 🔄 进行中（平台矩阵待补） |
 | **M4 / v0.4** | 网络与集成 | HTTP/HLS、缓冲、MPRIS、M3U、后台音频（评估） | 计划 |
 | **v1.0** | 发布 | 打包、安装/卸载、翻译完整、真机验收 | 计划 |
 
@@ -41,9 +41,11 @@
 
 ---
 
-## 3. M1：播放核心（v0.1）
+## 3. M1：播放核心（v0.1，已完成）
 
 **目标**：第一次真正“能播”。
+
+> 状态：2026-12-07 已在 `main` 完成，并通过干净构建、`meson test` 4/4、真机播放与 DESTDIR/`/usr/local` 安装验证。以下范围保留为交付记录。
 
 范围：
 - `src/backend/gst/gst-player-controller.vala`：`GstPlay` + `SignalAdapter`，实现 `PlayerController`。
@@ -66,7 +68,9 @@
 
 ---
 
-## 4. M2：轨道、字幕与体验（v0.2）
+## 4. M2：轨道、字幕与体验（v0.2，已随 v0.1 提前交付）
+
+> 状态：音轨/字幕、媒体信息、设置、快捷键窗口、OSD/自动隐藏、续播与截图已随 v0.1 交付；完整 Orca/AT-SPI 朗读验收与少量体验收尾仍待后续。
 
 范围：
 - 音轨/字幕轨道菜单，外挂 SRT，字幕开关。
@@ -85,7 +89,9 @@
 
 ---
 
-## 5. M3：硬解韧性与诊断（v0.3）
+## 5. M3：硬解韧性与诊断（v0.3，进行中）
+
+> 状态：运行中失败回退、错误页/复制诊断与 seek/CPU/RSS 性能回归已落地（ADR-014、[PERFORMANCE.md](PERFORMANCE.md)）；NVIDIA/AMD/V4L2 平台矩阵与长播泄漏复测仍待补。
 
 范围：
 - 运行中解码失败：保存位置、只降权失败元素、软件重试一次、恢复位置。
@@ -104,6 +110,8 @@
 ---
 
 ## 6. M4：网络与桌面集成（v0.4）
+
+> 状态：单实例与命令行文件转交已随 v0.1 交付；HTTP/HLS、MPRIS、M3U 与后台音频仍在计划/评估中。
 
 范围（评估后取舍）：
 - HTTP/HTTPS/HLS、缓冲 UI、超时/重试、弱网测试。
@@ -184,4 +192,4 @@ M0 规划/骨架
 
 ## English summary
 
-The roadmap starts from the completed M0 planning/skeleton milestone and proceeds through M1 playback core (GstPlay + gtk4paintablesink, local files, controls, playlist, automatic hardware decoding), M2 tracks/subtitles/settings/shortcuts/OSD/resume/screenshot, M3 hardware-decoding resilience and diagnostics, M4 networking/MPRIS/M3U evaluation, and v1.0 packaging/installation. Each milestone lists scope, exit criteria and main risks. Parallel work is split into backend, UI, library/settings and testing/i18n streams; shared Meson, schema, POTFILES and documentation files are integrated centrally. Every milestone gate checks requirements, clean build, applicable test matrices, error paths, bilingual completeness, measured performance, licensing and documentation sync.
+The roadmap starts from the completed M0 planning/skeleton milestone and records M1 playback core (GstPlay + gtk4paintablesink, local files, controls, playlist, automatic hardware decoding) as completed for v0.1. M2 tracks/subtitles/settings/shortcuts/OSD/resume/screenshot shipped early with v0.1, with full Orca acceptance still pending. M3 hardware-decoding resilience and diagnostics is in progress: runtime fallback, diagnostics and performance regression are implemented, while the NVIDIA/AMD/V4L2 platform matrix and long-play leak retest remain. M4 networking/MPRIS/M3U is planned; single-instance and command-line handoff already shipped with v0.1. v1.0 covers packaging/installation. Each milestone lists scope, exit criteria and main risks. Parallel work is split into backend, UI, library/settings and testing/i18n streams; shared Meson, schema, POTFILES and documentation files are integrated centrally. Every milestone gate checks requirements, clean build, applicable test matrices, error paths, bilingual completeness, measured performance, licensing and documentation sync.

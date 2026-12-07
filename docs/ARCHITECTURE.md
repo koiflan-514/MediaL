@@ -1,7 +1,7 @@
 # MediaL 架构设计
 
-> 状态：基线（骨架 + M1 目标架构）
-> 日期：2026-12-06（2026-12-07 更新 seek/位置更新策略，ADR-014）
+> 状态：v0.1 实现基线（M1 已落地；2026-12-07 更新 seek/位置与安装状态，ADR-014/016）
+> 日期：2026-12-06（2026-12-07 更新）
 > 关联：[DECISIONS.md](DECISIONS.md)、[REQUIREMENTS.md](REQUIREMENTS.md)、[research/gstreamer.md](research/gstreamer.md)
 
 ---
@@ -35,30 +35,32 @@ src/
 │   ├── player-controller.vala        # PlayerController 接口与信号契约
 │   ├── placeholder-player-controller.vala
 │   └── gst-sink-probe.vala           # 仅查询注册表，不创建管线
+├── backend/gst/
+│   ├── gst-player-controller.vala    # GstPlay/playbin3 实现、seek、软解回退
+│   ├── video-surface.vala            # gtk4paintablesink 探测/创建、GdkPaintable
+│   ├── hardware-decoder-policy.vala  # 自动/关闭/失败元素降权
+│   ├── media-probe.vala              # 容器/编码/轨道/实际解码器
+│   └── gst-initializer.vala          # Gst.init、rank/调试环境准备
 ├── ui/
 │   ├── main-window.vala              # HeaderBar + Overlay + Revealer + 动作/快捷键
-│   ├── player-view.vala              # Gtk.Stack + Gtk.Picture 占位
-│   ├── controls.vala                 # 控制栏，发出请求信号
-│   └── playlist-panel.vala           # Gtk.ListView + Gtk.SingleSelection
+│   ├── player-view.vala              # Gtk.Stack + Gtk.Picture/状态页
+│   ├── controls.vala                 # 控制栏（含 Compact 两行布局）
+│   ├── playlist-panel.vala           # Gtk.ListView + Gtk.SingleSelection
+│   ├── media-info-window.vala        # 媒体信息窗口
+│   ├── settings-window.vala          # 设置窗口
+│   ├── shortcuts-window.vala         # 快捷键窗口（含 Mouse 页）
+│   └── ui-utils.vala                 # 共享控件/格式化辅助
 ├── library/
 │   ├── playlist-model.vala           # GListModel 实现
-│   └── recents.vala                   # 最近文件（GSettings 持久化）
+│   └── recents.vala                  # 最近文件（GSettings 持久化）
 └── settings/
-    └── settings.vala                 # GSettings 类型化封装（schema 缺失时降级）
+    ├── settings.vala                 # GSettings 类型化封装（schema 缺失时降级）
+    └── position-store.vala           # 按 URI 保存/恢复续播位置
 ```
 
-### 2.2 目标目录（M1 增加）
+### 2.2 后端与占位实现
 
-```text
-src/backend/gst/
-├── gst-player-controller.vala        # implements PlayerController，封装 GstPlay
-├── video-surface.vala                # gtk4paintablesink 探测/创建、GdkPaintable、Gtk.Picture
-├── hardware-decoder-policy.vala      # 自动/关闭/覆盖、失败元素降权、重试
-├── media-probe.vala                  # 容器/编码/轨道/实际解码器
-└── gst-initializer.vala              # Gst.init、rank/调试环境准备
-```
-
-> 当前骨架尚未创建 `src/backend/`。`GstSinkProbe` 是 `core` 中唯一感知 GStreamer 的类，只做注册表查询；M1 可以把探测逻辑移入后端或保留为共享工具。**架构约束是“core 不依赖 GTK”，不是“core 绝对不出现任何 GStreamer API”。** 真实播放管线必须位于 `backend`，不得进入 `ui`。
+M1 的 `GstPlayerController` 已接入产品，文件与职责见 2.1 的 `src/backend/gst/`；`PlaceholderPlayerController` 只保留给无 GStreamer 环境的测试/注入。**架构约束是“core 不依赖 GTK”，不是“core 绝对不出现任何 GStreamer API”。** 真实播放管线必须位于 `backend`，不得进入 `ui`。
 
 ### 2.3 依赖规则
 
@@ -84,7 +86,7 @@ src/backend/gst/
 Gtk.Application (MediaL.Application)
  ├─ Settings          (GSettings wrapper, graceful fallback)
  ├─ SinkProbe         (GstSinkProbe → SinkProbeResult)
- ├─ PlayerController  (M1: GstPlayerController; now: PlaceholderPlayerController)
+ ├─ PlayerController  (GstPlayerController; Placeholder only for tests)
  ├─ PlaylistModel     (GListModel<MediaInfo>)
  ├─ Recents           (GListModel<MediaInfo>, GSettings persistence)
  └─ MainWindow
@@ -100,7 +102,7 @@ Gtk.Application (MediaL.Application)
 
 ---
 
-## 4. GstPlay + gtk4paintablesink 数据流（M1 目标）
+## 4. GstPlay + gtk4paintablesink 数据流（已实现）
 
 ```text
                  ┌─────────────────────────────────────────────────────┐
@@ -381,9 +383,9 @@ GstSinkProbe.probe()
 
 | 阶段 | 变化 | 保持不变的契约 |
 | --- | --- | --- |
-| M1 | `GstPlayerController` 替换占位实现；创建 sink/GstPlay | `PlayerController`、UI |
-| M3 | 失败元素降权、按编码记忆、诊断页 | 错误模型 |
-| v0.2 | MPRIS、章节、截图、续播存储（KeyFile） | 模型接口 |
+| M1（已交付） | `GstPlayerController` 替换占位实现；创建 sink/GstPlay | `PlayerController`、UI |
+| M3（进行中） | 失败元素降权、按编码记忆、诊断页 | 错误模型 |
+| v0.2 | MPRIS、章节；截图/续播已随 v0.1 交付 | 模型接口 |
 | 未来 | 若 GstPlay 不足，`src/backend/gst/` 内改用显式 playbin3 | `PlayerController` |
 | 未来 | 可选 libadwaita 外观层 | 纯 GTK4 基线仍可构建 |
 
@@ -391,4 +393,4 @@ GstSinkProbe.probe()
 
 ## English summary
 
-MediaL separates a GTK-free core (state, media info, errors, hardware-decoding policy, sink probe), a settings module, a library module (`GListModel` playlist and recents) and a GTK4 UI module. The application object is the composition root. In M1 the backend wraps `GstPlay`/playbin3, explicitly sets `gtk4paintablesink` as `video-sink`, and forwards its `GdkPaintable` to `Gtk.Picture`. All GStreamer callbacks are marshalled to the GLib main context through `GstPlay.SignalAdapter` or `GLib.Idle`; UI code never calls GStreamer directly. Committed seeks use `FLUSH | ACCURATE` on the playbin3 pipeline, coalesce requests within 30 ms, suppress stale position updates for up to 2 s after a seek, and keep the synchronous part of `seek()` at about a millisecond, so the GTK main loop is never blocked by queue draining or decoder-tree walks. Hardware decoding defaults to automatic rank/caps negotiation, falls back through decodebin3 and then through one application-level software retry that only demotes the failing element, preserves the position and surfaces a recoverable error. The error model is backend-neutral and diagnostic-first, and the shutdown order is stop → disconnect → release sink → release player → destroy window.
+MediaL separates a GTK-free core (state, media info, errors, hardware-decoding policy, sink probe), a settings module (including position storage), a library module (`GListModel` playlist and recents) and a GTK4 UI module. The application object is the composition root. The GStreamer backend wraps `GstPlay`/playbin3, explicitly sets `gtk4paintablesink` as `video-sink`, and forwards its `GdkPaintable` to `Gtk.Picture`. All GStreamer callbacks are marshalled to the GLib main context through `GstPlay.SignalAdapter` or `GLib.Idle`; UI code never calls GStreamer directly. Committed seeks use `FLUSH | ACCURATE` on the playbin3 pipeline, coalesce requests within 30 ms, suppress stale position updates for up to 2 s after a seek, and keep the synchronous part of `seek()` at about a millisecond, so the GTK main loop is never blocked by queue draining or decoder-tree walks. Hardware decoding defaults to automatic rank/caps negotiation, falls back through decodebin3 and then through one application-level software retry that only demotes the failing element, preserves the position and surfaces a recoverable error. The error model is backend-neutral and diagnostic-first, and the shutdown order is stop → disconnect → release sink → release player → destroy window.
